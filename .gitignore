@@ -1,0 +1,23 @@
+### CMake Files
+
+CMakeFiles
+CMakeCache.txt
+*.cmake
+Makefile
+compile_commands.json
+_cmake_configure_lock
+_cmake_configure_try_lock
+
+### VSCode Files
+
+.vscode
+.vscode/*
+.cache
+
+### Build files
+
+# Executables
+librelog.a
+
+# Test files
+*.rlt
