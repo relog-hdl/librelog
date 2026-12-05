@@ -98,7 +98,7 @@ public: \
 
 #define LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE \
 public: \
-	librelog::ast::RelogNodeType get_type() const override;
+	librelog::ast::RelogNodeType getType() const override;
 
 #define LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(TYPE) \
 void \
@@ -109,7 +109,7 @@ librelog::ast::TYPE::admit(librelog::ast::IRelogVisitor& visitor) \
 
 #define LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(TYPE) \
 librelog::ast::RelogNodeType \
-librelog::ast::TYPE::get_type() const \
+librelog::ast::TYPE::getType() const \
 { \
 	return librelog::ast::RelogNodeType::Type_##TYPE; \
 }
@@ -134,7 +134,7 @@ struct IRelogNode
 
 		virtual void admit(IRelogVisitor& visitor) = 0;
 
-		virtual RelogNodeType get_type() const;
+		virtual RelogNodeType getType() const;
 
 	protected:
 		IRelogNode() = default;
@@ -241,11 +241,11 @@ class RelogPrintVisitor final : public IRelogVisitor
 		RelogPrintVisitor(std::ostream& o_);
 
 	protected:
-		inline void push_tab();
+		inline void pushTab();
 
-		inline void pop_tab();
+		inline void popTab();
 
-		inline void print_tabs();
+		inline void printTabs();
 };
 
 class RelogLinkVisitor final : public IRelogVisitor
@@ -265,13 +265,13 @@ class RelogLinkVisitor final : public IRelogVisitor
 	protected:
 		std::deque<std::shared_ptr<IRelogNode>> link_stack;
 
-		void link_root(IRelogNode& node);
+		void linkRoot(IRelogNode& node);
 
 		void link(IRelogNode& node);
 
-		void push_stack_and_visit(std::shared_ptr<IRelogNode>& node);
+		void pushStackAndVsit(std::shared_ptr<IRelogNode>& node);
 
-		inline void pop_stack();
+		inline void popStack();
 };
 
 // TODO(Gleb Salmanov): Category types like, for example,

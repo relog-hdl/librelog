@@ -17,19 +17,19 @@ o(o_)
 }
 
 inline void
-RelogPrintVisitor::push_tab()
+RelogPrintVisitor::pushTab()
 {
 	tabs.push_back('\t');
 }
 
 inline void
-RelogPrintVisitor::pop_tab()
+RelogPrintVisitor::popTab()
 {
 	tabs.pop_back();
 }
 
 inline void
-RelogPrintVisitor::print_tabs()
+RelogPrintVisitor::printTabs()
 {
 	o << tabs;
 }
@@ -37,10 +37,10 @@ RelogPrintVisitor::print_tabs()
 void
 RelogPrintVisitor::visit(RelogModuleDeclaration& node)
 {
-	print_tabs();
+	printTabs();
 	o << "RelogModuleDeclaration" << '\n';
 
-	push_tab();
+	pushTab();
 
 	node.identifier->admit(*this);
 	for(auto&& parameter : node.parameters)
@@ -48,16 +48,16 @@ RelogPrintVisitor::visit(RelogModuleDeclaration& node)
 	for(auto&& connection : node.connections)
 		connection->admit(*this);
 
-	pop_tab();
+	popTab();
 }
 
 void
 RelogPrintVisitor::visit(RelogModuleDefinition& node)
 {
-	print_tabs();
+	printTabs();
 	o << "RelogModuleDefinition" << '\n';
 
-	push_tab();
+	pushTab();
 
 	node.identifier->admit(*this);
 	for(auto&& parameter : node.parameters)
@@ -66,45 +66,45 @@ RelogPrintVisitor::visit(RelogModuleDefinition& node)
 		connection->admit(*this);
 	node.body->admit(*this);
 
-	pop_tab();
+	popTab();
 }
 
 void
 RelogPrintVisitor::visit(RelogModuleParameterDeclaration& node)
 {
-	print_tabs();
+	printTabs();
 	o << "RelogModuleParameterDeclaration" << '\n';
 
-	push_tab();
+	pushTab();
 
 	node.identifier->admit(*this);
 	node.default_expr->admit(*this);
 
-	pop_tab();
+	popTab();
 }
 
 void
 RelogPrintVisitor::visit(RelogModuleConnectionDeclaration& node)
 {
-	print_tabs();
+	printTabs();
 	o << "RelogModuleConnectionDeclaration" << '\n';
 
-	push_tab();
+	pushTab();
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wswitch-default"
 	switch(node.direction)
 	{
 		case RelogModuleConnectionDeclaration::ConnectionDirection::INPUT:
-			print_tabs();
+			printTabs();
 			o << "INPUT" << '\n';
 			break;
 		case RelogModuleConnectionDeclaration::ConnectionDirection::OUTPUT:
-			print_tabs();
+			printTabs();
 			o << "OUTPUT" << '\n';
 			break;
 		case RelogModuleConnectionDeclaration::ConnectionDirection::INOUT:
-			print_tabs();
+			printTabs();
 			o << "INOUT" << '\n';
 			break;
 	}
@@ -117,74 +117,74 @@ RelogPrintVisitor::visit(RelogModuleConnectionDeclaration& node)
 	}
 	node.identifier->admit(*this);
 
-	pop_tab();
+	popTab();
 }
 
 void
 RelogPrintVisitor::visit(RelogStatementList& node)
 {
-	print_tabs();
+	printTabs();
 	o << "RelogStatementList" << '\n';
 
-	push_tab();
+	pushTab();
 
 	for(auto&& statement : node.statements)
 		statement->admit(*this);
 
-	pop_tab();
+	popTab();
 }
 
 void
 RelogPrintVisitor::visit(RelogTopLevelStatementList& node)
 {
-	print_tabs();
+	printTabs();
 	o << "RelogTopLevelStatementList" << '\n';
 
-	push_tab();
+	pushTab();
 
 	for(auto&& statement : node.statements)
 		statement->admit(*this);
 
-	pop_tab();
+	popTab();
 }
 
 void
 RelogPrintVisitor::visit(RelogIfConditional& node)
 {
-	print_tabs();
+	printTabs();
 	o << "RelogIfConditional" << '\n';
 
-	push_tab();
+	pushTab();
 
 	node.condition->admit(*this);
 	node.if_body->admit(*this);
 	node.else_body->admit(*this);
 
-	pop_tab();
+	popTab();
 }
 
 void
 RelogPrintVisitor::visit(RelogSwitchConditional& node)
 {
-	print_tabs();
+	printTabs();
 	o << "RelogSwitchConditional" << '\n';
 
-	push_tab();
+	pushTab();
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wswitch-default"
 	switch(node.switch_type)
 	{
 		case RelogSwitchConditional::SwitchType::SWITCH:
-			print_tabs();
+			printTabs();
 			o << "SWITCH" << '\n';
 			break;
 		case RelogSwitchConditional::SwitchType::ZSWITCH:
-			print_tabs();
+			printTabs();
 			o << "ZSWITCH" << '\n';
 			break;
 		case RelogSwitchConditional::SwitchType::XSWITCH:
-			print_tabs();
+			printTabs();
 			o << "XSWITCH" << '\n';
 			break;
 	}
@@ -193,83 +193,83 @@ RelogPrintVisitor::visit(RelogSwitchConditional& node)
 	for(auto&& case_st : node.cases)
 		case_st->admit(*this);
 
-	pop_tab();
+	popTab();
 }
 
 void
 RelogPrintVisitor::visit(RelogSwitchCase& node)
 {
-	print_tabs();
+	printTabs();
 	o << "RelogSwitchCase" << '\n';
 
-	push_tab();
+	pushTab();
 
 	for(auto&& condition : node.conditions)
 		condition->admit(*this);
 	node.body->admit(*this);
 
-	pop_tab();
+	popTab();
 }
 
 void
 RelogPrintVisitor::visit(RelogWhileLoop& node)
 {
-	print_tabs();
+	printTabs();
 	o << "RelogWhileLoop" << '\n';
 
-	push_tab();
+	pushTab();
 
-	print_tabs();
+	printTabs();
 	o << "is_do_while: " << (node.is_do_while ? "TRUE" : "FALSE") << '\n';
 	node.condition->admit(*this);
 	node.body->admit(*this);
 
-	pop_tab();
+	popTab();
 }
 
 void
 RelogPrintVisitor::visit(RelogForLoop& node)
 {
-	print_tabs();
+	printTabs();
 	o << "RelogForLoop" << '\n';
 
-	push_tab();
+	pushTab();
 
 	node.intial_assingment->admit(*this);
 	node.condition->admit(*this);
 	node.repeating_assignment->admit(*this);
 	node.body->admit(*this);
 
-	pop_tab();
+	popTab();
 }
 
 void
 RelogPrintVisitor::visit(RelogAtEvent& node)
 {
-	print_tabs();
+	printTabs();
 	o << "RelogAtEvent" << '\n';
 
-	push_tab();
+	pushTab();
 
 	for(auto&& event : node.events)
 		event->admit(*this);
 
-	pop_tab();
+	popTab();
 }
 
 void
 RelogPrintVisitor::visit(RelogAtEvery& node)
 {
-	print_tabs();
+	printTabs();
 	o << "RelogAtEvery" << '\n';
 
-	push_tab();
+	pushTab();
 
 	for(auto&& event : node.events)
 		event->admit(*this);
 	node.body->admit(*this);
 
-	pop_tab();
+	popTab();
 }
 
 #pragma GCC diagnostic push
@@ -277,7 +277,7 @@ RelogPrintVisitor::visit(RelogAtEvery& node)
 void
 RelogPrintVisitor::visit(RelogAtEventSpecifier& node)
 {
-	print_tabs();
+	printTabs();
 	o << "RelogAtEventSpecifier" << '\n';
 }
 #pragma GCC diagnostic pop
@@ -285,69 +285,69 @@ RelogPrintVisitor::visit(RelogAtEventSpecifier& node)
 void
 RelogPrintVisitor::visit(RelogAtEventSpecifierSignal& node)
 {
-	print_tabs();
+	printTabs();
 	o << "RelogAtEventSpecifierSignal" << '\n';
 
-	push_tab();
+	pushTab();
 
 	node.signal->admit(*this);
 
-	pop_tab();
+	popTab();
 }
 
 void
 RelogPrintVisitor::visit(RelogAtEventSpecifierSignalEdge& node)
 {
-	print_tabs();
+	printTabs();
 	o << "RelogAtEventSpecifierSignalEdge" << '\n';
 
-	push_tab();
+	pushTab();
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wswitch-default"
 	switch(node.edge_type)
 	{
 		case RelogAtEventSpecifierSignalEdge::EdgeType::RISE:
-			print_tabs();
+			printTabs();
 			o << "RISE" << '\n';
 			break;
 		case RelogAtEventSpecifierSignalEdge::EdgeType::FALL:
-			print_tabs();
+			printTabs();
 			o << "FALL" << '\n';
 			break;
 		case RelogAtEventSpecifierSignalEdge::EdgeType::EDGE_01:
-			print_tabs();
+			printTabs();
 			o << "EDGE_01" << '\n';
 			break;
 		case RelogAtEventSpecifierSignalEdge::EdgeType::EDGE_10:
-			print_tabs();
+			printTabs();
 			o << "EDGE_10" << '\n';
 			break;
 		case RelogAtEventSpecifierSignalEdge::EdgeType::EDGE_0x:
-			print_tabs();
+			printTabs();
 			o << "EDGE_0x" << '\n';
 			break;
 		case RelogAtEventSpecifierSignalEdge::EdgeType::EDGE_1x:
-			print_tabs();
+			printTabs();
 			o << "EDGE_1x" << '\n';
 			break;
 		case RelogAtEventSpecifierSignalEdge::EdgeType::EDGE_x1:
-			print_tabs();
+			printTabs();
 			o << "EDGE_x1" << '\n';
 			break;
 		case RelogAtEventSpecifierSignalEdge::EdgeType::EDGE_x0:
-			print_tabs();
+			printTabs();
 			o << "EDGE_x0" << '\n';
 			break;
 		case RelogAtEventSpecifierSignalEdge::EdgeType::EDGE_UNK:
-			print_tabs();
+			printTabs();
 			o << "EDGE_UNK" << '\n';
 			break;
 	}
 #pragma GCC diagnostic pop
 	node.signal->admit(*this);
 
-	pop_tab();
+	popTab();
 }
 
 #pragma GCC diagnostic push
@@ -355,7 +355,7 @@ RelogPrintVisitor::visit(RelogAtEventSpecifierSignalEdge& node)
 void
 RelogPrintVisitor::visit(RelogAtEventSpecifierInit& node)
 {
-	print_tabs();
+	printTabs();
 	o << "RelogAtEventSpecifierInit" << '\n';
 }
 #pragma GCC diagnostic pop
@@ -365,7 +365,7 @@ RelogPrintVisitor::visit(RelogAtEventSpecifierInit& node)
 void
 RelogPrintVisitor::visit(RelogAtEventSpecifierAuto& node)
 {
-	print_tabs();
+	printTabs();
 	o << "RelogAtEventSpecifierAuto" << '\n';
 }
 #pragma GCC diagnostic pop
@@ -373,38 +373,38 @@ RelogPrintVisitor::visit(RelogAtEventSpecifierAuto& node)
 void
 RelogPrintVisitor::visit(RelogRepeat& node)
 {
-	print_tabs();
+	printTabs();
 	o << "RelogRepeat" << '\n';
 
-	push_tab();
+	pushTab();
 
 	node.repeat_expr->admit(*this);
 	node.body->admit(*this);
 
-	pop_tab();
+	popTab();
 }
 
 void
 RelogPrintVisitor::visit(RelogGenerate& node)
 {
-	print_tabs();
+	printTabs();
 	o << "RelogGenerate" << '\n';
 
-	push_tab();
+	pushTab();
 
 	node.genvar->admit(*this);
 	node.body->admit(*this);
 
-	pop_tab();
+	popTab();
 }
 
 void
 RelogPrintVisitor::visit(RelogModuleInstantiation& node)
 {
-	print_tabs();
+	printTabs();
 	o << "RelogModuleInstantiation" << '\n';
 
-	push_tab();
+	pushTab();
 
 	node.module_identifier->admit(*this);
 	node.instance_identifier->admit(*this);
@@ -413,59 +413,59 @@ RelogPrintVisitor::visit(RelogModuleInstantiation& node)
 	for(auto&& connection : node.connections)
 		connection->admit(*this);
 
-	pop_tab();
+	popTab();
 }
 
 void
 RelogPrintVisitor::visit(RelogModuleParameterNamed& node)
 {
-	print_tabs();
+	printTabs();
 	o << "RelogModuleParameterNamed" << '\n';
 
-	push_tab();
+	pushTab();
 
 	node.identifier->admit(*this);
 	node.expr->admit(*this);
 
-	pop_tab();
+	popTab();
 }
 
 void
 RelogPrintVisitor::visit(RelogModuleConnectionNamed& node)
 {
-	print_tabs();
+	printTabs();
 	o << "RelogModuleConnectionNamed" << '\n';
 
-	push_tab();
+	pushTab();
 
 	node.identifier->admit(*this);
 	node.expr->admit(*this);
 
-	pop_tab();
+	popTab();
 }
 
 void
 RelogPrintVisitor::visit(RelogDelayStatement& node)
 {
-	print_tabs();
+	printTabs();
 	o << "RelogDelayStatement" << '\n';
 
-	push_tab();
+	pushTab();
 
 	node.delay->admit(*this);
 	if(node.body.has_value())
 		node.body.value()->admit(*this);
 
-	pop_tab();
+	popTab();
 }
 
 void
 RelogPrintVisitor::visit(RelogDeclarationList& node)
 {
-	print_tabs();
+	printTabs();
 	o << "RelogDeclarationList" << '\n';
 
-	push_tab();
+	pushTab();
 
 	node.type->admit(*this);
 	if(node.range.has_value())
@@ -476,31 +476,31 @@ RelogPrintVisitor::visit(RelogDeclarationList& node)
 	for(auto&& declaration : node.declarations)
 		declaration->admit(*this);
 
-	pop_tab();
+	popTab();
 }
 
 void
 RelogPrintVisitor::visit(RelogAssignment& node)
 {
-	print_tabs();
+	printTabs();
 	o << "RelogAssignment" << '\n';
 
-	push_tab();
+	pushTab();
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wswitch-default"
 	switch(node.assignment_type)
 	{
 		case RelogAssignment::AssignmentType::CONTINOUS:
-			print_tabs();
+			printTabs();
 			o << "CONTINOUS" << '\n';
 			break;
 		case RelogAssignment::AssignmentType::BLOCKING:
-			print_tabs();
+			printTabs();
 			o << "BLOCKING" << '\n';
 			break;
 		case RelogAssignment::AssignmentType::NON_BLOCKING:
-			print_tabs();
+			printTabs();
 			o << "NON_BLOCKING" << '\n';
 			break;
 	}
@@ -508,45 +508,45 @@ RelogPrintVisitor::visit(RelogAssignment& node)
 	node.lvalue->admit(*this);
 	node.expr->admit(*this);
 
-	pop_tab();
+	popTab();
 }
 
 void
 RelogPrintVisitor::visit(RelogLoopAssignment& node)
 {
-	print_tabs();
+	printTabs();
 	o << "RelogLoopAssignment" << '\n';
 
-	push_tab();
+	pushTab();
 
 	node.lvalue->admit(*this);
 	node.expr->admit(*this);
 
-	pop_tab();
+	popTab();
 }
 
 void
 RelogPrintVisitor::visit(RelogDeclarationAssignment& node)
 {
-	print_tabs();
+	printTabs();
 	o << "RelogDeclarationAssignment" << '\n';
 
-	push_tab();
+	pushTab();
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wswitch-default"
 	switch(node.assignment_type)
 	{
 		case RelogAssignment::AssignmentType::CONTINOUS:
-			print_tabs();
+			printTabs();
 			o << "CONTINOUS" << '\n';
 			break;
 		case RelogAssignment::AssignmentType::BLOCKING:
-			print_tabs();
+			printTabs();
 			o << "BLOCKING" << '\n';
 			break;
 		case RelogAssignment::AssignmentType::NON_BLOCKING:
-			print_tabs();
+			printTabs();
 			o << "NON_BLOCKING" << '\n';
 			break;
 	}
@@ -554,21 +554,21 @@ RelogPrintVisitor::visit(RelogDeclarationAssignment& node)
 	node.lvalue->admit(*this);
 	node.expr->admit(*this);
 
-	pop_tab();
+	popTab();
 }
 
 void
 RelogPrintVisitor::visit(RelogModifiedValue& node)
 {
-	print_tabs();
+	printTabs();
 	o << "RelogModifiedValue" << '\n';
 
-	push_tab();
+	pushTab();
 
 	node.modifier->admit(*this);
 	node.value->admit(*this);
 
-	pop_tab();
+	popTab();
 }
 
 #pragma GCC diagnostic push
@@ -576,7 +576,7 @@ RelogPrintVisitor::visit(RelogModifiedValue& node)
 void
 RelogPrintVisitor::visit(RelogValueModifier& node)
 {
-	print_tabs();
+	printTabs();
 	o << "RelogValueModifier" << '\n';
 }
 #pragma GCC diagnostic pop
@@ -584,197 +584,197 @@ RelogPrintVisitor::visit(RelogValueModifier& node)
 void
 RelogPrintVisitor::visit(RelogValueModifierDelay& node)
 {
-	print_tabs();
+	printTabs();
 	o << "RelogValueModifierDelay" << '\n';
 
-	push_tab();
+	pushTab();
 
 	node.delay->admit(*this);
 
-	pop_tab();
+	popTab();
 }
 
 void
 RelogPrintVisitor::visit(RelogValueModifierRepeated& node)
 {
-	print_tabs();
+	printTabs();
 	o << "RelogValueModifierRepeated" << '\n';
 
-	push_tab();
+	pushTab();
 
 	node.repeat_expr->admit(*this);
 	node.modifier->admit(*this);
 
-	pop_tab();
+	popTab();
 }
 
 void
 RelogPrintVisitor::visit(RelogValueModifierAtEventSpecifierList& node)
 {
-	print_tabs();
+	printTabs();
 	o << "RelogValueModifierAtEventSpecifierList" << '\n';
 
-	push_tab();
+	pushTab();
 
 	for(auto&& event : node.events)
 		event->admit(*this);
 
-	pop_tab();
+	popTab();
 }
 
 void
 RelogPrintVisitor::visit(RelogUnaryOperator& node)
 {
-	print_tabs();
+	printTabs();
 	o << "RelogUnaryOperator" << '\n';
 
-	push_tab();
+	pushTab();
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wswitch-default"
 	switch(node.op_type)
 	{
 		case RelogUnaryOperator::OperatorType::PLUS:
-			print_tabs();
+			printTabs();
 			o << "PLUS" << '\n';
 			break;
 		case RelogUnaryOperator::OperatorType::MINUS:
-			print_tabs();
+			printTabs();
 			o << "MINUS" << '\n';
 			break;
 		case RelogUnaryOperator::OperatorType::LOGICAL_NEGATION:
-			print_tabs();
+			printTabs();
 			o << "LOGICAL_NEGATION" << '\n';
 			break;
 		case RelogUnaryOperator::OperatorType::BITWISE_NEGATION:
-			print_tabs();
+			printTabs();
 			o << "BITWISE_NEGATION" << '\n';
 			break;
 		case RelogUnaryOperator::OperatorType::REDUCTION_AND:
-			print_tabs();
+			printTabs();
 			o << "REDUCTION_AND" << '\n';
 			break;
 		case RelogUnaryOperator::OperatorType::REDUCTION_NAND:
-			print_tabs();
+			printTabs();
 			o << "REDUCTION_NAND" << '\n';
 			break;
 		case RelogUnaryOperator::OperatorType::REDUCTION_OR:
-			print_tabs();
+			printTabs();
 			o << "REDUCTION_OR" << '\n';
 			break;
 		case RelogUnaryOperator::OperatorType::REDUCTION_NOR:
-			print_tabs();
+			printTabs();
 			o << "REDUCTION_NOR" << '\n';
 			break;
 		case RelogUnaryOperator::OperatorType::REDUCTION_XOR:
-			print_tabs();
+			printTabs();
 			o << "REDUCTION_XOR" << '\n';
 			break;
 		case RelogUnaryOperator::OperatorType::REDUCTION_XNOR:
-			print_tabs();
+			printTabs();
 			o << "REDUCTION_XNOR" << '\n';
 			break;
 	}
 #pragma GCC diagnostic pop
 	node.operand->admit(*this);
 
-	pop_tab();
+	popTab();
 }
 
 void
 RelogPrintVisitor::visit(RelogBinaryOperator& node)
 {
-	print_tabs();
+	printTabs();
 	o << "RelogBinaryOperator" << '\n';
 
-	push_tab();
+	pushTab();
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wswitch-default"
 	switch(node.op_type)
 	{
 		case RelogBinaryOperator::OperatorType::PLUS:
-			print_tabs();
+			printTabs();
 			o << "PLUS" << '\n';
 			break;
 		case RelogBinaryOperator::OperatorType::MINUS:
-			print_tabs();
+			printTabs();
 			o << "MINUS" << '\n';
 			break;
 		case RelogBinaryOperator::OperatorType::MULTIPLY:
-			print_tabs();
+			printTabs();
 			o << "MULTIPLY" << '\n';
 			break;
 		case RelogBinaryOperator::OperatorType::DIVIDE:
-			print_tabs();
+			printTabs();
 			o << "DIVIDE" << '\n';
 			break;
 		case RelogBinaryOperator::OperatorType::MODULUS:
-			print_tabs();
+			printTabs();
 			o << "MODULUS" << '\n';
 			break;
 		case RelogBinaryOperator::OperatorType::EQUALS:
-			print_tabs();
+			printTabs();
 			o << "EQUALS" << '\n';
 			break;
 		case RelogBinaryOperator::OperatorType::NOT_EQUALS:
-			print_tabs();
+			printTabs();
 			o << "NOT_EQUALS" << '\n';
 			break;
 		case RelogBinaryOperator::OperatorType::LOGICAL_AND:
-			print_tabs();
+			printTabs();
 			o << "LOGICAL_AND" << '\n';
 			break;
 		case RelogBinaryOperator::OperatorType::LOGICAL_OR:
-			print_tabs();
+			printTabs();
 			o << "LOGICAL_OR" << '\n';
 			break;
 		case RelogBinaryOperator::OperatorType::LESS_THAN:
-			print_tabs();
+			printTabs();
 			o << "LESS_THAN" << '\n';
 			break;
 		case RelogBinaryOperator::OperatorType::LESS_THAN_OR_EQ:
-			print_tabs();
+			printTabs();
 			o << "LESS_THAN_OR_EQ" << '\n';
 			break;
 		case RelogBinaryOperator::OperatorType::GREATER_THAN:
-			print_tabs();
+			printTabs();
 			o << "GREATER_THAN" << '\n';
 			break;
 		case RelogBinaryOperator::OperatorType::GREATER_THAN_OR_EQ:
-			print_tabs();
+			printTabs();
 			o << "GREATER_THAN_OR_EQ" << '\n';
 			break;
 		case RelogBinaryOperator::OperatorType::BITWISE_AND:
-			print_tabs();
+			printTabs();
 			o << "BITWISE_AND" << '\n';
 			break;
 		case RelogBinaryOperator::OperatorType::BITWISE_OR:
-			print_tabs();
+			printTabs();
 			o << "BITWISE_OR" << '\n';
 			break;
 		case RelogBinaryOperator::OperatorType::BITWISE_XOR:
-			print_tabs();
+			printTabs();
 			o << "BITWISE_XOR" << '\n';
 			break;
 		case RelogBinaryOperator::OperatorType::BITWISE_XNOR:
-			print_tabs();
+			printTabs();
 			o << "BITWISE_XNOR" << '\n';
 			break;
 		case RelogBinaryOperator::OperatorType::LOGICAL_SHIFT_RIGHT:
-			print_tabs();
+			printTabs();
 			o << "LOGICAL_SHIFT_RIGHT" << '\n';
 			break;
 		case RelogBinaryOperator::OperatorType::LOGICAL_SHIFT_LEFT:
-			print_tabs();
+			printTabs();
 			o << "LOGICAL_SHIFT_LEFT" << '\n';
 			break;
 		case RelogBinaryOperator::OperatorType::ARITHMETIC_SHIFT_RIGHT:
-			print_tabs();
+			printTabs();
 			o << "ARITHMETIC_SHIFT_RIGHT" << '\n';
 			break;
 		case RelogBinaryOperator::OperatorType::ARITHMETIC_SHIFT_LEFT:
-			print_tabs();
+			printTabs();
 			o << "ARITHMETIC_SHIFT_LEFT" << '\n';
 			break;
 	}
@@ -782,92 +782,92 @@ RelogPrintVisitor::visit(RelogBinaryOperator& node)
 	node.operand1->admit(*this);
 	node.operand2->admit(*this);
 
-	pop_tab();
+	popTab();
 }
 
 void
 RelogPrintVisitor::visit(RelogTernaryConditional& node)
 {
-	print_tabs();
+	printTabs();
 	o << "RelogTernaryConditional" << '\n';
 
-	push_tab();
+	pushTab();
 
 	node.condition->admit(*this);
 	node.if_expr->admit(*this);
 	node.else_expr->admit(*this);
 
-	pop_tab();
+	popTab();
 }
 
 void
 RelogPrintVisitor::visit(RelogIdentifier& node)
 {
-	print_tabs();
+	printTabs();
 	o << "RelogIdentifier" << '\n';
 
-	push_tab();
+	pushTab();
 
-	print_tabs();
+	printTabs();
 	o << node.identifier << '\n';
 
-	pop_tab();
+	popTab();
 }
 
 void
 RelogPrintVisitor::visit(RelogNumberUnsigned& node)
 {
-	print_tabs();
+	printTabs();
 	o << "RelogNumberUnsigned" << '\n';
 
-	push_tab();
+	pushTab();
 
-	print_tabs();
+	printTabs();
 	o << node.number << '\n';
 
-	pop_tab();
+	popTab();
 }
 
 void
 RelogPrintVisitor::visit(RelogNumberBased& node)
 {
-	print_tabs();
+	printTabs();
 	o << "RelogNumberBased" << '\n';
 
-	push_tab();
+	pushTab();
 
-	print_tabs();
+	printTabs();
 	o << node.bit_count << '\'' << node.base << node.number << '\n';
 
-	pop_tab();
+	popTab();
 }
 
 void
 RelogPrintVisitor::visit(RelogNumberReal& node)
 {
-	print_tabs();
+	printTabs();
 	o << "RelogNumberReal" << '\n';
 
-	push_tab();
+	pushTab();
 
-	print_tabs();
+	printTabs();
 	o << node.number << '\n';
 
-	pop_tab();
+	popTab();
 }
 
 void
 RelogPrintVisitor::visit(RelogString& node)
 {
-	print_tabs();
+	printTabs();
 	o << "RelogString" << '\n';
 
-	push_tab();
+	pushTab();
 
-	print_tabs();
+	printTabs();
 	o << node.string << '\n';
 
-	pop_tab();
+	popTab();
 }
 
 // clang-format off
@@ -881,7 +881,7 @@ RelogLinkVisitor::RelogLinkVisitor(
 }
 
 void
-RelogLinkVisitor::link_root(IRelogNode& node)
+RelogLinkVisitor::linkRoot(IRelogNode& node)
 {
 	assert(link_stack.size() == 1);
 
@@ -899,14 +899,14 @@ RelogLinkVisitor::link(IRelogNode& node)
 }
 
 void
-RelogLinkVisitor::push_stack_and_visit(std::shared_ptr<IRelogNode>& node)
+RelogLinkVisitor::pushStackAndVsit(std::shared_ptr<IRelogNode>& node)
 {
 	link_stack.push_front(std::shared_ptr{node});
 	node->admit(*this);
 }
 
 inline void
-RelogLinkVisitor::pop_stack()
+RelogLinkVisitor::popStack()
 {
 	link_stack.pop_front();
 }
@@ -916,13 +916,13 @@ RelogLinkVisitor::visit(RelogModuleDeclaration& node)
 {
 	link(node);
 
-	push_stack_and_visit(node.identifier);
+	pushStackAndVsit(node.identifier);
 	for(auto&& parameter : node.parameters)
-		push_stack_and_visit(parameter);
+		pushStackAndVsit(parameter);
 	for(auto&& connection : node.connections)
-		push_stack_and_visit(connection);
+		pushStackAndVsit(connection);
 
-	pop_stack();
+	popStack();
 }
 
 void
@@ -930,14 +930,14 @@ RelogLinkVisitor::visit(RelogModuleDefinition& node)
 {
 	link(node);
 
-	push_stack_and_visit(node.identifier);
+	pushStackAndVsit(node.identifier);
 	for(auto&& parameter : node.parameters)
-		push_stack_and_visit(parameter);
+		pushStackAndVsit(parameter);
 	for(auto&& connection : node.connections)
-		push_stack_and_visit(connection);
-	push_stack_and_visit(node.body);
+		pushStackAndVsit(connection);
+	pushStackAndVsit(node.body);
 
-	pop_stack();
+	popStack();
 }
 
 void
@@ -945,10 +945,10 @@ RelogLinkVisitor::visit(RelogModuleParameterDeclaration& node)
 {
 	link(node);
 
-	push_stack_and_visit(node.identifier);
-	push_stack_and_visit(node.default_expr);
+	pushStackAndVsit(node.identifier);
+	pushStackAndVsit(node.default_expr);
 
-	pop_stack();
+	popStack();
 }
 
 void
@@ -956,15 +956,15 @@ RelogLinkVisitor::visit(RelogModuleConnectionDeclaration& node)
 {
 	link(node);
 
-	push_stack_and_visit(node.type);
+	pushStackAndVsit(node.type);
 	if(node.range.has_value())
 	{
-		push_stack_and_visit(node.range.value().first);
-		push_stack_and_visit(node.range.value().second);
+		pushStackAndVsit(node.range.value().first);
+		pushStackAndVsit(node.range.value().second);
 	}
-	push_stack_and_visit(node.identifier);
+	pushStackAndVsit(node.identifier);
 
-	pop_stack();
+	popStack();
 }
 
 void
@@ -973,18 +973,18 @@ RelogLinkVisitor::visit(RelogStatementList& node)
 	link(node);
 
 	for(auto&& statement : node.statements)
-		push_stack_and_visit(statement);
+		pushStackAndVsit(statement);
 
-	pop_stack();
+	popStack();
 }
 
 void
 RelogLinkVisitor::visit(RelogTopLevelStatementList& node)
 {
-	link_root(node);
+	linkRoot(node);
 
 	for(auto&& statement : node.statements)
-		push_stack_and_visit(statement);
+		pushStackAndVsit(statement);
 }
 
 void
@@ -992,11 +992,11 @@ RelogLinkVisitor::visit(RelogIfConditional& node)
 {
 	link(node);
 
-	push_stack_and_visit(node.condition);
-	push_stack_and_visit(node.if_body);
-	push_stack_and_visit(node.else_body);
+	pushStackAndVsit(node.condition);
+	pushStackAndVsit(node.if_body);
+	pushStackAndVsit(node.else_body);
 
-	pop_stack();
+	popStack();
 }
 
 void
@@ -1004,11 +1004,11 @@ RelogLinkVisitor::visit(RelogSwitchConditional& node)
 {
 	link(node);
 
-	push_stack_and_visit(node.switch_expr);
+	pushStackAndVsit(node.switch_expr);
 	for(auto&& case_stmt : node.cases)
-		push_stack_and_visit(case_stmt);
+		pushStackAndVsit(case_stmt);
 
-	pop_stack();
+	popStack();
 }
 
 void
@@ -1017,10 +1017,10 @@ RelogLinkVisitor::visit(RelogSwitchCase& node)
 	link(node);
 
 	for(auto&& condition : node.conditions)
-		push_stack_and_visit(condition);
-	push_stack_and_visit(node.body);
+		pushStackAndVsit(condition);
+	pushStackAndVsit(node.body);
 
-	pop_stack();
+	popStack();
 }
 
 void
@@ -1028,10 +1028,10 @@ RelogLinkVisitor::visit(RelogWhileLoop& node)
 {
 	link(node);
 
-	push_stack_and_visit(node.condition);
-	push_stack_and_visit(node.body);
+	pushStackAndVsit(node.condition);
+	pushStackAndVsit(node.body);
 
-	pop_stack();
+	popStack();
 }
 
 void
@@ -1039,12 +1039,12 @@ RelogLinkVisitor::visit(RelogForLoop& node)
 {
 	link(node);
 
-	push_stack_and_visit(node.intial_assingment);
-	push_stack_and_visit(node.condition);
-	push_stack_and_visit(node.repeating_assignment);
-	push_stack_and_visit(node.body);
+	pushStackAndVsit(node.intial_assingment);
+	pushStackAndVsit(node.condition);
+	pushStackAndVsit(node.repeating_assignment);
+	pushStackAndVsit(node.body);
 
-	pop_stack();
+	popStack();
 }
 
 void
@@ -1053,9 +1053,9 @@ RelogLinkVisitor::visit(RelogAtEvent& node)
 	link(node);
 
 	for(auto&& event : node.events)
-		push_stack_and_visit(event);
+		pushStackAndVsit(event);
 
-	pop_stack();
+	popStack();
 }
 
 void
@@ -1064,10 +1064,10 @@ RelogLinkVisitor::visit(RelogAtEvery& node)
 	link(node);
 
 	for(auto&& event : node.events)
-		push_stack_and_visit(event);
-	push_stack_and_visit(node.body);
+		pushStackAndVsit(event);
+	pushStackAndVsit(node.body);
 
-	pop_stack();
+	popStack();
 }
 
 #pragma GCC diagnostic push
@@ -1079,7 +1079,7 @@ RelogLinkVisitor::visit(RelogAtEventSpecifier& node)
 
 	link(node);
 
-	pop_stack();
+	popStack();
 }
 #pragma GCC diagnostic pop
 
@@ -1088,9 +1088,9 @@ RelogLinkVisitor::visit(RelogAtEventSpecifierSignal& node)
 {
 	link(node);
 
-	push_stack_and_visit(node.signal);
+	pushStackAndVsit(node.signal);
 
-	pop_stack();
+	popStack();
 }
 
 void
@@ -1098,9 +1098,9 @@ RelogLinkVisitor::visit(RelogAtEventSpecifierSignalEdge& node)
 {
 	link(node);
 
-	push_stack_and_visit(node.signal);
+	pushStackAndVsit(node.signal);
 
-	pop_stack();
+	popStack();
 }
 
 void
@@ -1108,7 +1108,7 @@ RelogLinkVisitor::visit(RelogAtEventSpecifierInit& node)
 {
 	link(node);
 
-	pop_stack();
+	popStack();
 }
 
 void
@@ -1116,7 +1116,7 @@ RelogLinkVisitor::visit(RelogAtEventSpecifierAuto& node)
 {
 	link(node);
 
-	pop_stack();
+	popStack();
 }
 
 void
@@ -1124,10 +1124,10 @@ RelogLinkVisitor::visit(RelogRepeat& node)
 {
 	link(node);
 
-	push_stack_and_visit(node.repeat_expr);
-	push_stack_and_visit(node.body);
+	pushStackAndVsit(node.repeat_expr);
+	pushStackAndVsit(node.body);
 
-	pop_stack();
+	popStack();
 }
 
 void
@@ -1135,10 +1135,10 @@ RelogLinkVisitor::visit(RelogGenerate& node)
 {
 	link(node);
 
-	push_stack_and_visit(node.genvar);
-	push_stack_and_visit(node.body);
+	pushStackAndVsit(node.genvar);
+	pushStackAndVsit(node.body);
 
-	pop_stack();
+	popStack();
 }
 
 void
@@ -1146,14 +1146,14 @@ RelogLinkVisitor::visit(RelogModuleInstantiation& node)
 {
 	link(node);
 
-	push_stack_and_visit(node.module_identifier);
-	push_stack_and_visit(node.instance_identifier);
+	pushStackAndVsit(node.module_identifier);
+	pushStackAndVsit(node.instance_identifier);
 	for(auto&& parameter : node.parameters)
-		push_stack_and_visit(parameter);
+		pushStackAndVsit(parameter);
 	for(auto&& connection : node.connections)
-		push_stack_and_visit(connection);
+		pushStackAndVsit(connection);
 
-	pop_stack();
+	popStack();
 }
 
 void
@@ -1161,10 +1161,10 @@ RelogLinkVisitor::visit(RelogModuleParameterNamed& node)
 {
 	link(node);
 
-	push_stack_and_visit(node.identifier);
-	push_stack_and_visit(node.expr);
+	pushStackAndVsit(node.identifier);
+	pushStackAndVsit(node.expr);
 
-	pop_stack();
+	popStack();
 }
 
 void
@@ -1172,10 +1172,10 @@ RelogLinkVisitor::visit(RelogModuleConnectionNamed& node)
 {
 	link(node);
 
-	push_stack_and_visit(node.identifier);
-	push_stack_and_visit(node.expr);
+	pushStackAndVsit(node.identifier);
+	pushStackAndVsit(node.expr);
 
-	pop_stack();
+	popStack();
 }
 
 void
@@ -1183,11 +1183,11 @@ RelogLinkVisitor::visit(RelogDelayStatement& node)
 {
 	link(node);
 
-	push_stack_and_visit(node.delay);
+	pushStackAndVsit(node.delay);
 	if(node.body.has_value())
-		push_stack_and_visit(node.body.value());
+		pushStackAndVsit(node.body.value());
 
-	pop_stack();
+	popStack();
 }
 
 void
@@ -1195,16 +1195,16 @@ RelogLinkVisitor::visit(RelogDeclarationList& node)
 {
 	link(node);
 
-	push_stack_and_visit(node.type);
+	pushStackAndVsit(node.type);
 	if(node.range.has_value())
 	{
-		push_stack_and_visit(node.range.value().first);
-		push_stack_and_visit(node.range.value().second);
+		pushStackAndVsit(node.range.value().first);
+		pushStackAndVsit(node.range.value().second);
 	}
 	for(auto&& declaration : node.declarations)
-		push_stack_and_visit(declaration);
+		pushStackAndVsit(declaration);
 
-	pop_stack();
+	popStack();
 }
 
 void
@@ -1212,10 +1212,10 @@ RelogLinkVisitor::visit(RelogAssignment& node)
 {
 	link(node);
 
-	push_stack_and_visit(node.lvalue);
-	push_stack_and_visit(node.expr);
+	pushStackAndVsit(node.lvalue);
+	pushStackAndVsit(node.expr);
 
-	pop_stack();
+	popStack();
 }
 
 void
@@ -1223,10 +1223,10 @@ RelogLinkVisitor::visit(RelogLoopAssignment& node)
 {
 	link(node);
 
-	push_stack_and_visit(node.lvalue);
-	push_stack_and_visit(node.expr);
+	pushStackAndVsit(node.lvalue);
+	pushStackAndVsit(node.expr);
 
-	pop_stack();
+	popStack();
 }
 
 void
@@ -1234,10 +1234,10 @@ RelogLinkVisitor::visit(RelogDeclarationAssignment& node)
 {
 	link(node);
 
-	push_stack_and_visit(node.lvalue);
-	push_stack_and_visit(node.expr);
+	pushStackAndVsit(node.lvalue);
+	pushStackAndVsit(node.expr);
 
-	pop_stack();
+	popStack();
 }
 
 void
@@ -1245,10 +1245,10 @@ RelogLinkVisitor::visit(RelogModifiedValue& node)
 {
 	link(node);
 
-	push_stack_and_visit(node.modifier);
-	push_stack_and_visit(node.value);
+	pushStackAndVsit(node.modifier);
+	pushStackAndVsit(node.value);
 
-	pop_stack();
+	popStack();
 }
 
 #pragma GCC diagnostic push
@@ -1260,7 +1260,7 @@ RelogLinkVisitor::visit(RelogValueModifier& node)
 
 	link(node);
 
-	pop_stack();
+	popStack();
 }
 #pragma GCC diagnostic pop
 
@@ -1269,9 +1269,9 @@ RelogLinkVisitor::visit(RelogValueModifierDelay& node)
 {
 	link(node);
 
-	push_stack_and_visit(node.delay);
+	pushStackAndVsit(node.delay);
 
-	pop_stack();
+	popStack();
 }
 
 void
@@ -1279,10 +1279,10 @@ RelogLinkVisitor::visit(RelogValueModifierRepeated& node)
 {
 	link(node);
 
-	push_stack_and_visit(node.repeat_expr);
-	push_stack_and_visit(node.modifier);
+	pushStackAndVsit(node.repeat_expr);
+	pushStackAndVsit(node.modifier);
 
-	pop_stack();
+	popStack();
 }
 
 void
@@ -1291,9 +1291,9 @@ RelogLinkVisitor::visit(RelogValueModifierAtEventSpecifierList& node)
 	link(node);
 
 	for(auto&& event : node.events)
-		push_stack_and_visit(event);
+		pushStackAndVsit(event);
 
-	pop_stack();
+	popStack();
 }
 
 void
@@ -1301,9 +1301,9 @@ RelogLinkVisitor::visit(RelogUnaryOperator& node)
 {
 	link(node);
 
-	push_stack_and_visit(node.operand);
+	pushStackAndVsit(node.operand);
 
-	pop_stack();
+	popStack();
 }
 
 void
@@ -1311,10 +1311,10 @@ RelogLinkVisitor::visit(RelogBinaryOperator& node)
 {
 	link(node);
 
-	push_stack_and_visit(node.operand1);
-	push_stack_and_visit(node.operand2);
+	pushStackAndVsit(node.operand1);
+	pushStackAndVsit(node.operand2);
 
-	pop_stack();
+	popStack();
 }
 
 void
@@ -1322,11 +1322,11 @@ RelogLinkVisitor::visit(RelogTernaryConditional& node)
 {
 	link(node);
 
-	push_stack_and_visit(node.condition);
-	push_stack_and_visit(node.if_expr);
-	push_stack_and_visit(node.else_expr);
+	pushStackAndVsit(node.condition);
+	pushStackAndVsit(node.if_expr);
+	pushStackAndVsit(node.else_expr);
 
-	pop_stack();
+	popStack();
 }
 
 void
@@ -1334,7 +1334,7 @@ RelogLinkVisitor::visit(RelogIdentifier& node)
 {
 	link(node);
 
-	pop_stack();
+	popStack();
 }
 
 void
@@ -1342,7 +1342,7 @@ RelogLinkVisitor::visit(RelogNumberUnsigned& node)
 {
 	link(node);
 
-	pop_stack();
+	popStack();
 }
 
 void
@@ -1350,7 +1350,7 @@ RelogLinkVisitor::visit(RelogNumberBased& node)
 {
 	link(node);
 
-	pop_stack();
+	popStack();
 }
 
 void
@@ -1358,7 +1358,7 @@ RelogLinkVisitor::visit(RelogNumberReal& node)
 {
 	link(node);
 
-	pop_stack();
+	popStack();
 }
 
 void
@@ -1366,7 +1366,7 @@ RelogLinkVisitor::visit(RelogString& node)
 {
 	link(node);
 
-	pop_stack();
+	popStack();
 }
 
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(IRelogNode);
