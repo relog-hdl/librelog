@@ -9,9 +9,9 @@ std::shared_ptr<IRelogNode> shared_nullptr = nullptr;
 
 // clang-format off
 RelogPrintVisitor::RelogPrintVisitor(
-	std::ostream& o_
+	std::ostream& o
 ) :
-o(o_)
+	m_o(o)
 // clang-format on
 {
 }
@@ -19,33 +19,33 @@ o(o_)
 inline void
 RelogPrintVisitor::pushTab()
 {
-	tabs.push_back('\t');
+	m_tabs.push_back('\t');
 }
 
 inline void
 RelogPrintVisitor::popTab()
 {
-	tabs.pop_back();
+	m_tabs.pop_back();
 }
 
 inline void
 RelogPrintVisitor::printTabs()
 {
-	o << tabs;
+	m_o << m_tabs;
 }
 
 void
 RelogPrintVisitor::visit(RelogModuleDeclaration& node)
 {
 	printTabs();
-	o << "RelogModuleDeclaration" << '\n';
+	m_o << "RelogModuleDeclaration" << '\n';
 
 	pushTab();
 
-	node.identifier->admit(*this);
-	for(auto&& parameter : node.parameters)
+	node.m_identifier->admit(*this);
+	for(auto&& parameter : node.m_parameters)
 		parameter->admit(*this);
-	for(auto&& connection : node.connections)
+	for(auto&& connection : node.m_connections)
 		connection->admit(*this);
 
 	popTab();
@@ -55,16 +55,16 @@ void
 RelogPrintVisitor::visit(RelogModuleDefinition& node)
 {
 	printTabs();
-	o << "RelogModuleDefinition" << '\n';
+	m_o << "RelogModuleDefinition" << '\n';
 
 	pushTab();
 
-	node.identifier->admit(*this);
-	for(auto&& parameter : node.parameters)
+	node.m_identifier->admit(*this);
+	for(auto&& parameter : node.m_parameters)
 		parameter->admit(*this);
-	for(auto&& connection : node.connections)
+	for(auto&& connection : node.m_connections)
 		connection->admit(*this);
-	node.body->admit(*this);
+	node.m_body->admit(*this);
 
 	popTab();
 }
@@ -73,12 +73,12 @@ void
 RelogPrintVisitor::visit(RelogModuleParameterDeclaration& node)
 {
 	printTabs();
-	o << "RelogModuleParameterDeclaration" << '\n';
+	m_o << "RelogModuleParameterDeclaration" << '\n';
 
 	pushTab();
 
-	node.identifier->admit(*this);
-	node.default_expr->admit(*this);
+	node.m_identifier->admit(*this);
+	node.m_default_expr->admit(*this);
 
 	popTab();
 }
@@ -87,35 +87,35 @@ void
 RelogPrintVisitor::visit(RelogModuleConnectionDeclaration& node)
 {
 	printTabs();
-	o << "RelogModuleConnectionDeclaration" << '\n';
+	m_o << "RelogModuleConnectionDeclaration" << '\n';
 
 	pushTab();
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wswitch-default"
-	switch(node.direction)
+	switch(node.m_direction)
 	{
 		case RelogModuleConnectionDeclaration::ConnectionDirection::INPUT:
 			printTabs();
-			o << "INPUT" << '\n';
+			m_o << "INPUT" << '\n';
 			break;
 		case RelogModuleConnectionDeclaration::ConnectionDirection::OUTPUT:
 			printTabs();
-			o << "OUTPUT" << '\n';
+			m_o << "OUTPUT" << '\n';
 			break;
 		case RelogModuleConnectionDeclaration::ConnectionDirection::INOUT:
 			printTabs();
-			o << "INOUT" << '\n';
+			m_o << "INOUT" << '\n';
 			break;
 	}
 #pragma GCC diagnostic pop
-	node.type->admit(*this);
-	if(node.range.has_value())
+	node.m_type->admit(*this);
+	if(node.m_range.has_value())
 	{
-		node.range.value().first->admit(*this);
-		node.range.value().second->admit(*this);
+		node.m_range.value().first->admit(*this);
+		node.m_range.value().second->admit(*this);
 	}
-	node.identifier->admit(*this);
+	node.m_identifier->admit(*this);
 
 	popTab();
 }
@@ -124,11 +124,11 @@ void
 RelogPrintVisitor::visit(RelogStatementList& node)
 {
 	printTabs();
-	o << "RelogStatementList" << '\n';
+	m_o << "RelogStatementList" << '\n';
 
 	pushTab();
 
-	for(auto&& statement : node.statements)
+	for(auto&& statement : node.m_statements)
 		statement->admit(*this);
 
 	popTab();
@@ -138,11 +138,11 @@ void
 RelogPrintVisitor::visit(RelogTopLevelStatementList& node)
 {
 	printTabs();
-	o << "RelogTopLevelStatementList" << '\n';
+	m_o << "RelogTopLevelStatementList" << '\n';
 
 	pushTab();
 
-	for(auto&& statement : node.statements)
+	for(auto&& statement : node.m_statements)
 		statement->admit(*this);
 
 	popTab();
@@ -152,13 +152,13 @@ void
 RelogPrintVisitor::visit(RelogIfConditional& node)
 {
 	printTabs();
-	o << "RelogIfConditional" << '\n';
+	m_o << "RelogIfConditional" << '\n';
 
 	pushTab();
 
-	node.condition->admit(*this);
-	node.if_body->admit(*this);
-	node.else_body->admit(*this);
+	node.m_condition->admit(*this);
+	node.m_if_body->admit(*this);
+	node.m_else_body->admit(*this);
 
 	popTab();
 }
@@ -167,30 +167,30 @@ void
 RelogPrintVisitor::visit(RelogSwitchConditional& node)
 {
 	printTabs();
-	o << "RelogSwitchConditional" << '\n';
+	m_o << "RelogSwitchConditional" << '\n';
 
 	pushTab();
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wswitch-default"
-	switch(node.switch_type)
+	switch(node.m_switch_type)
 	{
 		case RelogSwitchConditional::SwitchType::SWITCH:
 			printTabs();
-			o << "SWITCH" << '\n';
+			m_o << "SWITCH" << '\n';
 			break;
 		case RelogSwitchConditional::SwitchType::ZSWITCH:
 			printTabs();
-			o << "ZSWITCH" << '\n';
+			m_o << "ZSWITCH" << '\n';
 			break;
 		case RelogSwitchConditional::SwitchType::XSWITCH:
 			printTabs();
-			o << "XSWITCH" << '\n';
+			m_o << "XSWITCH" << '\n';
 			break;
 	}
 #pragma GCC diagnostic pop
-	node.switch_expr->admit(*this);
-	for(auto&& case_st : node.cases)
+	node.m_switch_expr->admit(*this);
+	for(auto&& case_st : node.m_cases)
 		case_st->admit(*this);
 
 	popTab();
@@ -200,13 +200,13 @@ void
 RelogPrintVisitor::visit(RelogSwitchCase& node)
 {
 	printTabs();
-	o << "RelogSwitchCase" << '\n';
+	m_o << "RelogSwitchCase" << '\n';
 
 	pushTab();
 
-	for(auto&& condition : node.conditions)
+	for(auto&& condition : node.m_conditions)
 		condition->admit(*this);
-	node.body->admit(*this);
+	node.m_body->admit(*this);
 
 	popTab();
 }
@@ -215,14 +215,14 @@ void
 RelogPrintVisitor::visit(RelogWhileLoop& node)
 {
 	printTabs();
-	o << "RelogWhileLoop" << '\n';
+	m_o << "RelogWhileLoop" << '\n';
 
 	pushTab();
 
 	printTabs();
-	o << "is_do_while: " << (node.is_do_while ? "TRUE" : "FALSE") << '\n';
-	node.condition->admit(*this);
-	node.body->admit(*this);
+	m_o << "is_do_while: " << (node.m_is_do_while ? "TRUE" : "FALSE") << '\n';
+	node.m_condition->admit(*this);
+	node.m_body->admit(*this);
 
 	popTab();
 }
@@ -231,14 +231,14 @@ void
 RelogPrintVisitor::visit(RelogForLoop& node)
 {
 	printTabs();
-	o << "RelogForLoop" << '\n';
+	m_o << "RelogForLoop" << '\n';
 
 	pushTab();
 
-	node.intial_assingment->admit(*this);
-	node.condition->admit(*this);
-	node.repeating_assignment->admit(*this);
-	node.body->admit(*this);
+	node.m_intial_assingment->admit(*this);
+	node.m_condition->admit(*this);
+	node.m_repeating_assignment->admit(*this);
+	node.m_body->admit(*this);
 
 	popTab();
 }
@@ -247,11 +247,11 @@ void
 RelogPrintVisitor::visit(RelogAtEvent& node)
 {
 	printTabs();
-	o << "RelogAtEvent" << '\n';
+	m_o << "RelogAtEvent" << '\n';
 
 	pushTab();
 
-	for(auto&& event : node.events)
+	for(auto&& event : node.m_events)
 		event->admit(*this);
 
 	popTab();
@@ -261,13 +261,13 @@ void
 RelogPrintVisitor::visit(RelogAtEvery& node)
 {
 	printTabs();
-	o << "RelogAtEvery" << '\n';
+	m_o << "RelogAtEvery" << '\n';
 
 	pushTab();
 
-	for(auto&& event : node.events)
+	for(auto&& event : node.m_events)
 		event->admit(*this);
-	node.body->admit(*this);
+	node.m_body->admit(*this);
 
 	popTab();
 }
@@ -278,7 +278,7 @@ void
 RelogPrintVisitor::visit(RelogAtEventSpecifier& node)
 {
 	printTabs();
-	o << "RelogAtEventSpecifier" << '\n';
+	m_o << "RelogAtEventSpecifier" << '\n';
 }
 #pragma GCC diagnostic pop
 
@@ -286,11 +286,11 @@ void
 RelogPrintVisitor::visit(RelogAtEventSpecifierSignal& node)
 {
 	printTabs();
-	o << "RelogAtEventSpecifierSignal" << '\n';
+	m_o << "RelogAtEventSpecifierSignal" << '\n';
 
 	pushTab();
 
-	node.signal->admit(*this);
+	node.m_signal->admit(*this);
 
 	popTab();
 }
@@ -299,53 +299,53 @@ void
 RelogPrintVisitor::visit(RelogAtEventSpecifierSignalEdge& node)
 {
 	printTabs();
-	o << "RelogAtEventSpecifierSignalEdge" << '\n';
+	m_o << "RelogAtEventSpecifierSignalEdge" << '\n';
 
 	pushTab();
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wswitch-default"
-	switch(node.edge_type)
+	switch(node.m_edge_type)
 	{
 		case RelogAtEventSpecifierSignalEdge::EdgeType::RISE:
 			printTabs();
-			o << "RISE" << '\n';
+			m_o << "RISE" << '\n';
 			break;
 		case RelogAtEventSpecifierSignalEdge::EdgeType::FALL:
 			printTabs();
-			o << "FALL" << '\n';
+			m_o << "FALL" << '\n';
 			break;
 		case RelogAtEventSpecifierSignalEdge::EdgeType::EDGE_01:
 			printTabs();
-			o << "EDGE_01" << '\n';
+			m_o << "EDGE_01" << '\n';
 			break;
 		case RelogAtEventSpecifierSignalEdge::EdgeType::EDGE_10:
 			printTabs();
-			o << "EDGE_10" << '\n';
+			m_o << "EDGE_10" << '\n';
 			break;
 		case RelogAtEventSpecifierSignalEdge::EdgeType::EDGE_0x:
 			printTabs();
-			o << "EDGE_0x" << '\n';
+			m_o << "EDGE_0x" << '\n';
 			break;
 		case RelogAtEventSpecifierSignalEdge::EdgeType::EDGE_1x:
 			printTabs();
-			o << "EDGE_1x" << '\n';
+			m_o << "EDGE_1x" << '\n';
 			break;
 		case RelogAtEventSpecifierSignalEdge::EdgeType::EDGE_x1:
 			printTabs();
-			o << "EDGE_x1" << '\n';
+			m_o << "EDGE_x1" << '\n';
 			break;
 		case RelogAtEventSpecifierSignalEdge::EdgeType::EDGE_x0:
 			printTabs();
-			o << "EDGE_x0" << '\n';
+			m_o << "EDGE_x0" << '\n';
 			break;
 		case RelogAtEventSpecifierSignalEdge::EdgeType::EDGE_UNK:
 			printTabs();
-			o << "EDGE_UNK" << '\n';
+			m_o << "EDGE_UNK" << '\n';
 			break;
 	}
 #pragma GCC diagnostic pop
-	node.signal->admit(*this);
+	node.m_signal->admit(*this);
 
 	popTab();
 }
@@ -356,7 +356,7 @@ void
 RelogPrintVisitor::visit(RelogAtEventSpecifierInit& node)
 {
 	printTabs();
-	o << "RelogAtEventSpecifierInit" << '\n';
+	m_o << "RelogAtEventSpecifierInit" << '\n';
 }
 #pragma GCC diagnostic pop
 
@@ -366,7 +366,7 @@ void
 RelogPrintVisitor::visit(RelogAtEventSpecifierAuto& node)
 {
 	printTabs();
-	o << "RelogAtEventSpecifierAuto" << '\n';
+	m_o << "RelogAtEventSpecifierAuto" << '\n';
 }
 #pragma GCC diagnostic pop
 
@@ -374,12 +374,12 @@ void
 RelogPrintVisitor::visit(RelogRepeat& node)
 {
 	printTabs();
-	o << "RelogRepeat" << '\n';
+	m_o << "RelogRepeat" << '\n';
 
 	pushTab();
 
-	node.repeat_expr->admit(*this);
-	node.body->admit(*this);
+	node.m_repeat_expr->admit(*this);
+	node.m_body->admit(*this);
 
 	popTab();
 }
@@ -388,12 +388,12 @@ void
 RelogPrintVisitor::visit(RelogGenerate& node)
 {
 	printTabs();
-	o << "RelogGenerate" << '\n';
+	m_o << "RelogGenerate" << '\n';
 
 	pushTab();
 
-	node.genvar->admit(*this);
-	node.body->admit(*this);
+	node.m_genvar->admit(*this);
+	node.m_body->admit(*this);
 
 	popTab();
 }
@@ -402,15 +402,15 @@ void
 RelogPrintVisitor::visit(RelogModuleInstantiation& node)
 {
 	printTabs();
-	o << "RelogModuleInstantiation" << '\n';
+	m_o << "RelogModuleInstantiation" << '\n';
 
 	pushTab();
 
-	node.module_identifier->admit(*this);
-	node.instance_identifier->admit(*this);
-	for(auto&& parameter : node.parameters)
+	node.m_module_identifier->admit(*this);
+	node.m_instance_identifier->admit(*this);
+	for(auto&& parameter : node.m_parameters)
 		parameter->admit(*this);
-	for(auto&& connection : node.connections)
+	for(auto&& connection : node.m_connections)
 		connection->admit(*this);
 
 	popTab();
@@ -420,12 +420,12 @@ void
 RelogPrintVisitor::visit(RelogModuleParameterNamed& node)
 {
 	printTabs();
-	o << "RelogModuleParameterNamed" << '\n';
+	m_o << "RelogModuleParameterNamed" << '\n';
 
 	pushTab();
 
-	node.identifier->admit(*this);
-	node.expr->admit(*this);
+	node.m_identifier->admit(*this);
+	node.m_expr->admit(*this);
 
 	popTab();
 }
@@ -434,12 +434,12 @@ void
 RelogPrintVisitor::visit(RelogModuleConnectionNamed& node)
 {
 	printTabs();
-	o << "RelogModuleConnectionNamed" << '\n';
+	m_o << "RelogModuleConnectionNamed" << '\n';
 
 	pushTab();
 
-	node.identifier->admit(*this);
-	node.expr->admit(*this);
+	node.m_identifier->admit(*this);
+	node.m_expr->admit(*this);
 
 	popTab();
 }
@@ -448,13 +448,13 @@ void
 RelogPrintVisitor::visit(RelogDelayStatement& node)
 {
 	printTabs();
-	o << "RelogDelayStatement" << '\n';
+	m_o << "RelogDelayStatement" << '\n';
 
 	pushTab();
 
-	node.delay->admit(*this);
-	if(node.body.has_value())
-		node.body.value()->admit(*this);
+	node.m_delay->admit(*this);
+	if(node.m_body.has_value())
+		node.m_body.value()->admit(*this);
 
 	popTab();
 }
@@ -463,17 +463,17 @@ void
 RelogPrintVisitor::visit(RelogDeclarationList& node)
 {
 	printTabs();
-	o << "RelogDeclarationList" << '\n';
+	m_o << "RelogDeclarationList" << '\n';
 
 	pushTab();
 
-	node.type->admit(*this);
-	if(node.range.has_value())
+	node.m_type->admit(*this);
+	if(node.m_range.has_value())
 	{
-		node.range.value().first->admit(*this);
-		node.range.value().second->admit(*this);
+		node.m_range.value().first->admit(*this);
+		node.m_range.value().second->admit(*this);
 	}
-	for(auto&& declaration : node.declarations)
+	for(auto&& declaration : node.m_declarations)
 		declaration->admit(*this);
 
 	popTab();
@@ -483,30 +483,30 @@ void
 RelogPrintVisitor::visit(RelogAssignment& node)
 {
 	printTabs();
-	o << "RelogAssignment" << '\n';
+	m_o << "RelogAssignment" << '\n';
 
 	pushTab();
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wswitch-default"
-	switch(node.assignment_type)
+	switch(node.m_assignment_type)
 	{
 		case RelogAssignment::AssignmentType::CONTINOUS:
 			printTabs();
-			o << "CONTINOUS" << '\n';
+			m_o << "CONTINOUS" << '\n';
 			break;
 		case RelogAssignment::AssignmentType::BLOCKING:
 			printTabs();
-			o << "BLOCKING" << '\n';
+			m_o << "BLOCKING" << '\n';
 			break;
 		case RelogAssignment::AssignmentType::NON_BLOCKING:
 			printTabs();
-			o << "NON_BLOCKING" << '\n';
+			m_o << "NON_BLOCKING" << '\n';
 			break;
 	}
 #pragma GCC diagnostic pop
-	node.lvalue->admit(*this);
-	node.expr->admit(*this);
+	node.m_lvalue->admit(*this);
+	node.m_expr->admit(*this);
 
 	popTab();
 }
@@ -515,12 +515,12 @@ void
 RelogPrintVisitor::visit(RelogLoopAssignment& node)
 {
 	printTabs();
-	o << "RelogLoopAssignment" << '\n';
+	m_o << "RelogLoopAssignment" << '\n';
 
 	pushTab();
 
-	node.lvalue->admit(*this);
-	node.expr->admit(*this);
+	node.m_lvalue->admit(*this);
+	node.m_expr->admit(*this);
 
 	popTab();
 }
@@ -529,30 +529,30 @@ void
 RelogPrintVisitor::visit(RelogDeclarationAssignment& node)
 {
 	printTabs();
-	o << "RelogDeclarationAssignment" << '\n';
+	m_o << "RelogDeclarationAssignment" << '\n';
 
 	pushTab();
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wswitch-default"
-	switch(node.assignment_type)
+	switch(node.m_assignment_type)
 	{
 		case RelogAssignment::AssignmentType::CONTINOUS:
 			printTabs();
-			o << "CONTINOUS" << '\n';
+			m_o << "CONTINOUS" << '\n';
 			break;
 		case RelogAssignment::AssignmentType::BLOCKING:
 			printTabs();
-			o << "BLOCKING" << '\n';
+			m_o << "BLOCKING" << '\n';
 			break;
 		case RelogAssignment::AssignmentType::NON_BLOCKING:
 			printTabs();
-			o << "NON_BLOCKING" << '\n';
+			m_o << "NON_BLOCKING" << '\n';
 			break;
 	}
 #pragma GCC diagnostic pop
-	node.lvalue->admit(*this);
-	node.expr->admit(*this);
+	node.m_lvalue->admit(*this);
+	node.m_expr->admit(*this);
 
 	popTab();
 }
@@ -561,12 +561,12 @@ void
 RelogPrintVisitor::visit(RelogModifiedValue& node)
 {
 	printTabs();
-	o << "RelogModifiedValue" << '\n';
+	m_o << "RelogModifiedValue" << '\n';
 
 	pushTab();
 
-	node.modifier->admit(*this);
-	node.value->admit(*this);
+	node.m_modifier->admit(*this);
+	node.m_value->admit(*this);
 
 	popTab();
 }
@@ -577,7 +577,7 @@ void
 RelogPrintVisitor::visit(RelogValueModifier& node)
 {
 	printTabs();
-	o << "RelogValueModifier" << '\n';
+	m_o << "RelogValueModifier" << '\n';
 }
 #pragma GCC diagnostic pop
 
@@ -585,11 +585,11 @@ void
 RelogPrintVisitor::visit(RelogValueModifierDelay& node)
 {
 	printTabs();
-	o << "RelogValueModifierDelay" << '\n';
+	m_o << "RelogValueModifierDelay" << '\n';
 
 	pushTab();
 
-	node.delay->admit(*this);
+	node.m_delay->admit(*this);
 
 	popTab();
 }
@@ -598,12 +598,12 @@ void
 RelogPrintVisitor::visit(RelogValueModifierRepeated& node)
 {
 	printTabs();
-	o << "RelogValueModifierRepeated" << '\n';
+	m_o << "RelogValueModifierRepeated" << '\n';
 
 	pushTab();
 
-	node.repeat_expr->admit(*this);
-	node.modifier->admit(*this);
+	node.m_repeat_expr->admit(*this);
+	node.m_modifier->admit(*this);
 
 	popTab();
 }
@@ -612,11 +612,11 @@ void
 RelogPrintVisitor::visit(RelogValueModifierAtEventSpecifierList& node)
 {
 	printTabs();
-	o << "RelogValueModifierAtEventSpecifierList" << '\n';
+	m_o << "RelogValueModifierAtEventSpecifierList" << '\n';
 
 	pushTab();
 
-	for(auto&& event : node.events)
+	for(auto&& event : node.m_events)
 		event->admit(*this);
 
 	popTab();
@@ -626,57 +626,57 @@ void
 RelogPrintVisitor::visit(RelogUnaryOperator& node)
 {
 	printTabs();
-	o << "RelogUnaryOperator" << '\n';
+	m_o << "RelogUnaryOperator" << '\n';
 
 	pushTab();
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wswitch-default"
-	switch(node.op_type)
+	switch(node.m_op_type)
 	{
 		case RelogUnaryOperator::OperatorType::PLUS:
 			printTabs();
-			o << "PLUS" << '\n';
+			m_o << "PLUS" << '\n';
 			break;
 		case RelogUnaryOperator::OperatorType::MINUS:
 			printTabs();
-			o << "MINUS" << '\n';
+			m_o << "MINUS" << '\n';
 			break;
 		case RelogUnaryOperator::OperatorType::LOGICAL_NEGATION:
 			printTabs();
-			o << "LOGICAL_NEGATION" << '\n';
+			m_o << "LOGICAL_NEGATION" << '\n';
 			break;
 		case RelogUnaryOperator::OperatorType::BITWISE_NEGATION:
 			printTabs();
-			o << "BITWISE_NEGATION" << '\n';
+			m_o << "BITWISE_NEGATION" << '\n';
 			break;
 		case RelogUnaryOperator::OperatorType::REDUCTION_AND:
 			printTabs();
-			o << "REDUCTION_AND" << '\n';
+			m_o << "REDUCTION_AND" << '\n';
 			break;
 		case RelogUnaryOperator::OperatorType::REDUCTION_NAND:
 			printTabs();
-			o << "REDUCTION_NAND" << '\n';
+			m_o << "REDUCTION_NAND" << '\n';
 			break;
 		case RelogUnaryOperator::OperatorType::REDUCTION_OR:
 			printTabs();
-			o << "REDUCTION_OR" << '\n';
+			m_o << "REDUCTION_OR" << '\n';
 			break;
 		case RelogUnaryOperator::OperatorType::REDUCTION_NOR:
 			printTabs();
-			o << "REDUCTION_NOR" << '\n';
+			m_o << "REDUCTION_NOR" << '\n';
 			break;
 		case RelogUnaryOperator::OperatorType::REDUCTION_XOR:
 			printTabs();
-			o << "REDUCTION_XOR" << '\n';
+			m_o << "REDUCTION_XOR" << '\n';
 			break;
 		case RelogUnaryOperator::OperatorType::REDUCTION_XNOR:
 			printTabs();
-			o << "REDUCTION_XNOR" << '\n';
+			m_o << "REDUCTION_XNOR" << '\n';
 			break;
 	}
 #pragma GCC diagnostic pop
-	node.operand->admit(*this);
+	node.m_operand->admit(*this);
 
 	popTab();
 }
@@ -685,102 +685,102 @@ void
 RelogPrintVisitor::visit(RelogBinaryOperator& node)
 {
 	printTabs();
-	o << "RelogBinaryOperator" << '\n';
+	m_o << "RelogBinaryOperator" << '\n';
 
 	pushTab();
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wswitch-default"
-	switch(node.op_type)
+	switch(node.m_op_type)
 	{
 		case RelogBinaryOperator::OperatorType::PLUS:
 			printTabs();
-			o << "PLUS" << '\n';
+			m_o << "PLUS" << '\n';
 			break;
 		case RelogBinaryOperator::OperatorType::MINUS:
 			printTabs();
-			o << "MINUS" << '\n';
+			m_o << "MINUS" << '\n';
 			break;
 		case RelogBinaryOperator::OperatorType::MULTIPLY:
 			printTabs();
-			o << "MULTIPLY" << '\n';
+			m_o << "MULTIPLY" << '\n';
 			break;
 		case RelogBinaryOperator::OperatorType::DIVIDE:
 			printTabs();
-			o << "DIVIDE" << '\n';
+			m_o << "DIVIDE" << '\n';
 			break;
 		case RelogBinaryOperator::OperatorType::MODULUS:
 			printTabs();
-			o << "MODULUS" << '\n';
+			m_o << "MODULUS" << '\n';
 			break;
 		case RelogBinaryOperator::OperatorType::EQUALS:
 			printTabs();
-			o << "EQUALS" << '\n';
+			m_o << "EQUALS" << '\n';
 			break;
 		case RelogBinaryOperator::OperatorType::NOT_EQUALS:
 			printTabs();
-			o << "NOT_EQUALS" << '\n';
+			m_o << "NOT_EQUALS" << '\n';
 			break;
 		case RelogBinaryOperator::OperatorType::LOGICAL_AND:
 			printTabs();
-			o << "LOGICAL_AND" << '\n';
+			m_o << "LOGICAL_AND" << '\n';
 			break;
 		case RelogBinaryOperator::OperatorType::LOGICAL_OR:
 			printTabs();
-			o << "LOGICAL_OR" << '\n';
+			m_o << "LOGICAL_OR" << '\n';
 			break;
 		case RelogBinaryOperator::OperatorType::LESS_THAN:
 			printTabs();
-			o << "LESS_THAN" << '\n';
+			m_o << "LESS_THAN" << '\n';
 			break;
 		case RelogBinaryOperator::OperatorType::LESS_THAN_OR_EQ:
 			printTabs();
-			o << "LESS_THAN_OR_EQ" << '\n';
+			m_o << "LESS_THAN_OR_EQ" << '\n';
 			break;
 		case RelogBinaryOperator::OperatorType::GREATER_THAN:
 			printTabs();
-			o << "GREATER_THAN" << '\n';
+			m_o << "GREATER_THAN" << '\n';
 			break;
 		case RelogBinaryOperator::OperatorType::GREATER_THAN_OR_EQ:
 			printTabs();
-			o << "GREATER_THAN_OR_EQ" << '\n';
+			m_o << "GREATER_THAN_OR_EQ" << '\n';
 			break;
 		case RelogBinaryOperator::OperatorType::BITWISE_AND:
 			printTabs();
-			o << "BITWISE_AND" << '\n';
+			m_o << "BITWISE_AND" << '\n';
 			break;
 		case RelogBinaryOperator::OperatorType::BITWISE_OR:
 			printTabs();
-			o << "BITWISE_OR" << '\n';
+			m_o << "BITWISE_OR" << '\n';
 			break;
 		case RelogBinaryOperator::OperatorType::BITWISE_XOR:
 			printTabs();
-			o << "BITWISE_XOR" << '\n';
+			m_o << "BITWISE_XOR" << '\n';
 			break;
 		case RelogBinaryOperator::OperatorType::BITWISE_XNOR:
 			printTabs();
-			o << "BITWISE_XNOR" << '\n';
+			m_o << "BITWISE_XNOR" << '\n';
 			break;
 		case RelogBinaryOperator::OperatorType::LOGICAL_SHIFT_RIGHT:
 			printTabs();
-			o << "LOGICAL_SHIFT_RIGHT" << '\n';
+			m_o << "LOGICAL_SHIFT_RIGHT" << '\n';
 			break;
 		case RelogBinaryOperator::OperatorType::LOGICAL_SHIFT_LEFT:
 			printTabs();
-			o << "LOGICAL_SHIFT_LEFT" << '\n';
+			m_o << "LOGICAL_SHIFT_LEFT" << '\n';
 			break;
 		case RelogBinaryOperator::OperatorType::ARITHMETIC_SHIFT_RIGHT:
 			printTabs();
-			o << "ARITHMETIC_SHIFT_RIGHT" << '\n';
+			m_o << "ARITHMETIC_SHIFT_RIGHT" << '\n';
 			break;
 		case RelogBinaryOperator::OperatorType::ARITHMETIC_SHIFT_LEFT:
 			printTabs();
-			o << "ARITHMETIC_SHIFT_LEFT" << '\n';
+			m_o << "ARITHMETIC_SHIFT_LEFT" << '\n';
 			break;
 	}
 #pragma GCC diagnostic pop
-	node.operand1->admit(*this);
-	node.operand2->admit(*this);
+	node.m_operand1->admit(*this);
+	node.m_operand2->admit(*this);
 
 	popTab();
 }
@@ -789,13 +789,13 @@ void
 RelogPrintVisitor::visit(RelogTernaryConditional& node)
 {
 	printTabs();
-	o << "RelogTernaryConditional" << '\n';
+	m_o << "RelogTernaryConditional" << '\n';
 
 	pushTab();
 
-	node.condition->admit(*this);
-	node.if_expr->admit(*this);
-	node.else_expr->admit(*this);
+	node.m_condition->admit(*this);
+	node.m_if_expr->admit(*this);
+	node.m_else_expr->admit(*this);
 
 	popTab();
 }
@@ -804,12 +804,12 @@ void
 RelogPrintVisitor::visit(RelogIdentifier& node)
 {
 	printTabs();
-	o << "RelogIdentifier" << '\n';
+	m_o << "RelogIdentifier" << '\n';
 
 	pushTab();
 
 	printTabs();
-	o << node.identifier << '\n';
+	m_o << node.m_identifier << '\n';
 
 	popTab();
 }
@@ -818,12 +818,12 @@ void
 RelogPrintVisitor::visit(RelogNumberUnsigned& node)
 {
 	printTabs();
-	o << "RelogNumberUnsigned" << '\n';
+	m_o << "RelogNumberUnsigned" << '\n';
 
 	pushTab();
 
 	printTabs();
-	o << node.number << '\n';
+	m_o << node.m_number << '\n';
 
 	popTab();
 }
@@ -832,12 +832,12 @@ void
 RelogPrintVisitor::visit(RelogNumberBased& node)
 {
 	printTabs();
-	o << "RelogNumberBased" << '\n';
+	m_o << "RelogNumberBased" << '\n';
 
 	pushTab();
 
 	printTabs();
-	o << node.bit_count << '\'' << node.base << node.number << '\n';
+	m_o << node.m_bit_count << '\'' << node.m_base << node.m_number << '\n';
 
 	popTab();
 }
@@ -846,12 +846,12 @@ void
 RelogPrintVisitor::visit(RelogNumberReal& node)
 {
 	printTabs();
-	o << "RelogNumberReal" << '\n';
+	m_o << "RelogNumberReal" << '\n';
 
 	pushTab();
 
 	printTabs();
-	o << node.number << '\n';
+	m_o << node.m_number << '\n';
 
 	popTab();
 }
@@ -860,55 +860,55 @@ void
 RelogPrintVisitor::visit(RelogString& node)
 {
 	printTabs();
-	o << "RelogString" << '\n';
+	m_o << "RelogString" << '\n';
 
 	pushTab();
 
 	printTabs();
-	o << node.string << '\n';
+	m_o << node.m_string << '\n';
 
 	popTab();
 }
 
 // clang-format off
 RelogLinkVisitor::RelogLinkVisitor(
-	std::shared_ptr<IRelogNode> root_
+	std::shared_ptr<IRelogNode> root
 ) :
-	root(root_)
+	m_root(root)
 // clang-format on
 {
-	link_stack.push_front(root);
+	m_link_stack.push_front(m_root);
 }
 
 void
 RelogLinkVisitor::linkRoot(IRelogNode& node)
 {
-	assert(link_stack.size() == 1);
+	assert(m_link_stack.size() == 1);
 
-	node.parent_ptr = shared_nullptr;
-	node.self_ptr = root;
+	node.m_parent_ptr = shared_nullptr;
+	node.m_self_ptr = m_root;
 }
 
 void
 RelogLinkVisitor::link(IRelogNode& node)
 {
-	assert(link_stack.size() >= 2);
+	assert(m_link_stack.size() >= 2);
 
-	node.parent_ptr = link_stack.at(1);
-	node.self_ptr = link_stack.at(0);
+	node.m_parent_ptr = m_link_stack.at(1);
+	node.m_self_ptr = m_link_stack.at(0);
 }
 
 void
 RelogLinkVisitor::pushStackAndVsit(std::shared_ptr<IRelogNode>& node)
 {
-	link_stack.push_front(std::shared_ptr{node});
+	m_link_stack.push_front(std::shared_ptr{node});
 	node->admit(*this);
 }
 
 inline void
 RelogLinkVisitor::popStack()
 {
-	link_stack.pop_front();
+	m_link_stack.pop_front();
 }
 
 void
@@ -916,10 +916,10 @@ RelogLinkVisitor::visit(RelogModuleDeclaration& node)
 {
 	link(node);
 
-	pushStackAndVsit(node.identifier);
-	for(auto&& parameter : node.parameters)
+	pushStackAndVsit(node.m_identifier);
+	for(auto&& parameter : node.m_parameters)
 		pushStackAndVsit(parameter);
-	for(auto&& connection : node.connections)
+	for(auto&& connection : node.m_connections)
 		pushStackAndVsit(connection);
 
 	popStack();
@@ -930,12 +930,12 @@ RelogLinkVisitor::visit(RelogModuleDefinition& node)
 {
 	link(node);
 
-	pushStackAndVsit(node.identifier);
-	for(auto&& parameter : node.parameters)
+	pushStackAndVsit(node.m_identifier);
+	for(auto&& parameter : node.m_parameters)
 		pushStackAndVsit(parameter);
-	for(auto&& connection : node.connections)
+	for(auto&& connection : node.m_connections)
 		pushStackAndVsit(connection);
-	pushStackAndVsit(node.body);
+	pushStackAndVsit(node.m_body);
 
 	popStack();
 }
@@ -945,8 +945,8 @@ RelogLinkVisitor::visit(RelogModuleParameterDeclaration& node)
 {
 	link(node);
 
-	pushStackAndVsit(node.identifier);
-	pushStackAndVsit(node.default_expr);
+	pushStackAndVsit(node.m_identifier);
+	pushStackAndVsit(node.m_default_expr);
 
 	popStack();
 }
@@ -956,13 +956,13 @@ RelogLinkVisitor::visit(RelogModuleConnectionDeclaration& node)
 {
 	link(node);
 
-	pushStackAndVsit(node.type);
-	if(node.range.has_value())
+	pushStackAndVsit(node.m_type);
+	if(node.m_range.has_value())
 	{
-		pushStackAndVsit(node.range.value().first);
-		pushStackAndVsit(node.range.value().second);
+		pushStackAndVsit(node.m_range.value().first);
+		pushStackAndVsit(node.m_range.value().second);
 	}
-	pushStackAndVsit(node.identifier);
+	pushStackAndVsit(node.m_identifier);
 
 	popStack();
 }
@@ -972,7 +972,7 @@ RelogLinkVisitor::visit(RelogStatementList& node)
 {
 	link(node);
 
-	for(auto&& statement : node.statements)
+	for(auto&& statement : node.m_statements)
 		pushStackAndVsit(statement);
 
 	popStack();
@@ -983,7 +983,7 @@ RelogLinkVisitor::visit(RelogTopLevelStatementList& node)
 {
 	linkRoot(node);
 
-	for(auto&& statement : node.statements)
+	for(auto&& statement : node.m_statements)
 		pushStackAndVsit(statement);
 }
 
@@ -992,9 +992,9 @@ RelogLinkVisitor::visit(RelogIfConditional& node)
 {
 	link(node);
 
-	pushStackAndVsit(node.condition);
-	pushStackAndVsit(node.if_body);
-	pushStackAndVsit(node.else_body);
+	pushStackAndVsit(node.m_condition);
+	pushStackAndVsit(node.m_if_body);
+	pushStackAndVsit(node.m_else_body);
 
 	popStack();
 }
@@ -1004,8 +1004,8 @@ RelogLinkVisitor::visit(RelogSwitchConditional& node)
 {
 	link(node);
 
-	pushStackAndVsit(node.switch_expr);
-	for(auto&& case_stmt : node.cases)
+	pushStackAndVsit(node.m_switch_expr);
+	for(auto&& case_stmt : node.m_cases)
 		pushStackAndVsit(case_stmt);
 
 	popStack();
@@ -1016,9 +1016,9 @@ RelogLinkVisitor::visit(RelogSwitchCase& node)
 {
 	link(node);
 
-	for(auto&& condition : node.conditions)
+	for(auto&& condition : node.m_conditions)
 		pushStackAndVsit(condition);
-	pushStackAndVsit(node.body);
+	pushStackAndVsit(node.m_body);
 
 	popStack();
 }
@@ -1028,8 +1028,8 @@ RelogLinkVisitor::visit(RelogWhileLoop& node)
 {
 	link(node);
 
-	pushStackAndVsit(node.condition);
-	pushStackAndVsit(node.body);
+	pushStackAndVsit(node.m_condition);
+	pushStackAndVsit(node.m_body);
 
 	popStack();
 }
@@ -1039,10 +1039,10 @@ RelogLinkVisitor::visit(RelogForLoop& node)
 {
 	link(node);
 
-	pushStackAndVsit(node.intial_assingment);
-	pushStackAndVsit(node.condition);
-	pushStackAndVsit(node.repeating_assignment);
-	pushStackAndVsit(node.body);
+	pushStackAndVsit(node.m_intial_assingment);
+	pushStackAndVsit(node.m_condition);
+	pushStackAndVsit(node.m_repeating_assignment);
+	pushStackAndVsit(node.m_body);
 
 	popStack();
 }
@@ -1052,7 +1052,7 @@ RelogLinkVisitor::visit(RelogAtEvent& node)
 {
 	link(node);
 
-	for(auto&& event : node.events)
+	for(auto&& event : node.m_events)
 		pushStackAndVsit(event);
 
 	popStack();
@@ -1063,9 +1063,9 @@ RelogLinkVisitor::visit(RelogAtEvery& node)
 {
 	link(node);
 
-	for(auto&& event : node.events)
+	for(auto&& event : node.m_events)
 		pushStackAndVsit(event);
-	pushStackAndVsit(node.body);
+	pushStackAndVsit(node.m_body);
 
 	popStack();
 }
@@ -1088,7 +1088,7 @@ RelogLinkVisitor::visit(RelogAtEventSpecifierSignal& node)
 {
 	link(node);
 
-	pushStackAndVsit(node.signal);
+	pushStackAndVsit(node.m_signal);
 
 	popStack();
 }
@@ -1098,7 +1098,7 @@ RelogLinkVisitor::visit(RelogAtEventSpecifierSignalEdge& node)
 {
 	link(node);
 
-	pushStackAndVsit(node.signal);
+	pushStackAndVsit(node.m_signal);
 
 	popStack();
 }
@@ -1124,8 +1124,8 @@ RelogLinkVisitor::visit(RelogRepeat& node)
 {
 	link(node);
 
-	pushStackAndVsit(node.repeat_expr);
-	pushStackAndVsit(node.body);
+	pushStackAndVsit(node.m_repeat_expr);
+	pushStackAndVsit(node.m_body);
 
 	popStack();
 }
@@ -1135,8 +1135,8 @@ RelogLinkVisitor::visit(RelogGenerate& node)
 {
 	link(node);
 
-	pushStackAndVsit(node.genvar);
-	pushStackAndVsit(node.body);
+	pushStackAndVsit(node.m_genvar);
+	pushStackAndVsit(node.m_body);
 
 	popStack();
 }
@@ -1146,11 +1146,11 @@ RelogLinkVisitor::visit(RelogModuleInstantiation& node)
 {
 	link(node);
 
-	pushStackAndVsit(node.module_identifier);
-	pushStackAndVsit(node.instance_identifier);
-	for(auto&& parameter : node.parameters)
+	pushStackAndVsit(node.m_module_identifier);
+	pushStackAndVsit(node.m_instance_identifier);
+	for(auto&& parameter : node.m_parameters)
 		pushStackAndVsit(parameter);
-	for(auto&& connection : node.connections)
+	for(auto&& connection : node.m_connections)
 		pushStackAndVsit(connection);
 
 	popStack();
@@ -1161,8 +1161,8 @@ RelogLinkVisitor::visit(RelogModuleParameterNamed& node)
 {
 	link(node);
 
-	pushStackAndVsit(node.identifier);
-	pushStackAndVsit(node.expr);
+	pushStackAndVsit(node.m_identifier);
+	pushStackAndVsit(node.m_expr);
 
 	popStack();
 }
@@ -1172,8 +1172,8 @@ RelogLinkVisitor::visit(RelogModuleConnectionNamed& node)
 {
 	link(node);
 
-	pushStackAndVsit(node.identifier);
-	pushStackAndVsit(node.expr);
+	pushStackAndVsit(node.m_identifier);
+	pushStackAndVsit(node.m_expr);
 
 	popStack();
 }
@@ -1183,9 +1183,9 @@ RelogLinkVisitor::visit(RelogDelayStatement& node)
 {
 	link(node);
 
-	pushStackAndVsit(node.delay);
-	if(node.body.has_value())
-		pushStackAndVsit(node.body.value());
+	pushStackAndVsit(node.m_delay);
+	if(node.m_body.has_value())
+		pushStackAndVsit(node.m_body.value());
 
 	popStack();
 }
@@ -1195,13 +1195,13 @@ RelogLinkVisitor::visit(RelogDeclarationList& node)
 {
 	link(node);
 
-	pushStackAndVsit(node.type);
-	if(node.range.has_value())
+	pushStackAndVsit(node.m_type);
+	if(node.m_range.has_value())
 	{
-		pushStackAndVsit(node.range.value().first);
-		pushStackAndVsit(node.range.value().second);
+		pushStackAndVsit(node.m_range.value().first);
+		pushStackAndVsit(node.m_range.value().second);
 	}
-	for(auto&& declaration : node.declarations)
+	for(auto&& declaration : node.m_declarations)
 		pushStackAndVsit(declaration);
 
 	popStack();
@@ -1212,8 +1212,8 @@ RelogLinkVisitor::visit(RelogAssignment& node)
 {
 	link(node);
 
-	pushStackAndVsit(node.lvalue);
-	pushStackAndVsit(node.expr);
+	pushStackAndVsit(node.m_lvalue);
+	pushStackAndVsit(node.m_expr);
 
 	popStack();
 }
@@ -1223,8 +1223,8 @@ RelogLinkVisitor::visit(RelogLoopAssignment& node)
 {
 	link(node);
 
-	pushStackAndVsit(node.lvalue);
-	pushStackAndVsit(node.expr);
+	pushStackAndVsit(node.m_lvalue);
+	pushStackAndVsit(node.m_expr);
 
 	popStack();
 }
@@ -1234,8 +1234,8 @@ RelogLinkVisitor::visit(RelogDeclarationAssignment& node)
 {
 	link(node);
 
-	pushStackAndVsit(node.lvalue);
-	pushStackAndVsit(node.expr);
+	pushStackAndVsit(node.m_lvalue);
+	pushStackAndVsit(node.m_expr);
 
 	popStack();
 }
@@ -1245,8 +1245,8 @@ RelogLinkVisitor::visit(RelogModifiedValue& node)
 {
 	link(node);
 
-	pushStackAndVsit(node.modifier);
-	pushStackAndVsit(node.value);
+	pushStackAndVsit(node.m_modifier);
+	pushStackAndVsit(node.m_value);
 
 	popStack();
 }
@@ -1269,7 +1269,7 @@ RelogLinkVisitor::visit(RelogValueModifierDelay& node)
 {
 	link(node);
 
-	pushStackAndVsit(node.delay);
+	pushStackAndVsit(node.m_delay);
 
 	popStack();
 }
@@ -1279,8 +1279,8 @@ RelogLinkVisitor::visit(RelogValueModifierRepeated& node)
 {
 	link(node);
 
-	pushStackAndVsit(node.repeat_expr);
-	pushStackAndVsit(node.modifier);
+	pushStackAndVsit(node.m_repeat_expr);
+	pushStackAndVsit(node.m_modifier);
 
 	popStack();
 }
@@ -1290,7 +1290,7 @@ RelogLinkVisitor::visit(RelogValueModifierAtEventSpecifierList& node)
 {
 	link(node);
 
-	for(auto&& event : node.events)
+	for(auto&& event : node.m_events)
 		pushStackAndVsit(event);
 
 	popStack();
@@ -1301,7 +1301,7 @@ RelogLinkVisitor::visit(RelogUnaryOperator& node)
 {
 	link(node);
 
-	pushStackAndVsit(node.operand);
+	pushStackAndVsit(node.m_operand);
 
 	popStack();
 }
@@ -1311,8 +1311,8 @@ RelogLinkVisitor::visit(RelogBinaryOperator& node)
 {
 	link(node);
 
-	pushStackAndVsit(node.operand1);
-	pushStackAndVsit(node.operand2);
+	pushStackAndVsit(node.m_operand1);
+	pushStackAndVsit(node.m_operand2);
 
 	popStack();
 }
@@ -1322,9 +1322,9 @@ RelogLinkVisitor::visit(RelogTernaryConditional& node)
 {
 	link(node);
 
-	pushStackAndVsit(node.condition);
-	pushStackAndVsit(node.if_expr);
-	pushStackAndVsit(node.else_expr);
+	pushStackAndVsit(node.m_condition);
+	pushStackAndVsit(node.m_if_expr);
+	pushStackAndVsit(node.m_else_expr);
 
 	popStack();
 }
@@ -1377,13 +1377,13 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogModuleDeclaration);
 
 // clang-format off
 RelogModuleDeclaration::RelogModuleDeclaration(
-	std::shared_ptr<IRelogNode> identifier_,
-	std::vector<std::shared_ptr<IRelogNode>> parameters_,
-	std::vector<std::shared_ptr<IRelogNode>> connections_
+	std::shared_ptr<IRelogNode> identifier,
+	std::vector<std::shared_ptr<IRelogNode>> parameters,
+	std::vector<std::shared_ptr<IRelogNode>> connections
 ) :
-	identifier(identifier_),
-	parameters(parameters_),
-	connections(connections_)
+	m_identifier(identifier),
+	m_parameters(parameters),
+	m_connections(connections)
 // clang-format on
 {
 }
@@ -1394,15 +1394,15 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogModuleDefinition);
 
 // clang-format off
 RelogModuleDefinition::RelogModuleDefinition(
-	std::shared_ptr<IRelogNode> identifier_,
-	std::vector<std::shared_ptr<IRelogNode>> parameters_,
-	std::vector<std::shared_ptr<IRelogNode>> connections_,
-	std::shared_ptr<IRelogNode> body_
+	std::shared_ptr<IRelogNode> identifier,
+	std::vector<std::shared_ptr<IRelogNode>> parameters,
+	std::vector<std::shared_ptr<IRelogNode>> connections,
+	std::shared_ptr<IRelogNode> body
 ) :
-	identifier(identifier_),
-	parameters(parameters_),
-	connections(connections_),
-	body(body_)
+	m_identifier(identifier),
+	m_parameters(parameters),
+	m_connections(connections),
+	m_body(body)
 // clang-format on
 {
 }
@@ -1413,11 +1413,11 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogModuleParameterDeclaration);
 
 // clang-format off
 RelogModuleParameterDeclaration::RelogModuleParameterDeclaration(
-	std::shared_ptr<IRelogNode> identifier_,
-	std::shared_ptr<IRelogNode> default_expr_
+	std::shared_ptr<IRelogNode> identifier,
+	std::shared_ptr<IRelogNode> default_expr
 ) :
-	identifier(identifier_),
-	default_expr(default_expr_)
+	m_identifier(identifier),
+	m_default_expr(default_expr)
 // clang-format on
 {
 }
@@ -1428,15 +1428,15 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogModuleConnectionDeclaration);
 
 // clang-format off
 RelogModuleConnectionDeclaration::RelogModuleConnectionDeclaration(
-	ConnectionDirection direction_,
-	std::shared_ptr<IRelogNode> type_,
-	std::optional<std::pair<std::shared_ptr<IRelogNode>, std::shared_ptr<IRelogNode>>> range_,
-	std::shared_ptr<IRelogNode> identifier_
+	ConnectionDirection direction,
+	std::shared_ptr<IRelogNode> type,
+	std::optional<std::pair<std::shared_ptr<IRelogNode>, std::shared_ptr<IRelogNode>>> range,
+	std::shared_ptr<IRelogNode> identifier
 ) :
-	direction(direction_),
-	type(type_),
-	range(range_),
-	identifier(identifier_)
+	m_direction(direction),
+	m_type(type),
+	m_range(range),
+	m_identifier(identifier)
 // clang-format on
 {
 }
@@ -1455,9 +1455,9 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogIfConditional);
 
 // clang-format off
 RelogIfConditional::RelogIfConditional(
-	std::shared_ptr<IRelogNode> condition_
+	std::shared_ptr<IRelogNode> condition
 ) :
-	condition(condition_)
+	m_condition(condition)
 // clang-format on
 {
 }
@@ -1468,11 +1468,11 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogSwitchConditional);
 
 // clang-format off
 RelogSwitchConditional::RelogSwitchConditional(
-	SwitchType switch_type_,
-	std::shared_ptr<IRelogNode> switch_expr_
+	SwitchType switch_type,
+	std::shared_ptr<IRelogNode> switch_expr
 ) :
-	switch_type(switch_type_),
-	switch_expr(switch_expr_)
+	m_switch_type(switch_type),
+	m_switch_expr(switch_expr)
 // clang-format on
 {
 }
@@ -1483,9 +1483,9 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogSwitchCase);
 
 // clang-format off
 RelogSwitchCase::RelogSwitchCase(
-	std::vector<std::shared_ptr<IRelogNode>> conditions_
+	std::vector<std::shared_ptr<IRelogNode>> conditions
 ) :
-	conditions(conditions_)
+	m_conditions(conditions)
 // clang-format on
 {
 }
@@ -1498,9 +1498,9 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogWhileLoop);
 
 // clang-format off
 RelogWhileLoop::RelogWhileLoop(
-	std::shared_ptr<IRelogNode> condition_
+	std::shared_ptr<IRelogNode> condition
 ) :
-	condition(condition_)
+	m_condition(condition)
 // clang-format on
 {
 }
@@ -1511,13 +1511,13 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogForLoop);
 
 // clang-format off
 RelogForLoop::RelogForLoop(
-	std::shared_ptr<IRelogNode> intial_assingment_,
-	std::shared_ptr<IRelogNode> condition_,
-	std::shared_ptr<IRelogNode> repeating_assignment_
+	std::shared_ptr<IRelogNode> intial_assingment,
+	std::shared_ptr<IRelogNode> condition,
+	std::shared_ptr<IRelogNode> repeating_assignment
 ) :
-	intial_assingment(intial_assingment_),
-	condition(condition_),
-	repeating_assignment(repeating_assignment_)
+	m_intial_assingment(intial_assingment),
+	m_condition(condition),
+	m_repeating_assignment(repeating_assignment)
 // clang-format on
 {
 }
@@ -1528,9 +1528,9 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogAtEvent);
 
 // clang-format off
 RelogAtEvent::RelogAtEvent(
-	std::vector<std::shared_ptr<IRelogNode>> events_
+	std::vector<std::shared_ptr<IRelogNode>> events
 ) :
-	events(events_)
+	m_events(events)
 // clang-format on
 {
 }
@@ -1541,11 +1541,11 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogAtEvery);
 
 // clang-format off
 RelogAtEvery::RelogAtEvery(
-	std::vector<std::shared_ptr<IRelogNode>> events_,
-	std::shared_ptr<IRelogNode> body_
+	std::vector<std::shared_ptr<IRelogNode>> events,
+	std::shared_ptr<IRelogNode> body
 ) :
-	events(events_),
-	body(body_)
+	m_events(events),
+	m_body(body)
 // clang-format on
 {
 }
@@ -1560,9 +1560,9 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogAtEventSpecifierSignal);
 
 // clang-format off
 RelogAtEventSpecifierSignal::RelogAtEventSpecifierSignal(
-	std::shared_ptr<IRelogNode> signal_
+	std::shared_ptr<IRelogNode> signal
 ) :
-	signal(signal_)
+	m_signal(signal)
 // clang-format on
 {
 }
@@ -1573,11 +1573,11 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogAtEventSpecifierSignalEdge);
 
 // clang-format off
 RelogAtEventSpecifierSignalEdge::RelogAtEventSpecifierSignalEdge(
-	EdgeType edge_type_,
-	std::shared_ptr<IRelogNode> signal_
+	EdgeType edge_type,
+	std::shared_ptr<IRelogNode> signal
 ) :
-	RelogAtEventSpecifierSignal(signal_),
-	edge_type(edge_type_)
+	RelogAtEventSpecifierSignal(signal),
+	m_edge_type(edge_type)
 // clang-format on
 {
 }
@@ -1596,9 +1596,9 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogRepeat);
 
 // clang-format off
 RelogRepeat::RelogRepeat(
-	std::shared_ptr<IRelogNode> repeat_expr_
+	std::shared_ptr<IRelogNode> repeat_expr
 ) :
-	repeat_expr(repeat_expr_)
+	m_repeat_expr(repeat_expr)
 // clang-format on
 {
 }
@@ -1609,9 +1609,9 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogGenerate);
 
 // clang-format off
 RelogGenerate::RelogGenerate(
-	std::shared_ptr<IRelogNode> genvar_
+	std::shared_ptr<IRelogNode> genvar
 ) :
-	genvar(genvar_)
+	m_genvar(genvar)
 // clang-format on
 {
 }
@@ -1622,15 +1622,15 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogModuleInstantiation);
 
 // clang-format off
 RelogModuleInstantiation::RelogModuleInstantiation(
-	std::shared_ptr<IRelogNode> module_identifier_,
-	std::shared_ptr<IRelogNode> instance_identifier_,
-	std::vector<std::shared_ptr<IRelogNode>> parameters_,
-	std::vector<std::shared_ptr<IRelogNode>> connections_
+	std::shared_ptr<IRelogNode> module_identifier,
+	std::shared_ptr<IRelogNode> instance_identifier,
+	std::vector<std::shared_ptr<IRelogNode>> parameters,
+	std::vector<std::shared_ptr<IRelogNode>> connections
 ) :
-	module_identifier(module_identifier_),
-	instance_identifier(instance_identifier_),
-	parameters(parameters_),
-	connections(connections_)
+	m_module_identifier(module_identifier),
+	m_instance_identifier(instance_identifier),
+	m_parameters(parameters),
+	m_connections(connections)
 // clang-format on
 {
 }
@@ -1641,11 +1641,11 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogModuleParameterNamed);
 
 // clang-format off
 RelogModuleParameterNamed::RelogModuleParameterNamed(
-	std::shared_ptr<IRelogNode> identifier_,
-	std::shared_ptr<IRelogNode> expr_
+	std::shared_ptr<IRelogNode> identifier,
+	std::shared_ptr<IRelogNode> expr
 ) :
-	identifier(identifier_),
-	expr(expr_)
+	m_identifier(identifier),
+	m_expr(expr)
 // clang-format on
 {
 }
@@ -1656,11 +1656,11 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogModuleConnectionNamed);
 
 // clang-format off
 RelogModuleConnectionNamed::RelogModuleConnectionNamed(
-	std::shared_ptr<IRelogNode> identifier_,
-	std::shared_ptr<IRelogNode> expr_
+	std::shared_ptr<IRelogNode> identifier,
+	std::shared_ptr<IRelogNode> expr
 ) :
-	identifier(identifier_),
-	expr(expr_)
+	m_identifier(identifier),
+	m_expr(expr)
 // clang-format on
 {
 }
@@ -1671,11 +1671,11 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogDelayStatement);
 
 // clang-format off
 RelogDelayStatement::RelogDelayStatement(
-	std::shared_ptr<IRelogNode> delay_,
-	std::optional<std::shared_ptr<IRelogNode>> body_
+	std::shared_ptr<IRelogNode> delay,
+	std::optional<std::shared_ptr<IRelogNode>> body
 ) :
-	delay(delay_),
-	body(body_)
+	m_delay(delay),
+	m_body(body)
 // clang-format on
 {
 }
@@ -1686,18 +1686,18 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogDeclarationList);
 
 // clang-format off
 RelogDeclarationList::RelogDeclarationList(
-	std::shared_ptr<IRelogNode> type_,
+	std::shared_ptr<IRelogNode> type,
 	std::optional<
 		std::pair<
 			std::shared_ptr<IRelogNode>,
 			std::shared_ptr<IRelogNode>
 		>
-	> range_,
-	std::vector<std::shared_ptr<IRelogNode>> declarations_
+	> range,
+	std::vector<std::shared_ptr<IRelogNode>> declarations
 ) :
-	type(type_),
-	range(range_),
-	declarations(declarations_)
+	m_type(type),
+	m_range(range),
+	m_declarations(declarations)
 // clang-format on
 {
 }
@@ -1708,13 +1708,13 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogAssignment);
 
 // clang-format off
 RelogAssignment::RelogAssignment(
-	AssignmentType assignment_type_,
-	std::shared_ptr<IRelogNode> lvalue_,
-	std::shared_ptr<IRelogNode> expr_
+	AssignmentType assignment_type,
+	std::shared_ptr<IRelogNode> lvalue,
+	std::shared_ptr<IRelogNode> expr
 ) :
-	assignment_type(assignment_type_),
-	lvalue(lvalue_),
-	expr(expr_)
+	m_assignment_type(assignment_type),
+	m_lvalue(lvalue),
+	m_expr(expr)
 // clang-format on
 {
 }
@@ -1725,13 +1725,13 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogLoopAssignment);
 
 // clang-format off
 RelogLoopAssignment::RelogLoopAssignment(
-	std::shared_ptr<IRelogNode> lvalue_,
-	std::shared_ptr<IRelogNode> expr_
+	std::shared_ptr<IRelogNode> lvalue,
+	std::shared_ptr<IRelogNode> expr
 ) :
 	RelogAssignment(
 		AssignmentType::BLOCKING,
-		lvalue_,
-		expr_
+		lvalue,
+		expr
 	)
 // clang-format on
 {
@@ -1747,11 +1747,11 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogModifiedValue);
 
 // clang-format off
 RelogModifiedValue::RelogModifiedValue(
-	std::shared_ptr<IRelogNode> modifier_,
-	std::shared_ptr<IRelogNode> value_
+	std::shared_ptr<IRelogNode> modifier,
+	std::shared_ptr<IRelogNode> value
 ) :
-	modifier(modifier_),
-	value(value_)
+	m_modifier(modifier),
+	m_value(value)
 // clang-format on
 {
 }
@@ -1766,9 +1766,9 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogValueModifierDelay);
 
 // clang-format off
 RelogValueModifierDelay::RelogValueModifierDelay(
-	std::shared_ptr<IRelogNode> delay_
+	std::shared_ptr<IRelogNode> delay
 ) :
-	delay(delay_)
+	m_delay(delay)
 // clang-format on
 {
 }
@@ -1779,11 +1779,11 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogValueModifierRepeated);
 
 // clang-format off
 RelogValueModifierRepeated::RelogValueModifierRepeated(
-	std::shared_ptr<IRelogNode> repeat_expr_,
-	std::shared_ptr<IRelogNode> modifier_
+	std::shared_ptr<IRelogNode> repeat_expr,
+	std::shared_ptr<IRelogNode> modifier
 ) :
-	repeat_expr(repeat_expr_),
-	modifier(modifier_)
+	m_repeat_expr(repeat_expr),
+	m_modifier(modifier)
 // clang-format on
 {
 }
@@ -1794,9 +1794,9 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogValueModifierAtEventSpecifierList);
 
 // clang-format off
 RelogValueModifierAtEventSpecifierList::RelogValueModifierAtEventSpecifierList(
-	std::vector<std::shared_ptr<IRelogNode>> events_
+	std::vector<std::shared_ptr<IRelogNode>> events
 ) :
-	events(events_)
+	m_events(events)
 // clang-format on
 {
 }
@@ -1807,11 +1807,11 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogUnaryOperator);
 
 // clang-format off
 RelogUnaryOperator::RelogUnaryOperator(
-	OperatorType op_type_,
-	std::shared_ptr<IRelogNode> operand_
+	OperatorType op_type,
+	std::shared_ptr<IRelogNode> operand
 ) :
-	op_type(op_type_),
-	operand(operand_)
+	m_op_type(op_type),
+	m_operand(operand)
 // clang-format on
 {
 }
@@ -1822,13 +1822,13 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogBinaryOperator);
 
 // clang-format off
 RelogBinaryOperator::RelogBinaryOperator(
-	OperatorType op_type_,
-	std::shared_ptr<IRelogNode> operand1_,
-	std::shared_ptr<IRelogNode> operand2_
+	OperatorType op_type,
+	std::shared_ptr<IRelogNode> operand1,
+	std::shared_ptr<IRelogNode> operand2
 ) :
-	op_type(op_type_),
-	operand1(operand1_),
-	operand2(operand2_)
+	m_op_type(op_type),
+	m_operand1(operand1),
+	m_operand2(operand2)
 // clang-format on
 {
 }
@@ -1839,13 +1839,13 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogTernaryConditional);
 
 // clang-format off
 RelogTernaryConditional::RelogTernaryConditional(
-	std::shared_ptr<IRelogNode> condition_,
-	std::shared_ptr<IRelogNode> if_expr_,
-	std::shared_ptr<IRelogNode> else_expr_
+	std::shared_ptr<IRelogNode> condition,
+	std::shared_ptr<IRelogNode> if_expr,
+	std::shared_ptr<IRelogNode> else_expr
 ) :
-	condition(condition_),
-	if_expr(if_expr_),
-	else_expr(else_expr_)
+	m_condition(condition),
+	m_if_expr(if_expr),
+	m_else_expr(else_expr)
 // clang-format on
 {
 }
@@ -1856,9 +1856,9 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogIdentifier);
 
 // clang-format off
 RelogIdentifier::RelogIdentifier(
-	std::string identifier_
+	std::string identifier
 ) :
-	identifier(identifier_)
+	m_identifier(identifier)
 // clang-format on
 {
 }
@@ -1869,9 +1869,9 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogNumberUnsigned);
 
 // clang-format off
 RelogNumberUnsigned::RelogNumberUnsigned(
-	unsigned int number_
+	unsigned int number
 ) :
-	number(number_)
+	m_number(number)
 // clang-format on
 {
 }
@@ -1882,13 +1882,13 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogNumberBased);
 
 // clang-format off
 RelogNumberBased::RelogNumberBased(
-	unsigned int bit_count_,
-	char base_,
-	std::string number_
+	unsigned int bit_count,
+	char base,
+	std::string number
 ) :
-	bit_count(bit_count_),
-	base(base_),
-	number(number_)
+	m_bit_count(bit_count),
+	m_base(base),
+	m_number(number)
 // clang-format on
 {
 }
@@ -1899,9 +1899,9 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogNumberReal);
 
 // clang-format off
 RelogNumberReal::RelogNumberReal(
-	double number_
+	double number
 ) :
-	number(number_)
+	m_number(number)
 // clang-format on
 {
 }
@@ -1912,9 +1912,9 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogString);
 
 // clang-format off
 RelogString::RelogString(
-	std::string string_
+	std::string string
 ) :
-	string(string_)
+	m_string(string)
 // clang-format on
 {
 }
