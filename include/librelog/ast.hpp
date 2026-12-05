@@ -1021,3 +1021,5 @@ struct RelogString final : public IRelogNode
 };
 
 } // namespace librelog::ast
+
+#include "ast.hxx"

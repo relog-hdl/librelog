@@ -1,4 +1,4 @@
-#include "librelog/ast.hxx"
+#include "librelog/ast.hpp"
 
 #include <cassert>
 
