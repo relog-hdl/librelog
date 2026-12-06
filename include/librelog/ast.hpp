@@ -68,6 +68,12 @@ public: \
 	\
 	void visit(librelog::ast::RelogDeclarationAssignment& node) override; \
 	\
+	void visit(librelog::ast::RelogSelect& node) override; \
+	\
+	void visit(librelog::ast::RelogBitSelect& node) override; \
+	\
+	void visit(librelog::ast::RelogPartSelect& node) override; \
+	\
 	void visit(librelog::ast::RelogModifiedValue& node) override; \
 	\
 	void visit(librelog::ast::RelogValueModifier& node) override; \
@@ -205,6 +211,12 @@ struct IRelogVisitor
 		virtual void visit(RelogLoopAssignment& node) = 0;
 
 		virtual void visit(RelogDeclarationAssignment& node) = 0;
+
+		virtual void visit(RelogSelect& node) = 0;
+
+		virtual void visit(RelogBitSelect& node) = 0;
+
+		virtual void visit(RelogPartSelect& node) = 0;
 
 		virtual void visit(RelogModifiedValue& node) = 0;
 
@@ -804,6 +816,58 @@ struct RelogDeclarationAssignment final : public RelogAssignment
 
 	public:
 		using RelogAssignment::RelogAssignment;
+};
+
+struct RelogSelect : public IRelogNode
+{
+		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
+		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
+
+	public:
+		virtual ~RelogSelect() = default;
+
+	public:
+		std::shared_ptr<IRelogNode> m_target;
+
+	protected:
+		// clang-format off
+		RelogSelect(
+			std::shared_ptr<IRelogNode> target
+		);
+		// clang-format on
+		// category node, do not construct
+};
+
+struct RelogBitSelect final : public RelogSelect
+{
+		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
+		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
+
+	public:
+		std::shared_ptr<IRelogNode> m_expr;
+
+		// clang-format off
+		RelogBitSelect(
+			std::shared_ptr<IRelogNode> target,
+			std::shared_ptr<IRelogNode> expr
+		);
+		// clang-format on
+};
+
+struct RelogPartSelect final : public RelogSelect
+{
+		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
+		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
+
+	public:
+		std::pair<std::shared_ptr<IRelogNode>, std::shared_ptr<IRelogNode>> m_range;
+
+		// clang-format off
+		RelogPartSelect(
+			std::shared_ptr<IRelogNode> target,
+			std::pair<std::shared_ptr<IRelogNode>, std::shared_ptr<IRelogNode>> range
+		);
+		// clang-format on
 };
 
 struct RelogModifiedValue : public IRelogNode

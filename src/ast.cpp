@@ -595,6 +595,45 @@ RelogPrintVisitor::visit(RelogDeclarationAssignment& node)
 	popTab();
 }
 
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunused-parameter"
+void
+RelogPrintVisitor::visit(RelogSelect& node)
+{
+	printTabs();
+	m_o << "RelogSelect" << '\n';
+}
+#pragma GCC diagnostic pop
+
+void
+RelogPrintVisitor::visit(RelogBitSelect& node)
+{
+	printTabs();
+	m_o << "RelogBitSelect" << '\n';
+
+	pushTab();
+
+	node.m_target->admit(*this);
+	node.m_expr->admit(*this);
+
+	popTab();
+}
+
+void
+RelogPrintVisitor::visit(RelogPartSelect& node)
+{
+	printTabs();
+	m_o << "RelogPartSelect" << '\n';
+
+	pushTab();
+
+	node.m_target->admit(*this);
+	node.m_range.first->admit(*this);
+	node.m_range.second->admit(*this);
+
+	popTab();
+}
+
 void
 RelogPrintVisitor::visit(RelogModifiedValue& node)
 {
@@ -1289,6 +1328,42 @@ RelogLinkVisitor::visit(RelogDeclarationAssignment& node)
 	popStack();
 }
 
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wsuggest-attribute=noreturn"
+void
+RelogLinkVisitor::visit(RelogSelect& node)
+{
+	std::abort(); // Nodes of this type will not be instanced
+
+	pushStackAndVsit(node.m_target);
+
+	popStack();
+}
+#pragma GCC diagnostic pop
+
+void
+RelogLinkVisitor::visit(RelogBitSelect& node)
+{
+	link(node);
+
+	pushStackAndVsit(node.m_target);
+	pushStackAndVsit(node.m_expr);
+
+	popStack();
+}
+
+void
+RelogLinkVisitor::visit(RelogPartSelect& node)
+{
+	link(node);
+
+	pushStackAndVsit(node.m_target);
+	pushStackAndVsit(node.m_range.first);
+	pushStackAndVsit(node.m_range.second);
+
+	popStack();
+}
+
 void
 RelogLinkVisitor::visit(RelogModifiedValue& node)
 {
@@ -1819,6 +1894,53 @@ RelogLoopAssignment::RelogLoopAssignment(
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogDeclarationAssignment);
 
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogDeclarationAssignment);
+
+LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogSelect);
+
+LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogSelect);
+
+// clang-format off
+RelogSelect::RelogSelect(
+	std::shared_ptr<IRelogNode> target
+) :
+	m_target(target)
+// clang-format on
+{
+}
+
+LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogBitSelect);
+
+LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogBitSelect);
+
+// clang-format off
+RelogBitSelect::RelogBitSelect(
+	std::shared_ptr<IRelogNode> target,
+	std::shared_ptr<IRelogNode> expr
+) :
+	RelogSelect(
+		target
+	),
+	m_expr(expr)
+// clang-format on
+{
+}
+
+LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogPartSelect);
+
+LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogPartSelect);
+
+// clang-format off
+RelogPartSelect::RelogPartSelect(
+	std::shared_ptr<IRelogNode> target,
+	std::pair<std::shared_ptr<IRelogNode>, std::shared_ptr<IRelogNode>> range
+) :
+	RelogSelect(
+		target
+	),
+	m_range(range)
+// clang-format on
+{
+}
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogModifiedValue);
 

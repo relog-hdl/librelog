@@ -38,6 +38,9 @@ using librelog::ast::RelogValueModifierAtEventSpecifierList; \
 using librelog::ast::RelogAssignment; \
 using librelog::ast::RelogLoopAssignment; \
 using librelog::ast::RelogDeclarationAssignment; \
+using librelog::ast::RelogSelect; \
+using librelog::ast::RelogBitSelect; \
+using librelog::ast::RelogPartSelect; \
 using librelog::ast::RelogUnaryOperator; \
 using librelog::ast::RelogBinaryOperator; \
 using librelog::ast::RelogTernaryConditional; \
@@ -128,6 +131,12 @@ struct RelogLoopAssignment;
 
 struct RelogDeclarationAssignment;
 
+struct RelogSelect;
+
+struct RelogBitSelect;
+
+struct RelogPartSelect;
+
 struct RelogUnaryOperator;
 
 struct RelogBinaryOperator;
@@ -181,6 +190,9 @@ enum RelogNodeType
 	Type_RelogAssignment,
 	Type_RelogLoopAssignment,
 	Type_RelogDeclarationAssignment,
+	Type_RelogSelect,
+	Type_RelogBitSelect,
+	Type_RelogPartSelect,
 	Type_RelogUnaryOperator,
 	Type_RelogBinaryOperator,
 	Type_RelogTernaryConditional,
@@ -403,6 +415,24 @@ template<>
 struct CompileTypeToRelogNodeType_<RelogDeclarationAssignment>
 {
 		static constexpr RelogNodeType value = RelogNodeType::Type_RelogDeclarationAssignment;
+};
+
+template<>
+struct CompileTypeToRelogNodeType_<RelogSelect>
+{
+		static constexpr RelogNodeType value = RelogNodeType::Type_RelogSelect;
+};
+
+template<>
+struct CompileTypeToRelogNodeType_<RelogBitSelect>
+{
+		static constexpr RelogNodeType value = RelogNodeType::Type_RelogBitSelect;
+};
+
+template<>
+struct CompileTypeToRelogNodeType_<RelogPartSelect>
+{
+		static constexpr RelogNodeType value = RelogNodeType::Type_RelogPartSelect;
 };
 
 template<>
