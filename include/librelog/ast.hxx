@@ -27,4 +27,28 @@ as_node(std::shared_ptr<IRelogNode> node)
 	return node_ptr;
 }
 
+inline void
+RelogPrintVisitor::pushTab()
+{
+	m_tabs.push_back('\t');
+}
+
+inline void
+RelogPrintVisitor::popTab()
+{
+	m_tabs.pop_back();
+}
+
+inline void
+RelogPrintVisitor::printTabs()
+{
+	m_o << m_tabs;
+}
+
+inline void
+RelogLinkVisitor::popStack()
+{
+	m_link_stack.pop_front();
+}
+
 } // namespace librelog::ast

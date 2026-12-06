@@ -16,24 +16,6 @@ RelogPrintVisitor::RelogPrintVisitor(
 {
 }
 
-inline void
-RelogPrintVisitor::pushTab()
-{
-	m_tabs.push_back('\t');
-}
-
-inline void
-RelogPrintVisitor::popTab()
-{
-	m_tabs.pop_back();
-}
-
-inline void
-RelogPrintVisitor::printTabs()
-{
-	m_o << m_tabs;
-}
-
 void
 RelogPrintVisitor::visit(RelogModuleDeclaration& node)
 {
@@ -959,12 +941,6 @@ RelogLinkVisitor::pushStackAndVsit(std::shared_ptr<IRelogNode>& node)
 {
 	m_link_stack.push_front(std::shared_ptr{node});
 	node->admit(*this);
-}
-
-inline void
-RelogLinkVisitor::popStack()
-{
-	m_link_stack.pop_front();
 }
 
 void
