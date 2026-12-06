@@ -864,11 +864,21 @@ struct RelogPartSelect final : public RelogSelect
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
 
 	public:
+		enum PartSelectType
+		{
+			BASE_ASCENDING,
+			BASE_DESCENDING,
+			CONSTANT
+		};
+
+	public:
+		PartSelectType m_type;
 		std::pair<std::shared_ptr<IRelogNode>, std::shared_ptr<IRelogNode>> m_range;
 
 		// clang-format off
 		RelogPartSelect(
 			std::shared_ptr<IRelogNode> target,
+			PartSelectType type,
 			std::pair<std::shared_ptr<IRelogNode>, std::shared_ptr<IRelogNode>> range
 		);
 		// clang-format on

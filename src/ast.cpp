@@ -627,6 +627,25 @@ RelogPrintVisitor::visit(RelogPartSelect& node)
 
 	pushTab();
 
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wswitch-default"
+	switch(node.m_type)
+	{
+		case RelogPartSelect::PartSelectType::BASE_ASCENDING:
+			printTabs();
+			m_o << "BASE_ASCENDING" << '\n';
+			break;
+		case RelogPartSelect::PartSelectType::BASE_DESCENDING:
+			printTabs();
+			m_o << "BASE_DESCENDING" << '\n';
+			break;
+		case RelogPartSelect::PartSelectType::CONSTANT:
+			printTabs();
+			m_o << "CONSTANT" << '\n';
+			break;
+	}
+#pragma GCC diagnostic pop
+
 	node.m_target->admit(*this);
 	node.m_range.first->admit(*this);
 	node.m_range.second->admit(*this);
@@ -1957,11 +1976,13 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogPartSelect);
 // clang-format off
 RelogPartSelect::RelogPartSelect(
 	std::shared_ptr<IRelogNode> target,
+	PartSelectType type,
 	std::pair<std::shared_ptr<IRelogNode>, std::shared_ptr<IRelogNode>> range
 ) :
 	RelogSelect(
 		target
 	),
+	m_type(type),
 	m_range(range)
 // clang-format on
 {
