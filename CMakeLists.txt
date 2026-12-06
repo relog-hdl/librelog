@@ -3,7 +3,7 @@
 # Copyright (c) 2015 Thom Troy <https://hopstorawpointers.blogspot.com/>
 # (https://github.com/ttroy50/cmake-examples)
 
-project(librelog VERSION 0.0.1)
+project(librelog VERSION 0.0.2)
 set(PROJECT_VERSION_TAG "dev")
 
 
