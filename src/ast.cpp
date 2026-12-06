@@ -990,7 +990,7 @@ RelogLinkVisitor::link(IRelogNode& node)
 }
 
 void
-RelogLinkVisitor::pushStackAndVsit(std::shared_ptr<IRelogNode>& node)
+RelogLinkVisitor::pushStackAndVisit(std::shared_ptr<IRelogNode>& node)
 {
 	m_link_stack.push_front(std::shared_ptr{node});
 	node->admit(*this);
@@ -1001,11 +1001,11 @@ RelogLinkVisitor::visit(RelogModuleDeclaration& node)
 {
 	link(node);
 
-	pushStackAndVsit(node.m_identifier);
+	pushStackAndVisit(node.m_identifier);
 	for(auto&& parameter : node.m_parameters)
-		pushStackAndVsit(parameter);
+		pushStackAndVisit(parameter);
 	for(auto&& connection : node.m_connections)
-		pushStackAndVsit(connection);
+		pushStackAndVisit(connection);
 
 	popStack();
 }
@@ -1015,12 +1015,12 @@ RelogLinkVisitor::visit(RelogModuleDefinition& node)
 {
 	link(node);
 
-	pushStackAndVsit(node.m_identifier);
+	pushStackAndVisit(node.m_identifier);
 	for(auto&& parameter : node.m_parameters)
-		pushStackAndVsit(parameter);
+		pushStackAndVisit(parameter);
 	for(auto&& connection : node.m_connections)
-		pushStackAndVsit(connection);
-	pushStackAndVsit(node.m_body);
+		pushStackAndVisit(connection);
+	pushStackAndVisit(node.m_body);
 
 	popStack();
 }
@@ -1030,8 +1030,8 @@ RelogLinkVisitor::visit(RelogModuleParameterDeclaration& node)
 {
 	link(node);
 
-	pushStackAndVsit(node.m_identifier);
-	pushStackAndVsit(node.m_default_expr);
+	pushStackAndVisit(node.m_identifier);
+	pushStackAndVisit(node.m_default_expr);
 
 	popStack();
 }
@@ -1041,13 +1041,13 @@ RelogLinkVisitor::visit(RelogModuleConnectionDeclaration& node)
 {
 	link(node);
 
-	pushStackAndVsit(node.m_type);
+	pushStackAndVisit(node.m_type);
 	if(node.m_range.has_value())
 	{
-		pushStackAndVsit(node.m_range.value().first);
-		pushStackAndVsit(node.m_range.value().second);
+		pushStackAndVisit(node.m_range.value().first);
+		pushStackAndVisit(node.m_range.value().second);
 	}
-	pushStackAndVsit(node.m_identifier);
+	pushStackAndVisit(node.m_identifier);
 
 	popStack();
 }
@@ -1057,14 +1057,14 @@ RelogLinkVisitor::visit(RelogModuleConnectionDeclarationAssignment& node)
 {
 	link(node);
 
-	pushStackAndVsit(node.m_type);
+	pushStackAndVisit(node.m_type);
 	if(node.m_range.has_value())
 	{
-		pushStackAndVsit(node.m_range.value().first);
-		pushStackAndVsit(node.m_range.value().second);
+		pushStackAndVisit(node.m_range.value().first);
+		pushStackAndVisit(node.m_range.value().second);
 	}
-	pushStackAndVsit(node.m_identifier);
-	pushStackAndVsit(node.m_expr);
+	pushStackAndVisit(node.m_identifier);
+	pushStackAndVisit(node.m_expr);
 
 	popStack();
 }
@@ -1075,7 +1075,7 @@ RelogLinkVisitor::visit(RelogStatementList& node)
 	link(node);
 
 	for(auto&& statement : node.m_statements)
-		pushStackAndVsit(statement);
+		pushStackAndVisit(statement);
 
 	popStack();
 }
@@ -1086,7 +1086,7 @@ RelogLinkVisitor::visit(RelogTopLevelStatementList& node)
 	linkRoot(node);
 
 	for(auto&& statement : node.m_statements)
-		pushStackAndVsit(statement);
+		pushStackAndVisit(statement);
 }
 
 void
@@ -1094,9 +1094,9 @@ RelogLinkVisitor::visit(RelogIfConditional& node)
 {
 	link(node);
 
-	pushStackAndVsit(node.m_condition);
-	pushStackAndVsit(node.m_if_body);
-	pushStackAndVsit(node.m_else_body);
+	pushStackAndVisit(node.m_condition);
+	pushStackAndVisit(node.m_if_body);
+	pushStackAndVisit(node.m_else_body);
 
 	popStack();
 }
@@ -1106,9 +1106,9 @@ RelogLinkVisitor::visit(RelogSwitchConditional& node)
 {
 	link(node);
 
-	pushStackAndVsit(node.m_switch_expr);
+	pushStackAndVisit(node.m_switch_expr);
 	for(auto&& case_stmt : node.m_cases)
-		pushStackAndVsit(case_stmt);
+		pushStackAndVisit(case_stmt);
 
 	popStack();
 }
@@ -1119,8 +1119,8 @@ RelogLinkVisitor::visit(RelogSwitchCase& node)
 	link(node);
 
 	for(auto&& condition : node.m_conditions)
-		pushStackAndVsit(condition);
-	pushStackAndVsit(node.m_body);
+		pushStackAndVisit(condition);
+	pushStackAndVisit(node.m_body);
 
 	popStack();
 }
@@ -1130,8 +1130,8 @@ RelogLinkVisitor::visit(RelogWhileLoop& node)
 {
 	link(node);
 
-	pushStackAndVsit(node.m_condition);
-	pushStackAndVsit(node.m_body);
+	pushStackAndVisit(node.m_condition);
+	pushStackAndVisit(node.m_body);
 
 	popStack();
 }
@@ -1141,10 +1141,10 @@ RelogLinkVisitor::visit(RelogForLoop& node)
 {
 	link(node);
 
-	pushStackAndVsit(node.m_intial_assingment);
-	pushStackAndVsit(node.m_condition);
-	pushStackAndVsit(node.m_repeating_assignment);
-	pushStackAndVsit(node.m_body);
+	pushStackAndVisit(node.m_intial_assingment);
+	pushStackAndVisit(node.m_condition);
+	pushStackAndVisit(node.m_repeating_assignment);
+	pushStackAndVisit(node.m_body);
 
 	popStack();
 }
@@ -1155,7 +1155,7 @@ RelogLinkVisitor::visit(RelogAtEvent& node)
 	link(node);
 
 	for(auto&& event : node.m_events)
-		pushStackAndVsit(event);
+		pushStackAndVisit(event);
 
 	popStack();
 }
@@ -1166,8 +1166,8 @@ RelogLinkVisitor::visit(RelogAtEvery& node)
 	link(node);
 
 	for(auto&& event : node.m_events)
-		pushStackAndVsit(event);
-	pushStackAndVsit(node.m_body);
+		pushStackAndVisit(event);
+	pushStackAndVisit(node.m_body);
 
 	popStack();
 }
@@ -1190,7 +1190,7 @@ RelogLinkVisitor::visit(RelogAtEventSpecifierSignal& node)
 {
 	link(node);
 
-	pushStackAndVsit(node.m_signal);
+	pushStackAndVisit(node.m_signal);
 
 	popStack();
 }
@@ -1200,7 +1200,7 @@ RelogLinkVisitor::visit(RelogAtEventSpecifierSignalEdge& node)
 {
 	link(node);
 
-	pushStackAndVsit(node.m_signal);
+	pushStackAndVisit(node.m_signal);
 
 	popStack();
 }
@@ -1226,8 +1226,8 @@ RelogLinkVisitor::visit(RelogRepeat& node)
 {
 	link(node);
 
-	pushStackAndVsit(node.m_repeat_expr);
-	pushStackAndVsit(node.m_body);
+	pushStackAndVisit(node.m_repeat_expr);
+	pushStackAndVisit(node.m_body);
 
 	popStack();
 }
@@ -1237,8 +1237,8 @@ RelogLinkVisitor::visit(RelogGenerate& node)
 {
 	link(node);
 
-	pushStackAndVsit(node.m_genvar);
-	pushStackAndVsit(node.m_body);
+	pushStackAndVisit(node.m_genvar);
+	pushStackAndVisit(node.m_body);
 
 	popStack();
 }
@@ -1248,12 +1248,12 @@ RelogLinkVisitor::visit(RelogModuleInstantiation& node)
 {
 	link(node);
 
-	pushStackAndVsit(node.m_module_identifier);
-	pushStackAndVsit(node.m_instance_identifier);
+	pushStackAndVisit(node.m_module_identifier);
+	pushStackAndVisit(node.m_instance_identifier);
 	for(auto&& parameter : node.m_parameters)
-		pushStackAndVsit(parameter);
+		pushStackAndVisit(parameter);
 	for(auto&& connection : node.m_connections)
-		pushStackAndVsit(connection);
+		pushStackAndVisit(connection);
 
 	popStack();
 }
@@ -1263,8 +1263,8 @@ RelogLinkVisitor::visit(RelogModuleParameterNamed& node)
 {
 	link(node);
 
-	pushStackAndVsit(node.m_identifier);
-	pushStackAndVsit(node.m_expr);
+	pushStackAndVisit(node.m_identifier);
+	pushStackAndVisit(node.m_expr);
 
 	popStack();
 }
@@ -1274,8 +1274,8 @@ RelogLinkVisitor::visit(RelogModuleConnectionNamed& node)
 {
 	link(node);
 
-	pushStackAndVsit(node.m_identifier);
-	pushStackAndVsit(node.m_expr);
+	pushStackAndVisit(node.m_identifier);
+	pushStackAndVisit(node.m_expr);
 
 	popStack();
 }
@@ -1285,9 +1285,9 @@ RelogLinkVisitor::visit(RelogDelayStatement& node)
 {
 	link(node);
 
-	pushStackAndVsit(node.m_delay);
+	pushStackAndVisit(node.m_delay);
 	if(node.m_body.has_value())
-		pushStackAndVsit(node.m_body.value());
+		pushStackAndVisit(node.m_body.value());
 
 	popStack();
 }
@@ -1297,14 +1297,14 @@ RelogLinkVisitor::visit(RelogDeclarationList& node)
 {
 	link(node);
 
-	pushStackAndVsit(node.m_type);
+	pushStackAndVisit(node.m_type);
 	if(node.m_range.has_value())
 	{
-		pushStackAndVsit(node.m_range.value().first);
-		pushStackAndVsit(node.m_range.value().second);
+		pushStackAndVisit(node.m_range.value().first);
+		pushStackAndVisit(node.m_range.value().second);
 	}
 	for(auto&& declaration : node.m_declarations)
-		pushStackAndVsit(declaration);
+		pushStackAndVisit(declaration);
 
 	popStack();
 }
@@ -1314,8 +1314,8 @@ RelogLinkVisitor::visit(RelogAssignment& node)
 {
 	link(node);
 
-	pushStackAndVsit(node.m_lvalue);
-	pushStackAndVsit(node.m_expr);
+	pushStackAndVisit(node.m_lvalue);
+	pushStackAndVisit(node.m_expr);
 
 	popStack();
 }
@@ -1325,8 +1325,8 @@ RelogLinkVisitor::visit(RelogLoopAssignment& node)
 {
 	link(node);
 
-	pushStackAndVsit(node.m_lvalue);
-	pushStackAndVsit(node.m_expr);
+	pushStackAndVisit(node.m_lvalue);
+	pushStackAndVisit(node.m_expr);
 
 	popStack();
 }
@@ -1336,8 +1336,8 @@ RelogLinkVisitor::visit(RelogDeclarationAssignment& node)
 {
 	link(node);
 
-	pushStackAndVsit(node.m_lvalue);
-	pushStackAndVsit(node.m_expr);
+	pushStackAndVisit(node.m_lvalue);
+	pushStackAndVisit(node.m_expr);
 
 	popStack();
 }
@@ -1349,7 +1349,7 @@ RelogLinkVisitor::visit(RelogSelect& node)
 {
 	std::abort(); // Nodes of this type will not be instanced
 
-	pushStackAndVsit(node.m_target);
+	pushStackAndVisit(node.m_target);
 
 	popStack();
 }
@@ -1360,8 +1360,8 @@ RelogLinkVisitor::visit(RelogBitSelect& node)
 {
 	link(node);
 
-	pushStackAndVsit(node.m_target);
-	pushStackAndVsit(node.m_expr);
+	pushStackAndVisit(node.m_target);
+	pushStackAndVisit(node.m_expr);
 
 	popStack();
 }
@@ -1371,9 +1371,9 @@ RelogLinkVisitor::visit(RelogPartSelect& node)
 {
 	link(node);
 
-	pushStackAndVsit(node.m_target);
-	pushStackAndVsit(node.m_range.first);
-	pushStackAndVsit(node.m_range.second);
+	pushStackAndVisit(node.m_target);
+	pushStackAndVisit(node.m_range.first);
+	pushStackAndVisit(node.m_range.second);
 
 	popStack();
 }
@@ -1384,7 +1384,7 @@ RelogLinkVisitor::visit(RelogConcatenation& node)
 	link(node);
 
 	for(auto&& target : node.m_targets)
-		pushStackAndVsit(target);
+		pushStackAndVisit(target);
 
 	popStack();
 }
@@ -1394,8 +1394,8 @@ RelogLinkVisitor::visit(RelogModifiedValue& node)
 {
 	link(node);
 
-	pushStackAndVsit(node.m_modifier);
-	pushStackAndVsit(node.m_value);
+	pushStackAndVisit(node.m_modifier);
+	pushStackAndVisit(node.m_value);
 
 	popStack();
 }
@@ -1418,7 +1418,7 @@ RelogLinkVisitor::visit(RelogValueModifierDelay& node)
 {
 	link(node);
 
-	pushStackAndVsit(node.m_delay);
+	pushStackAndVisit(node.m_delay);
 
 	popStack();
 }
@@ -1428,8 +1428,8 @@ RelogLinkVisitor::visit(RelogValueModifierRepeated& node)
 {
 	link(node);
 
-	pushStackAndVsit(node.m_repeat_expr);
-	pushStackAndVsit(node.m_modifier);
+	pushStackAndVisit(node.m_repeat_expr);
+	pushStackAndVisit(node.m_modifier);
 
 	popStack();
 }
@@ -1440,7 +1440,7 @@ RelogLinkVisitor::visit(RelogValueModifierAtEventSpecifierList& node)
 	link(node);
 
 	for(auto&& event : node.m_events)
-		pushStackAndVsit(event);
+		pushStackAndVisit(event);
 
 	popStack();
 }
@@ -1450,7 +1450,7 @@ RelogLinkVisitor::visit(RelogUnaryOperator& node)
 {
 	link(node);
 
-	pushStackAndVsit(node.m_operand);
+	pushStackAndVisit(node.m_operand);
 
 	popStack();
 }
@@ -1460,8 +1460,8 @@ RelogLinkVisitor::visit(RelogBinaryOperator& node)
 {
 	link(node);
 
-	pushStackAndVsit(node.m_operand1);
-	pushStackAndVsit(node.m_operand2);
+	pushStackAndVisit(node.m_operand1);
+	pushStackAndVisit(node.m_operand2);
 
 	popStack();
 }
@@ -1471,9 +1471,9 @@ RelogLinkVisitor::visit(RelogTernaryConditional& node)
 {
 	link(node);
 
-	pushStackAndVsit(node.m_condition);
-	pushStackAndVsit(node.m_if_expr);
-	pushStackAndVsit(node.m_else_expr);
+	pushStackAndVisit(node.m_condition);
+	pushStackAndVisit(node.m_if_expr);
+	pushStackAndVisit(node.m_else_expr);
 
 	popStack();
 }

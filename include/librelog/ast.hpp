@@ -289,7 +289,7 @@ class RelogLinkVisitor final : public IRelogVisitor
 
 		void link(IRelogNode& node);
 
-		void pushStackAndVsit(std::shared_ptr<IRelogNode>& node);
+		void pushStackAndVisit(std::shared_ptr<IRelogNode>& node);
 
 		inline void popStack();
 };
