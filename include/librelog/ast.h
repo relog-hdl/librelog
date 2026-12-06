@@ -41,6 +41,7 @@ using librelog::ast::RelogDeclarationAssignment; \
 using librelog::ast::RelogSelect; \
 using librelog::ast::RelogBitSelect; \
 using librelog::ast::RelogPartSelect; \
+using librelog::ast::RelogConcatenation; \
 using librelog::ast::RelogUnaryOperator; \
 using librelog::ast::RelogBinaryOperator; \
 using librelog::ast::RelogTernaryConditional; \
@@ -137,6 +138,8 @@ struct RelogBitSelect;
 
 struct RelogPartSelect;
 
+struct RelogConcatenation;
+
 struct RelogUnaryOperator;
 
 struct RelogBinaryOperator;
@@ -193,6 +196,7 @@ enum RelogNodeType
 	Type_RelogSelect,
 	Type_RelogBitSelect,
 	Type_RelogPartSelect,
+	Type_RelogConcatenation,
 	Type_RelogUnaryOperator,
 	Type_RelogBinaryOperator,
 	Type_RelogTernaryConditional,
@@ -433,6 +437,12 @@ template<>
 struct CompileTypeToRelogNodeType_<RelogPartSelect>
 {
 		static constexpr RelogNodeType value = RelogNodeType::Type_RelogPartSelect;
+};
+
+template<>
+struct CompileTypeToRelogNodeType_<RelogConcatenation>
+{
+		static constexpr RelogNodeType value = RelogNodeType::Type_RelogConcatenation;
 };
 
 template<>

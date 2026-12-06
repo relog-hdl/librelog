@@ -635,6 +635,20 @@ RelogPrintVisitor::visit(RelogPartSelect& node)
 }
 
 void
+RelogPrintVisitor::visit(RelogConcatenation& node)
+{
+	printTabs();
+	m_o << "RelogConcatenation" << '\n';
+
+	pushTab();
+
+	for(auto&& target : node.m_targets)
+		target->admit(*this);
+
+	popTab();
+}
+
+void
 RelogPrintVisitor::visit(RelogModifiedValue& node)
 {
 	printTabs();
@@ -1365,6 +1379,17 @@ RelogLinkVisitor::visit(RelogPartSelect& node)
 }
 
 void
+RelogLinkVisitor::visit(RelogConcatenation& node)
+{
+	link(node);
+
+	for(auto&& target : node.m_targets)
+		pushStackAndVsit(target);
+
+	popStack();
+}
+
+void
 RelogLinkVisitor::visit(RelogModifiedValue& node)
 {
 	link(node);
@@ -1938,6 +1963,19 @@ RelogPartSelect::RelogPartSelect(
 		target
 	),
 	m_range(range)
+// clang-format on
+{
+}
+
+LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogConcatenation);
+
+LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogConcatenation);
+
+// clang-format off
+RelogConcatenation::RelogConcatenation(
+	std::vector<std::shared_ptr<IRelogNode>> targets
+) :
+	m_targets(targets)
 // clang-format on
 {
 }
