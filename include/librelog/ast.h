@@ -8,6 +8,7 @@ using librelog::ast::RelogModuleDeclaration; \
 using librelog::ast::RelogModuleDefinition; \
 using librelog::ast::RelogModuleParameterDeclaration; \
 using librelog::ast::RelogModuleConnectionDeclaration; \
+using librelog::ast::RelogModuleConnectionDeclarationAssignment; \
 using librelog::ast::RelogStatementList; \
 using librelog::ast::RelogTopLevelStatementList; \
 using librelog::ast::RelogIfConditional; \
@@ -66,6 +67,8 @@ struct RelogModuleDefinition;
 struct RelogModuleParameterDeclaration;
 
 struct RelogModuleConnectionDeclaration;
+
+struct RelogModuleConnectionDeclarationAssignment;
 
 struct RelogStatementList;
 
@@ -148,6 +151,7 @@ enum RelogNodeType
 	Type_RelogModuleDefinition,
 	Type_RelogModuleParameterDeclaration,
 	Type_RelogModuleConnectionDeclaration,
+	Type_RelogModuleConnectionDeclarationAssignment,
 	Type_RelogStatementList,
 	Type_RelogTopLevelStatementList,
 	Type_RelogIfConditional,
@@ -219,6 +223,12 @@ template<>
 struct CompileTypeToRelogNodeType_<RelogModuleConnectionDeclaration>
 {
 		static constexpr RelogNodeType value = RelogNodeType::Type_RelogModuleConnectionDeclaration;
+};
+
+template<>
+struct CompileTypeToRelogNodeType_<RelogModuleConnectionDeclarationAssignment>
+{
+		static constexpr RelogNodeType value = RelogNodeType::Type_RelogModuleConnectionDeclarationAssignment;
 };
 
 template<>

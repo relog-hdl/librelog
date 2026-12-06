@@ -121,6 +121,62 @@ RelogPrintVisitor::visit(RelogModuleConnectionDeclaration& node)
 }
 
 void
+RelogPrintVisitor::visit(RelogModuleConnectionDeclarationAssignment& node)
+{
+	printTabs();
+	m_o << "RelogModuleConnectionDeclarationAssignment" << '\n';
+
+	pushTab();
+
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wswitch-default"
+	switch(node.m_direction)
+	{
+		case RelogModuleConnectionDeclaration::ConnectionDirection::INPUT:
+			printTabs();
+			m_o << "INPUT" << '\n';
+			break;
+		case RelogModuleConnectionDeclaration::ConnectionDirection::OUTPUT:
+			printTabs();
+			m_o << "OUTPUT" << '\n';
+			break;
+		case RelogModuleConnectionDeclaration::ConnectionDirection::INOUT:
+			printTabs();
+			m_o << "INOUT" << '\n';
+			break;
+	}
+#pragma GCC diagnostic pop
+	node.m_type->admit(*this);
+	if(node.m_range.has_value())
+	{
+		node.m_range.value().first->admit(*this);
+		node.m_range.value().second->admit(*this);
+	}
+	node.m_identifier->admit(*this);
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wswitch-default"
+	switch(node.m_assignment_type)
+	{
+		case RelogModuleConnectionDeclarationAssignment::AssignmentType::CONTINOUS:
+			printTabs();
+			m_o << "CONTINOUS" << '\n';
+			break;
+		case RelogModuleConnectionDeclarationAssignment::AssignmentType::BLOCKING:
+			printTabs();
+			m_o << "BLOCKING" << '\n';
+			break;
+		case RelogModuleConnectionDeclarationAssignment::AssignmentType::NON_BLOCKING:
+			printTabs();
+			m_o << "NON_BLOCKING" << '\n';
+			break;
+	}
+#pragma GCC diagnostic pop
+	node.m_expr->admit(*this);
+
+	popTab();
+}
+
+void
 RelogPrintVisitor::visit(RelogStatementList& node)
 {
 	printTabs();
@@ -968,6 +1024,23 @@ RelogLinkVisitor::visit(RelogModuleConnectionDeclaration& node)
 }
 
 void
+RelogLinkVisitor::visit(RelogModuleConnectionDeclarationAssignment& node)
+{
+	link(node);
+
+	pushStackAndVsit(node.m_type);
+	if(node.m_range.has_value())
+	{
+		pushStackAndVsit(node.m_range.value().first);
+		pushStackAndVsit(node.m_range.value().second);
+	}
+	pushStackAndVsit(node.m_identifier);
+	pushStackAndVsit(node.m_expr);
+
+	popStack();
+}
+
+void
 RelogLinkVisitor::visit(RelogStatementList& node)
 {
 	link(node);
@@ -1437,6 +1510,36 @@ RelogModuleConnectionDeclaration::RelogModuleConnectionDeclaration(
 	m_type(type),
 	m_range(range),
 	m_identifier(identifier)
+// clang-format on
+{
+}
+
+LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogModuleConnectionDeclarationAssignment);
+
+LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogModuleConnectionDeclarationAssignment);
+
+// clang-format off
+RelogModuleConnectionDeclarationAssignment::RelogModuleConnectionDeclarationAssignment(
+	ConnectionDirection direction,
+	std::shared_ptr<IRelogNode> type,
+	std::optional<
+		std::pair<
+			std::shared_ptr<IRelogNode>,
+			std::shared_ptr<IRelogNode>
+		>
+	> range,
+	std::shared_ptr<IRelogNode> identifier,
+	AssignmentType assignment_type,
+	std::shared_ptr<IRelogNode> expr
+) :
+	RelogModuleConnectionDeclaration(
+		direction,
+		type,
+		range,
+		identifier
+	),
+	m_assignment_type(assignment_type),
+	m_expr(expr)
 // clang-format on
 {
 }

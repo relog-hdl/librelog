@@ -18,6 +18,8 @@ public: \
 	\
 	void visit(librelog::ast::RelogModuleConnectionDeclaration& node) override; \
 	\
+	void visit(librelog::ast::RelogModuleConnectionDeclarationAssignment& node) override; \
+	\
 	void visit(librelog::ast::RelogStatementList& node) override; \
 	\
 	void visit(librelog::ast::RelogTopLevelStatementList& node) override; \
@@ -153,6 +155,8 @@ struct IRelogVisitor
 		virtual void visit(RelogModuleParameterDeclaration& node) = 0;
 
 		virtual void visit(RelogModuleConnectionDeclaration& node) = 0;
+
+		virtual void visit(RelogModuleConnectionDeclarationAssignment& node) = 0;
 
 		virtual void visit(RelogStatementList& node) = 0;
 
@@ -341,10 +345,13 @@ struct RelogModuleParameterDeclaration final : public IRelogNode
 		// clang-format on
 };
 
-struct RelogModuleConnectionDeclaration final : public IRelogNode
+struct RelogModuleConnectionDeclaration : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
+
+	public:
+		virtual ~RelogModuleConnectionDeclaration() = default;
 
 	public:
 		enum ConnectionDirection
@@ -366,6 +373,35 @@ struct RelogModuleConnectionDeclaration final : public IRelogNode
 			std::shared_ptr<IRelogNode> type,
 			std::optional<std::pair<std::shared_ptr<IRelogNode>, std::shared_ptr<IRelogNode>>> range,
 			std::shared_ptr<IRelogNode> identifier
+		);
+		// clang-format on
+};
+
+struct RelogModuleConnectionDeclarationAssignment final : public RelogModuleConnectionDeclaration
+{
+		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
+		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
+
+	public:
+		enum AssignmentType
+		{
+			CONTINOUS,
+			BLOCKING,
+			NON_BLOCKING
+		};
+
+	public:
+		AssignmentType m_assignment_type;
+		std::shared_ptr<IRelogNode> m_expr;
+
+		// clang-format off
+		RelogModuleConnectionDeclarationAssignment(
+			ConnectionDirection direction,
+			std::shared_ptr<IRelogNode> type,
+			std::optional<std::pair<std::shared_ptr<IRelogNode>, std::shared_ptr<IRelogNode>>> range,
+			std::shared_ptr<IRelogNode> identifier,
+			AssignmentType assignment_type,
+			std::shared_ptr<IRelogNode> expr
 		);
 		// clang-format on
 };
