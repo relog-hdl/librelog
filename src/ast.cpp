@@ -77,17 +77,17 @@ RelogPrintVisitor::visit(RelogModuleConnectionDeclaration& node)
 #pragma GCC diagnostic ignored "-Wswitch-default"
 	switch(node.m_direction)
 	{
-		case RelogModuleConnectionDeclaration::ConnectionDirection::INPUT:
+		case RelogModuleConnectionDeclaration::ConnectionDirection::IN:
 			printTabs();
-			m_o << "INPUT" << '\n';
+			m_o << "IN" << '\n';
 			break;
-		case RelogModuleConnectionDeclaration::ConnectionDirection::OUTPUT:
+		case RelogModuleConnectionDeclaration::ConnectionDirection::OUT:
 			printTabs();
-			m_o << "OUTPUT" << '\n';
+			m_o << "OUT" << '\n';
 			break;
-		case RelogModuleConnectionDeclaration::ConnectionDirection::INOUT:
+		case RelogModuleConnectionDeclaration::ConnectionDirection::IO:
 			printTabs();
-			m_o << "INOUT" << '\n';
+			m_o << "IO" << '\n';
 			break;
 	}
 #pragma GCC diagnostic pop
@@ -114,17 +114,17 @@ RelogPrintVisitor::visit(RelogModuleConnectionDeclarationAssignment& node)
 #pragma GCC diagnostic ignored "-Wswitch-default"
 	switch(node.m_direction)
 	{
-		case RelogModuleConnectionDeclaration::ConnectionDirection::INPUT:
+		case RelogModuleConnectionDeclaration::ConnectionDirection::IN:
 			printTabs();
-			m_o << "INPUT" << '\n';
+			m_o << "IN" << '\n';
 			break;
-		case RelogModuleConnectionDeclaration::ConnectionDirection::OUTPUT:
+		case RelogModuleConnectionDeclaration::ConnectionDirection::OUT:
 			printTabs();
-			m_o << "OUTPUT" << '\n';
+			m_o << "OUT" << '\n';
 			break;
-		case RelogModuleConnectionDeclaration::ConnectionDirection::INOUT:
+		case RelogModuleConnectionDeclaration::ConnectionDirection::IO:
 			printTabs();
-			m_o << "INOUT" << '\n';
+			m_o << "IO" << '\n';
 			break;
 	}
 #pragma GCC diagnostic pop

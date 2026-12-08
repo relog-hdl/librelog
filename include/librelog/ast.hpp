@@ -372,9 +372,9 @@ struct RelogModuleConnectionDeclaration : public IRelogNode
 	public:
 		enum ConnectionDirection
 		{
-			INPUT,
-			OUTPUT,
-			INOUT
+			IN,
+			OUT,
+			IO
 		};
 
 	public:
