@@ -8,6 +8,11 @@
 #include <vector>
 
 // clang-format off
+#define USING_LIBRELOG_AST_UTILS \
+	using librelog::ast::temp_ptr; \
+	using librelog::ast::make_node; \
+	using librelog::ast::as_node;
+
 #define LIBRELOG_AST_VISITOR_VISIT_BOILERPLATE \
 public: \
 	void visit(librelog::ast::RelogModuleDeclaration& node) override; \
