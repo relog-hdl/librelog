@@ -2,6 +2,8 @@
 
 #include "ast.h"
 
+#include "constants.h"
+
 #include <deque>
 #include <memory>
 #include <optional>
@@ -989,7 +991,7 @@ struct RelogUnaryOperator final : public IRelogNode
 	public:
 		enum OperatorType
 		{
-			PLUS,
+			PLUS = RELOG_OP_TYPE_START_UNARY,
 			MINUS,
 			LOGICAL_NEGATION,
 			BITWISE_NEGATION,
@@ -1021,7 +1023,7 @@ struct RelogBinaryOperator final : public IRelogNode
 	public:
 		enum OperatorType
 		{
-			PLUS,
+			PLUS = RELOG_OP_TYPE_START_BINARY,
 			MINUS,
 			MULTIPLY,
 			DIVIDE,

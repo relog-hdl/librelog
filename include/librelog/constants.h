@@ -1,0 +1,6 @@
+#pragma once
+
+#define RELOG_OP_TYPE_START_UNARY 0
+#define RELOG_OP_TYPE_START_BINARY 256
+
+#define RELOG_OP_TYPE_TERNARY 512
