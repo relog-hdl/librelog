@@ -740,12 +740,12 @@ struct RelogDelayStatement final : public IRelogNode
 
 	public:
 		std::shared_ptr<IRelogNode> m_delay;
-		std::optional<std::shared_ptr<IRelogNode>> m_body;
+		std::shared_ptr<IRelogNode> m_body;
 
 		// clang-format off
 		RelogDelayStatement(
 			std::shared_ptr<IRelogNode> delay,
-			std::optional<std::shared_ptr<IRelogNode>> body
+			std::shared_ptr<IRelogNode> body
 		);
 		// clang-format on
 };

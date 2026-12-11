@@ -491,8 +491,7 @@ RelogPrintVisitor::visit(RelogDelayStatement& node)
 	pushTab();
 
 	node.m_delay->admit(*this);
-	if(node.m_body.has_value())
-		node.m_body.value()->admit(*this);
+	node.m_body->admit(*this);
 
 	popTab();
 }
@@ -1305,8 +1304,7 @@ RelogLinkVisitor::visit(RelogDelayStatement& node)
 	link(node);
 
 	pushStackAndVisit(node.m_delay);
-	if(node.m_body.has_value())
-		pushStackAndVisit(node.m_body.value());
+	pushStackAndVisit(node.m_body);
 
 	popStack();
 }
@@ -1870,7 +1868,7 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogDelayStatement);
 // clang-format off
 RelogDelayStatement::RelogDelayStatement(
 	std::shared_ptr<IRelogNode> delay,
-	std::optional<std::shared_ptr<IRelogNode>> body
+	std::shared_ptr<IRelogNode> body
 ) :
 	m_delay(delay),
 	m_body(body)
