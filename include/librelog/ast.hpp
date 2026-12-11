@@ -83,6 +83,8 @@ public: \
 	\
 	void visit(librelog::ast::RelogConcatenation& node) override; \
 	\
+	void visit(librelog::ast::RelogReplication& node) override; \
+	\
 	void visit(librelog::ast::RelogModifiedValue& node) override; \
 	\
 	void visit(librelog::ast::RelogValueModifier& node) override; \
@@ -228,6 +230,8 @@ struct IRelogVisitor
 		virtual void visit(RelogPartSelect& node) = 0;
 
 		virtual void visit(RelogConcatenation& node) = 0;
+
+		virtual void visit(RelogReplication& node) = 0;
 
 		virtual void visit(RelogModifiedValue& node) = 0;
 
@@ -891,16 +895,35 @@ struct RelogPartSelect final : public RelogSelect
 		// clang-format on
 };
 
-struct RelogConcatenation final : public IRelogNode
+struct RelogConcatenation : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
+
+	public:
+		virtual ~RelogConcatenation() = default;
 
 	public:
 		std::vector<std::shared_ptr<IRelogNode>> m_targets;
 
 		// clang-format off
 		RelogConcatenation(
+			std::vector<std::shared_ptr<IRelogNode>> targets
+		);
+		// clang-format on
+};
+
+struct RelogReplication final : public RelogConcatenation
+{
+		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
+		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
+
+	public:
+		std::shared_ptr<IRelogNode> m_replication_expr;
+
+		// clang-format off
+		RelogReplication(
+			std::shared_ptr<IRelogNode> replication_expr,
 			std::vector<std::shared_ptr<IRelogNode>> targets
 		);
 		// clang-format on
