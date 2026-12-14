@@ -46,6 +46,8 @@ target_compile_options(${PROJECT_NAME}
 target_sources(${PROJECT_NAME}
 	PRIVATE
 		src/ast.cpp
+		src/ast_link_visitor.cpp
+		src/ast_print_visitor.cpp
 )
 
 target_link_libraries(${PROJECT_NAME}

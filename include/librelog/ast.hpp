@@ -5,7 +5,6 @@
 #include "constants.h"
 #include "temp_ptr.h"
 
-#include <deque>
 #include <memory>
 #include <optional>
 #include <vector>
@@ -256,51 +255,6 @@ struct IRelogNodeVisitor
 		virtual void visit(RelogNumberReal& node) = 0;
 
 		virtual void visit(RelogString& node) = 0;
-};
-
-class RelogPrintNodeVisitor final : public IRelogNodeVisitor
-{
-		LIBRELOG_AST_VISITOR_VISIT_BOILERPLATE;
-
-	protected:
-		std::ostream& m_o;
-		std::string m_tabs;
-
-	public:
-		RelogPrintNodeVisitor(std::ostream& o);
-
-	protected:
-		inline void pushTab();
-
-		inline void popTab();
-
-		inline void printTabs();
-};
-
-class RelogLinkNodeVisitor final : public IRelogNodeVisitor
-{
-		LIBRELOG_AST_VISITOR_VISIT_BOILERPLATE;
-
-	protected:
-		std::shared_ptr<IRelogNode> m_root;
-
-	public:
-		// clang-format off
-		RelogLinkNodeVisitor(
-			std::shared_ptr<IRelogNode> root
-		);
-		// clang-format on
-
-	protected:
-		std::deque<std::shared_ptr<IRelogNode>> m_link_stack;
-
-		void linkRoot(IRelogNode& node);
-
-		void link(IRelogNode& node);
-
-		void pushStackAndVisit(std::shared_ptr<IRelogNode>& node);
-
-		inline void popStack();
 };
 
 // TODO(Gleb Salmanov): Category types like, for example,
