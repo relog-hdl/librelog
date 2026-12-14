@@ -1,5 +1,7 @@
 #include "librelog/ast.hpp"
 
+#include "librelog/scope.hpp"
+
 #include <cassert>
 
 namespace librelog::ast
@@ -8,6 +10,13 @@ namespace librelog::ast
 std::shared_ptr<IRelogNode> shared_nullptr = nullptr;
 
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(IRelogNode);
+
+void
+IRelogNode::setScope(std::shared_ptr<librelog::scope::RelogScope> scope)
+{
+	m_scope = scope;
+	m_symbol_table = scope->m_symbol_table;
+}
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogModuleDeclaration);
 

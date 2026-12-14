@@ -1,0 +1,55 @@
+#pragma once
+
+namespace librelog::symbol
+{
+
+struct IRelogSymbol;
+
+struct RelogModule;
+
+struct RelogReference;
+
+struct RelogLogic;
+
+class RelogSymbolTable;
+
+enum RelogSymbolType
+{
+	Type_IRelogSymbol,
+	Type_RelogModule,
+	Type_RelogReference,
+	Type_RelogLogic
+};
+
+// Intentional catch-all for unknown symbol types
+template<typename T>
+struct CompileTypeToRelogSymbolType_;
+
+template<>
+struct CompileTypeToRelogSymbolType_<IRelogSymbol>
+{
+		static constexpr RelogSymbolType value = RelogSymbolType::Type_IRelogSymbol;
+};
+
+template<>
+struct CompileTypeToRelogSymbolType_<RelogModule>
+{
+		static constexpr RelogSymbolType value = RelogSymbolType::Type_RelogModule;
+};
+
+template<>
+struct CompileTypeToRelogSymbolType_<RelogReference>
+{
+		static constexpr RelogSymbolType value = RelogSymbolType::Type_RelogReference;
+};
+
+template<>
+struct CompileTypeToRelogSymbolType_<RelogLogic>
+{
+		static constexpr RelogSymbolType value = RelogSymbolType::Type_RelogLogic;
+};
+
+template<typename T>
+inline constexpr RelogSymbolType CompileTypeToRelogSymbolType = CompileTypeToRelogSymbolType_<T>::value;
+
+} // namespace librelog::symbol

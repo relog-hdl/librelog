@@ -2,6 +2,9 @@
 
 #include "ast.h"
 
+#include "scope.h"
+#include "symbol.h"
+
 #include "constants.h"
 #include "temp_ptr.h"
 
@@ -145,12 +148,24 @@ struct IRelogNode
 		std::weak_ptr<IRelogNode> m_parent_ptr;
 		std::weak_ptr<IRelogNode> m_self_ptr;
 
+	protected:
+		std::shared_ptr<librelog::scope::RelogScope> m_scope;
+		std::shared_ptr<librelog::symbol::RelogSymbolTable> m_symbol_table;
+		// invariant: m_symbol_table must point to symbol table of m_scope
+
 	public:
 		virtual ~IRelogNode() = default;
 
 		virtual void admit(IRelogNodeVisitor& visitor) = 0;
 
 		virtual RelogNodeType getType() const;
+
+	public:
+		inline std::shared_ptr<librelog::scope::RelogScope> getScope();
+
+		inline std::shared_ptr<librelog::symbol::RelogSymbolTable> getSymbolTable();
+
+		void setScope(std::shared_ptr<librelog::scope::RelogScope> scope);
 
 	protected:
 		IRelogNode() = default;

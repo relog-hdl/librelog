@@ -29,4 +29,16 @@ as_node(std::shared_ptr<IRelogNode> node)
 	return node_ptr;
 }
 
+inline std::shared_ptr<librelog::scope::RelogScope>
+IRelogNode::getScope()
+{
+	return std::shared_ptr{m_scope};
+}
+
+inline std::shared_ptr<librelog::symbol::RelogSymbolTable>
+IRelogNode::getSymbolTable()
+{
+	return std::shared_ptr{m_symbol_table};
+}
+
 } // namespace librelog::ast

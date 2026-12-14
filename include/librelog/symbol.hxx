@@ -1,0 +1,31 @@
+#pragma once
+
+#include "symbol.hpp"
+
+#include "temp_ptr.h"
+
+namespace librelog::symbol
+{
+
+template<typename SymbolType, typename... Args>
+std::shared_ptr<IRelogSymbol>
+make_symbol(Args&&... args)
+{
+	SymbolType* symbol_ptr = new SymbolType(std::forward<Args>(args)...);
+	std::shared_ptr<IRelogSymbol> symbol = std::shared_ptr<IRelogSymbol>(reinterpret_cast<IRelogSymbol*>(symbol_ptr));
+	symbol->m_self_ptr = symbol;
+	return symbol;
+}
+
+template<typename SymbolType>
+librelogstd::temp_ptr<SymbolType>
+as_symbol(std::shared_ptr<IRelogSymbol> symbol)
+{
+	assert(CompileTypeToRelogSymbolType<SymbolType> == symbol->getType());
+	IRelogSymbol* symbol_ptr_int = symbol.get();
+	SymbolType* symbol_ptr_cast = reinterpret_cast<SymbolType*>(symbol_ptr_int);
+	librelogstd::temp_ptr<SymbolType> symbol_ptr = librelogstd::temp_ptr<SymbolType>{symbol_ptr_cast};
+	return symbol_ptr;
+}
+
+} // namespace librelog::symbol
