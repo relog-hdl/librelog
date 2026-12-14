@@ -116,7 +116,9 @@ public: \
 
 #define LIBRELOG_AST_NODE_ADMIT_BOILERPLATE \
 public: \
-	void admit(librelog::ast::IRelogNodeVisitor& visitor) override;
+	void admit(librelog::ast::IRelogNodeVisitor& visitor) override; \
+	\
+	void admitToChildren(librelog::ast::IRelogNodeVisitor& visitor) override;
 
 #define LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE \
 public: \
@@ -128,6 +130,10 @@ librelog::ast::TYPE::admit(librelog::ast::IRelogNodeVisitor& visitor) \
 { \
 	visitor.visit(*this); \
 }
+
+#define LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(TYPE) \
+void \
+librelog::ast::TYPE::admitToChildren(librelog::ast::IRelogNodeVisitor& visitor)
 
 #define LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(TYPE) \
 librelog::ast::RelogNodeType \
@@ -157,6 +163,8 @@ struct IRelogNode
 		virtual ~IRelogNode() = default;
 
 		virtual void admit(IRelogNodeVisitor& visitor) = 0;
+
+		virtual void admitToChildren(IRelogNodeVisitor& visitor) = 0;
 
 		virtual RelogNodeType getType() const;
 

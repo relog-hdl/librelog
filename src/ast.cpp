@@ -20,6 +20,15 @@ IRelogNode::setScope(std::shared_ptr<librelog::scope::RelogScope> scope)
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogModuleDeclaration);
 
+LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogModuleDeclaration)
+{
+	m_identifier->admit(visitor);
+	for(auto&& parameter : m_parameters)
+		parameter->admit(visitor);
+	for(auto&& connection : m_connections)
+		connection->admit(visitor);
+}
+
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogModuleDeclaration);
 
 // clang-format off
@@ -36,6 +45,16 @@ RelogModuleDeclaration::RelogModuleDeclaration(
 }
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogModuleDefinition);
+
+LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogModuleDefinition)
+{
+	m_identifier->admit(visitor);
+	for(auto&& parameter : m_parameters)
+		parameter->admit(visitor);
+	for(auto&& connection : m_connections)
+		connection->admit(visitor);
+	m_body->admit(visitor);
+}
 
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogModuleDefinition);
 
@@ -56,6 +75,12 @@ RelogModuleDefinition::RelogModuleDefinition(
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogModuleParameterDeclaration);
 
+LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogModuleParameterDeclaration)
+{
+	m_identifier->admit(visitor);
+	m_default_expr->admit(visitor);
+}
+
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogModuleParameterDeclaration);
 
 // clang-format off
@@ -70,6 +95,17 @@ RelogModuleParameterDeclaration::RelogModuleParameterDeclaration(
 }
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogModuleConnectionDeclaration);
+
+LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogModuleConnectionDeclaration)
+{
+	m_type->admit(visitor);
+	if(m_range.has_value())
+	{
+		m_range.value().first->admit(visitor);
+		m_range.value().second->admit(visitor);
+	}
+	m_identifier->admit(visitor);
+}
 
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogModuleConnectionDeclaration);
 
@@ -89,6 +125,18 @@ RelogModuleConnectionDeclaration::RelogModuleConnectionDeclaration(
 }
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogModuleConnectionDeclarationAssignment);
+
+LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogModuleConnectionDeclarationAssignment)
+{
+	m_type->admit(visitor);
+	if(m_range.has_value())
+	{
+		m_range.value().first->admit(visitor);
+		m_range.value().second->admit(visitor);
+	}
+	m_identifier->admit(visitor);
+	m_expr->admit(visitor);
+}
 
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogModuleConnectionDeclarationAssignment);
 
@@ -120,13 +168,32 @@ RelogModuleConnectionDeclarationAssignment::RelogModuleConnectionDeclarationAssi
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogStatementList);
 
+LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogStatementList)
+{
+	for(auto&& statement : m_statements)
+		statement->admit(visitor);
+}
+
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogStatementList);
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogTopLevelStatementList);
 
+LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogTopLevelStatementList)
+{
+	for(auto&& statement : m_statements)
+		statement->admit(visitor);
+}
+
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogTopLevelStatementList);
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogIfConditional);
+
+LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogIfConditional)
+{
+	m_condition->admit(visitor);
+	m_if_body->admit(visitor);
+	m_else_body->admit(visitor);
+}
 
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogIfConditional);
 
@@ -140,6 +207,13 @@ RelogIfConditional::RelogIfConditional(
 }
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogSwitchConditional);
+
+LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogSwitchConditional)
+{
+	m_switch_expr->admit(visitor);
+	for(auto&& case_stmt : m_cases)
+		case_stmt->admit(visitor);
+}
 
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogSwitchConditional);
 
@@ -156,6 +230,13 @@ RelogSwitchConditional::RelogSwitchConditional(
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogSwitchCase);
 
+LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogSwitchCase)
+{
+	for(auto&& condition : m_conditions)
+		condition->admit(visitor);
+	m_body->admit(visitor);
+}
+
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogSwitchCase);
 
 // clang-format off
@@ -171,6 +252,12 @@ RelogSwitchCase::RelogSwitchCase() {}
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogWhileLoop);
 
+LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogWhileLoop)
+{
+	m_condition->admit(visitor);
+	m_body->admit(visitor);
+}
+
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogWhileLoop);
 
 // clang-format off
@@ -183,6 +270,14 @@ RelogWhileLoop::RelogWhileLoop(
 }
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogForLoop);
+
+LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogForLoop)
+{
+	m_intial_assingment->admit(visitor);
+	m_condition->admit(visitor);
+	m_repeating_assignment->admit(visitor);
+	m_body->admit(visitor);
+}
 
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogForLoop);
 
@@ -201,6 +296,12 @@ RelogForLoop::RelogForLoop(
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogAtEvent);
 
+LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogAtEvent)
+{
+	for(auto&& event : m_events)
+		event->admit(visitor);
+}
+
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogAtEvent);
 
 // clang-format off
@@ -213,6 +314,13 @@ RelogAtEvent::RelogAtEvent(
 }
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogAtEvery);
+
+LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogAtEvery)
+{
+	for(auto&& event : m_events)
+		event->admit(visitor);
+	m_body->admit(visitor);
+}
 
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogAtEvery);
 
@@ -229,9 +337,21 @@ RelogAtEvery::RelogAtEvery(
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogAtEventSpecifier);
 
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunused-parameter"
+LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogAtEventSpecifier)
+{
+}
+#pragma GCC diagnostic pop
+
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogAtEventSpecifier);
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogAtEventSpecifierSignal);
+
+LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogAtEventSpecifierSignal)
+{
+	m_signal->admit(visitor);
+}
 
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogAtEventSpecifierSignal);
 
@@ -245,6 +365,11 @@ RelogAtEventSpecifierSignal::RelogAtEventSpecifierSignal(
 }
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogAtEventSpecifierSignalEdge);
+
+LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogAtEventSpecifierSignalEdge)
+{
+	m_signal->admit(visitor);
+}
 
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogAtEventSpecifierSignalEdge);
 
@@ -261,13 +386,33 @@ RelogAtEventSpecifierSignalEdge::RelogAtEventSpecifierSignalEdge(
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogAtEventSpecifierInit);
 
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunused-parameter"
+LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogAtEventSpecifierInit)
+{
+}
+#pragma GCC diagnostic pop
+
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogAtEventSpecifierInit);
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogAtEventSpecifierAuto);
 
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunused-parameter"
+LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogAtEventSpecifierAuto)
+{
+}
+#pragma GCC diagnostic pop
+
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogAtEventSpecifierAuto);
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogRepeat);
+
+LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogRepeat)
+{
+	m_repeat_expr->admit(visitor);
+	m_body->admit(visitor);
+}
 
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogRepeat);
 
@@ -282,6 +427,12 @@ RelogRepeat::RelogRepeat(
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogGenerate);
 
+LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogGenerate)
+{
+	m_genvar->admit(visitor);
+	m_body->admit(visitor);
+}
+
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogGenerate);
 
 // clang-format off
@@ -294,6 +445,16 @@ RelogGenerate::RelogGenerate(
 }
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogModuleInstantiation);
+
+LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogModuleInstantiation)
+{
+	m_module_identifier->admit(visitor);
+	m_instance_identifier->admit(visitor);
+	for(auto&& parameter : m_parameters)
+		parameter->admit(visitor);
+	for(auto&& connection : m_connections)
+		connection->admit(visitor);
+}
 
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogModuleInstantiation);
 
@@ -314,6 +475,12 @@ RelogModuleInstantiation::RelogModuleInstantiation(
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogModuleParameterNamed);
 
+LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogModuleParameterNamed)
+{
+	m_identifier->admit(visitor);
+	m_expr->admit(visitor);
+}
+
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogModuleParameterNamed);
 
 // clang-format off
@@ -328,6 +495,12 @@ RelogModuleParameterNamed::RelogModuleParameterNamed(
 }
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogModuleConnectionNamed);
+
+LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogModuleConnectionNamed)
+{
+	m_identifier->admit(visitor);
+	m_expr->admit(visitor);
+}
 
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogModuleConnectionNamed);
 
@@ -344,6 +517,12 @@ RelogModuleConnectionNamed::RelogModuleConnectionNamed(
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogDelayStatement);
 
+LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogDelayStatement)
+{
+	m_delay->admit(visitor);
+	m_body->admit(visitor);
+}
+
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogDelayStatement);
 
 // clang-format off
@@ -358,6 +537,18 @@ RelogDelayStatement::RelogDelayStatement(
 }
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogDeclarationList);
+
+LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogDeclarationList)
+{
+	m_type->admit(visitor);
+	if(m_range.has_value())
+	{
+		m_range.value().first->admit(visitor);
+		m_range.value().second->admit(visitor);
+	}
+	for(auto&& declaration : m_declarations)
+		declaration->admit(visitor);
+}
 
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogDeclarationList);
 
@@ -381,6 +572,12 @@ RelogDeclarationList::RelogDeclarationList(
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogAssignment);
 
+LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogAssignment)
+{
+	m_lvalue->admit(visitor);
+	m_expr->admit(visitor);
+}
+
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogAssignment);
 
 // clang-format off
@@ -397,6 +594,12 @@ RelogAssignment::RelogAssignment(
 }
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogLoopAssignment);
+
+LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogLoopAssignment)
+{
+	m_lvalue->admit(visitor);
+	m_expr->admit(visitor);
+}
 
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogLoopAssignment);
 
@@ -416,9 +619,20 @@ RelogLoopAssignment::RelogLoopAssignment(
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogDeclarationAssignment);
 
+LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogDeclarationAssignment)
+{
+	m_lvalue->admit(visitor);
+	m_expr->admit(visitor);
+}
+
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogDeclarationAssignment);
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogSelect);
+
+LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogSelect)
+{
+	m_target->admit(visitor);
+}
 
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogSelect);
 
@@ -432,6 +646,12 @@ RelogSelect::RelogSelect(
 }
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogBitSelect);
+
+LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogBitSelect)
+{
+	m_target->admit(visitor);
+	m_expr->admit(visitor);
+}
 
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogBitSelect);
 
@@ -449,6 +669,13 @@ RelogBitSelect::RelogBitSelect(
 }
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogPartSelect);
+
+LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogPartSelect)
+{
+	m_target->admit(visitor);
+	m_range.first->admit(visitor);
+	m_range.second->admit(visitor);
+}
 
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogPartSelect);
 
@@ -469,6 +696,12 @@ RelogPartSelect::RelogPartSelect(
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogConcatenation);
 
+LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogConcatenation)
+{
+	for(auto&& target : m_targets)
+		target->admit(visitor);
+}
+
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogConcatenation);
 
 // clang-format off
@@ -481,6 +714,13 @@ RelogConcatenation::RelogConcatenation(
 }
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogReplication);
+
+LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogReplication)
+{
+	m_replication_expr->admit(visitor);
+	for(auto&& target : m_targets)
+		target->admit(visitor);
+}
 
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogReplication);
 
@@ -497,6 +737,12 @@ RelogReplication::RelogReplication(
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogModifiedValue);
 
+LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogModifiedValue)
+{
+	m_modifier->admit(visitor);
+	m_value->admit(visitor);
+}
+
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogModifiedValue);
 
 // clang-format off
@@ -512,9 +758,21 @@ RelogModifiedValue::RelogModifiedValue(
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogValueModifier);
 
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunused-parameter"
+LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogValueModifier)
+{
+}
+#pragma GCC diagnostic pop
+
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogValueModifier);
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogValueModifierDelay);
+
+LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogValueModifierDelay)
+{
+	m_delay->admit(visitor);
+}
 
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogValueModifierDelay);
 
@@ -528,6 +786,12 @@ RelogValueModifierDelay::RelogValueModifierDelay(
 }
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogValueModifierRepeated);
+
+LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogValueModifierRepeated)
+{
+	m_repeat_expr->admit(visitor);
+	m_modifier->admit(visitor);
+}
 
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogValueModifierRepeated);
 
@@ -544,6 +808,12 @@ RelogValueModifierRepeated::RelogValueModifierRepeated(
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogValueModifierAtEventSpecifierList);
 
+LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogValueModifierAtEventSpecifierList)
+{
+	for(auto&& event : m_events)
+		event->admit(visitor);
+}
+
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogValueModifierAtEventSpecifierList);
 
 // clang-format off
@@ -556,6 +826,11 @@ RelogValueModifierAtEventSpecifierList::RelogValueModifierAtEventSpecifierList(
 }
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogUnaryOperator);
+
+LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogUnaryOperator)
+{
+	m_operand->admit(visitor);
+}
 
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogUnaryOperator);
 
@@ -571,6 +846,12 @@ RelogUnaryOperator::RelogUnaryOperator(
 }
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogBinaryOperator);
+
+LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogBinaryOperator)
+{
+	m_operand1->admit(visitor);
+	m_operand2->admit(visitor);
+}
 
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogBinaryOperator);
 
@@ -589,6 +870,13 @@ RelogBinaryOperator::RelogBinaryOperator(
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogTernaryConditional);
 
+LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogTernaryConditional)
+{
+	m_condition->admit(visitor);
+	m_if_expr->admit(visitor);
+	m_else_expr->admit(visitor);
+}
+
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogTernaryConditional);
 
 // clang-format off
@@ -606,6 +894,13 @@ RelogTernaryConditional::RelogTernaryConditional(
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogIdentifier);
 
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunused-parameter"
+LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogIdentifier)
+{
+}
+#pragma GCC diagnostic pop
+
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogIdentifier);
 
 // clang-format off
@@ -619,6 +914,13 @@ RelogIdentifier::RelogIdentifier(
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogNumberUnsigned);
 
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunused-parameter"
+LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogNumberUnsigned)
+{
+}
+#pragma GCC diagnostic pop
+
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogNumberUnsigned);
 
 // clang-format off
@@ -631,6 +933,13 @@ RelogNumberUnsigned::RelogNumberUnsigned(
 }
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogNumberBased);
+
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunused-parameter"
+LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogNumberBased)
+{
+}
+#pragma GCC diagnostic pop
 
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogNumberBased);
 
@@ -649,6 +958,13 @@ RelogNumberBased::RelogNumberBased(
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogNumberReal);
 
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunused-parameter"
+LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogNumberReal)
+{
+}
+#pragma GCC diagnostic pop
+
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogNumberReal);
 
 // clang-format off
@@ -661,6 +977,13 @@ RelogNumberReal::RelogNumberReal(
 }
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogString);
+
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunused-parameter"
+LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogString)
+{
+}
+#pragma GCC diagnostic pop
 
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogString);
 
