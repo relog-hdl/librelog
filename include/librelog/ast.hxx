@@ -2,6 +2,8 @@
 
 #include "ast.hpp"
 
+#include "temp_ptr.h"
+
 #include <cassert>
 
 namespace librelog::ast
@@ -17,13 +19,13 @@ make_node(Args&&... args)
 }
 
 template<typename NodeType>
-temp_ptr<NodeType>
+librelogstd::temp_ptr<NodeType>
 as_node(std::shared_ptr<IRelogNode> node)
 {
 	assert(CompileTypeToRelogNodeType<NodeType> == node->getType());
 	IRelogNode* node_ptr_int = node.get();
 	NodeType* node_ptr_cast = reinterpret_cast<NodeType*>(node_ptr_int);
-	temp_ptr<NodeType> node_ptr = temp_ptr<NodeType>{node_ptr_cast};
+	librelogstd::temp_ptr<NodeType> node_ptr = librelogstd::temp_ptr<NodeType>{node_ptr_cast};
 	return node_ptr;
 }
 

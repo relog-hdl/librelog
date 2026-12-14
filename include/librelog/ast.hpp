@@ -3,6 +3,7 @@
 #include "ast.h"
 
 #include "constants.h"
+#include "temp_ptr.h"
 
 #include <deque>
 #include <memory>
@@ -11,7 +12,7 @@
 
 // clang-format off
 #define USING_LIBRELOG_AST_UTILS \
-	using librelog::ast::temp_ptr; \
+	using librelogstd::temp_ptr; \
 	using librelog::ast::make_node; \
 	using librelog::ast::as_node;
 
@@ -138,9 +139,6 @@ namespace librelog::ast
 {
 
 extern std::shared_ptr<IRelogNode> shared_nullptr;
-
-template<typename T>
-using temp_ptr = std::unique_ptr<T, decltype([](T*) {})>;
 
 struct IRelogNode
 {
