@@ -10,6 +10,11 @@
 #include <vector>
 
 // clang-format off
+#define LIBRELOG_SYMBOL_MAKE_SYMBOL_FRIEND_BOILERPLATE \
+protected: \
+	template<typename SymbolType, typename... Args> \
+	friend std::shared_ptr<IRelogSymbol> make_symbol(Args&&... args);
+
 #define LIBRELOG_SYMBOL_SYMBOL_GET_TYPE_BOILERPLATE \
 public: \
 	librelog::symbol::RelogSymbolType getType() const override;
@@ -50,16 +55,28 @@ struct IRelogSymbol
 struct RelogModule final : public IRelogSymbol
 {
 		LIBRELOG_SYMBOL_SYMBOL_GET_TYPE_BOILERPLATE;
+		LIBRELOG_SYMBOL_MAKE_SYMBOL_FRIEND_BOILERPLATE;
+
+	protected:
+		RelogModule() = default;
 };
 
 struct RelogReference final : public IRelogSymbol
 {
 		LIBRELOG_SYMBOL_SYMBOL_GET_TYPE_BOILERPLATE;
+		LIBRELOG_SYMBOL_MAKE_SYMBOL_FRIEND_BOILERPLATE;
+
+	protected:
+		RelogReference() = default;
 };
 
 struct RelogLogic final : public IRelogSymbol
 {
 		LIBRELOG_SYMBOL_SYMBOL_GET_TYPE_BOILERPLATE;
+		LIBRELOG_SYMBOL_MAKE_SYMBOL_FRIEND_BOILERPLATE;
+
+	protected:
+		RelogLogic() = default;
 };
 
 class RelogSymbolTable final
