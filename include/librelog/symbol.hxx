@@ -7,6 +7,16 @@
 namespace librelog::symbol
 {
 
+template<typename... Args>
+std::shared_ptr<RelogSymbolTable>
+make_symbol_table(Args&&... args)
+{
+	RelogSymbolTable* symbol_table_ptr = new RelogSymbolTable(std::forward<Args>(args)...);
+	std::shared_ptr<RelogSymbolTable> symbol_table = std::shared_ptr<RelogSymbolTable>{symbol_table_ptr};
+	symbol_table->m_self_ptr = symbol_table;
+	return symbol_table;
+}
+
 template<typename SymbolType, typename... Args>
 std::shared_ptr<IRelogSymbol>
 make_symbol(Args&&... args)

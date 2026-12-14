@@ -92,6 +92,12 @@ class RelogSymbolTable final
 
 	protected:
 		std::unordered_map<std::string, std::vector<std::shared_ptr<IRelogSymbol>>> m_table;
+
+	protected:
+		RelogSymbolTable() = default;
+
+		template<typename... Args>
+		friend std::shared_ptr<RelogSymbolTable> make_symbol_table(Args&&... args);
 };
 
 } // namespace librelog::symbol
