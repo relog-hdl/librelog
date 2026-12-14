@@ -15,6 +15,7 @@ make_node(Args&&... args)
 {
 	NodeType* node_ptr = new NodeType(std::forward<Args>(args)...);
 	std::shared_ptr<IRelogNode> node = std::shared_ptr<IRelogNode>(reinterpret_cast<IRelogNode*>(node_ptr));
+	node->m_self_ptr = node;
 	return node;
 }
 

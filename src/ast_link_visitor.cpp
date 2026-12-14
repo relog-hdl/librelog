@@ -3,39 +3,24 @@
 namespace librelog::ast
 {
 
-// clang-format off
-RelogLinkNodeVisitor::RelogLinkNodeVisitor(
-	std::shared_ptr<IRelogNode> root
-) :
-	m_root(root)
-// clang-format on
-{
-	m_link_stack.push_front(m_root);
-}
-
 void
 RelogLinkNodeVisitor::linkRoot(IRelogNode& node)
 {
-	assert(m_link_stack.size() == 1);
+	assert(m_link_stack.empty());
 
 	node.m_parent_ptr = shared_nullptr;
-	node.m_self_ptr = m_root;
+
+	m_link_stack.push(std::shared_ptr{node.m_self_ptr});
 }
 
 void
 RelogLinkNodeVisitor::link(IRelogNode& node)
 {
-	assert(m_link_stack.size() >= 2);
+	assert(m_link_stack.size() >= 1);
 
-	node.m_parent_ptr = m_link_stack.at(1);
-	node.m_self_ptr = m_link_stack.at(0);
-}
+	node.m_parent_ptr = m_link_stack.top();
 
-void
-RelogLinkNodeVisitor::pushStackAndVisit(std::shared_ptr<IRelogNode>& node)
-{
-	m_link_stack.push_front(std::shared_ptr{node});
-	node->admit(*this);
+	m_link_stack.push(std::shared_ptr{node.m_self_ptr});
 }
 
 void
@@ -43,11 +28,11 @@ RelogLinkNodeVisitor::visit(RelogModuleDeclaration& node)
 {
 	link(node);
 
-	pushStackAndVisit(node.m_identifier);
+	node.m_identifier->admit(*this);
 	for(auto&& parameter : node.m_parameters)
-		pushStackAndVisit(parameter);
+		parameter->admit(*this);
 	for(auto&& connection : node.m_connections)
-		pushStackAndVisit(connection);
+		connection->admit(*this);
 
 	popStack();
 }
@@ -57,12 +42,12 @@ RelogLinkNodeVisitor::visit(RelogModuleDefinition& node)
 {
 	link(node);
 
-	pushStackAndVisit(node.m_identifier);
+	node.m_identifier->admit(*this);
 	for(auto&& parameter : node.m_parameters)
-		pushStackAndVisit(parameter);
+		parameter->admit(*this);
 	for(auto&& connection : node.m_connections)
-		pushStackAndVisit(connection);
-	pushStackAndVisit(node.m_body);
+		connection->admit(*this);
+	node.m_body->admit(*this);
 
 	popStack();
 }
@@ -72,8 +57,8 @@ RelogLinkNodeVisitor::visit(RelogModuleParameterDeclaration& node)
 {
 	link(node);
 
-	pushStackAndVisit(node.m_identifier);
-	pushStackAndVisit(node.m_default_expr);
+	node.m_identifier->admit(*this);
+	node.m_default_expr->admit(*this);
 
 	popStack();
 }
@@ -83,13 +68,13 @@ RelogLinkNodeVisitor::visit(RelogModuleConnectionDeclaration& node)
 {
 	link(node);
 
-	pushStackAndVisit(node.m_type);
+	node.m_type->admit(*this);
 	if(node.m_range.has_value())
 	{
-		pushStackAndVisit(node.m_range.value().first);
-		pushStackAndVisit(node.m_range.value().second);
+		node.m_range.value().first->admit(*this);
+		node.m_range.value().second->admit(*this);
 	}
-	pushStackAndVisit(node.m_identifier);
+	node.m_identifier->admit(*this);
 
 	popStack();
 }
@@ -99,14 +84,14 @@ RelogLinkNodeVisitor::visit(RelogModuleConnectionDeclarationAssignment& node)
 {
 	link(node);
 
-	pushStackAndVisit(node.m_type);
+	node.m_type->admit(*this);
 	if(node.m_range.has_value())
 	{
-		pushStackAndVisit(node.m_range.value().first);
-		pushStackAndVisit(node.m_range.value().second);
+		node.m_range.value().first->admit(*this);
+		node.m_range.value().second->admit(*this);
 	}
-	pushStackAndVisit(node.m_identifier);
-	pushStackAndVisit(node.m_expr);
+	node.m_identifier->admit(*this);
+	node.m_expr->admit(*this);
 
 	popStack();
 }
@@ -117,7 +102,7 @@ RelogLinkNodeVisitor::visit(RelogStatementList& node)
 	link(node);
 
 	for(auto&& statement : node.m_statements)
-		pushStackAndVisit(statement);
+		statement->admit(*this);
 
 	popStack();
 }
@@ -128,7 +113,7 @@ RelogLinkNodeVisitor::visit(RelogTopLevelStatementList& node)
 	linkRoot(node);
 
 	for(auto&& statement : node.m_statements)
-		pushStackAndVisit(statement);
+		statement->admit(*this);
 }
 
 void
@@ -136,9 +121,9 @@ RelogLinkNodeVisitor::visit(RelogIfConditional& node)
 {
 	link(node);
 
-	pushStackAndVisit(node.m_condition);
-	pushStackAndVisit(node.m_if_body);
-	pushStackAndVisit(node.m_else_body);
+	node.m_condition->admit(*this);
+	node.m_if_body->admit(*this);
+	node.m_else_body->admit(*this);
 
 	popStack();
 }
@@ -148,9 +133,9 @@ RelogLinkNodeVisitor::visit(RelogSwitchConditional& node)
 {
 	link(node);
 
-	pushStackAndVisit(node.m_switch_expr);
+	node.m_switch_expr->admit(*this);
 	for(auto&& case_stmt : node.m_cases)
-		pushStackAndVisit(case_stmt);
+		case_stmt->admit(*this);
 
 	popStack();
 }
@@ -161,8 +146,8 @@ RelogLinkNodeVisitor::visit(RelogSwitchCase& node)
 	link(node);
 
 	for(auto&& condition : node.m_conditions)
-		pushStackAndVisit(condition);
-	pushStackAndVisit(node.m_body);
+		condition->admit(*this);
+	node.m_body->admit(*this);
 
 	popStack();
 }
@@ -172,8 +157,8 @@ RelogLinkNodeVisitor::visit(RelogWhileLoop& node)
 {
 	link(node);
 
-	pushStackAndVisit(node.m_condition);
-	pushStackAndVisit(node.m_body);
+	node.m_condition->admit(*this);
+	node.m_body->admit(*this);
 
 	popStack();
 }
@@ -183,10 +168,10 @@ RelogLinkNodeVisitor::visit(RelogForLoop& node)
 {
 	link(node);
 
-	pushStackAndVisit(node.m_intial_assingment);
-	pushStackAndVisit(node.m_condition);
-	pushStackAndVisit(node.m_repeating_assignment);
-	pushStackAndVisit(node.m_body);
+	node.m_intial_assingment->admit(*this);
+	node.m_condition->admit(*this);
+	node.m_repeating_assignment->admit(*this);
+	node.m_body->admit(*this);
 
 	popStack();
 }
@@ -197,7 +182,7 @@ RelogLinkNodeVisitor::visit(RelogAtEvent& node)
 	link(node);
 
 	for(auto&& event : node.m_events)
-		pushStackAndVisit(event);
+		event->admit(*this);
 
 	popStack();
 }
@@ -208,8 +193,8 @@ RelogLinkNodeVisitor::visit(RelogAtEvery& node)
 	link(node);
 
 	for(auto&& event : node.m_events)
-		pushStackAndVisit(event);
-	pushStackAndVisit(node.m_body);
+		event->admit(*this);
+	node.m_body->admit(*this);
 
 	popStack();
 }
@@ -232,7 +217,7 @@ RelogLinkNodeVisitor::visit(RelogAtEventSpecifierSignal& node)
 {
 	link(node);
 
-	pushStackAndVisit(node.m_signal);
+	node.m_signal->admit(*this);
 
 	popStack();
 }
@@ -242,7 +227,7 @@ RelogLinkNodeVisitor::visit(RelogAtEventSpecifierSignalEdge& node)
 {
 	link(node);
 
-	pushStackAndVisit(node.m_signal);
+	node.m_signal->admit(*this);
 
 	popStack();
 }
@@ -268,8 +253,8 @@ RelogLinkNodeVisitor::visit(RelogRepeat& node)
 {
 	link(node);
 
-	pushStackAndVisit(node.m_repeat_expr);
-	pushStackAndVisit(node.m_body);
+	node.m_repeat_expr->admit(*this);
+	node.m_body->admit(*this);
 
 	popStack();
 }
@@ -279,8 +264,8 @@ RelogLinkNodeVisitor::visit(RelogGenerate& node)
 {
 	link(node);
 
-	pushStackAndVisit(node.m_genvar);
-	pushStackAndVisit(node.m_body);
+	node.m_genvar->admit(*this);
+	node.m_body->admit(*this);
 
 	popStack();
 }
@@ -290,12 +275,12 @@ RelogLinkNodeVisitor::visit(RelogModuleInstantiation& node)
 {
 	link(node);
 
-	pushStackAndVisit(node.m_module_identifier);
-	pushStackAndVisit(node.m_instance_identifier);
+	node.m_module_identifier->admit(*this);
+	node.m_instance_identifier->admit(*this);
 	for(auto&& parameter : node.m_parameters)
-		pushStackAndVisit(parameter);
+		parameter->admit(*this);
 	for(auto&& connection : node.m_connections)
-		pushStackAndVisit(connection);
+		connection->admit(*this);
 
 	popStack();
 }
@@ -305,8 +290,8 @@ RelogLinkNodeVisitor::visit(RelogModuleParameterNamed& node)
 {
 	link(node);
 
-	pushStackAndVisit(node.m_identifier);
-	pushStackAndVisit(node.m_expr);
+	node.m_identifier->admit(*this);
+	node.m_expr->admit(*this);
 
 	popStack();
 }
@@ -316,8 +301,8 @@ RelogLinkNodeVisitor::visit(RelogModuleConnectionNamed& node)
 {
 	link(node);
 
-	pushStackAndVisit(node.m_identifier);
-	pushStackAndVisit(node.m_expr);
+	node.m_identifier->admit(*this);
+	node.m_expr->admit(*this);
 
 	popStack();
 }
@@ -327,8 +312,8 @@ RelogLinkNodeVisitor::visit(RelogDelayStatement& node)
 {
 	link(node);
 
-	pushStackAndVisit(node.m_delay);
-	pushStackAndVisit(node.m_body);
+	node.m_delay->admit(*this);
+	node.m_body->admit(*this);
 
 	popStack();
 }
@@ -338,14 +323,14 @@ RelogLinkNodeVisitor::visit(RelogDeclarationList& node)
 {
 	link(node);
 
-	pushStackAndVisit(node.m_type);
+	node.m_type->admit(*this);
 	if(node.m_range.has_value())
 	{
-		pushStackAndVisit(node.m_range.value().first);
-		pushStackAndVisit(node.m_range.value().second);
+		node.m_range.value().first->admit(*this);
+		node.m_range.value().second->admit(*this);
 	}
 	for(auto&& declaration : node.m_declarations)
-		pushStackAndVisit(declaration);
+		declaration->admit(*this);
 
 	popStack();
 }
@@ -355,8 +340,8 @@ RelogLinkNodeVisitor::visit(RelogAssignment& node)
 {
 	link(node);
 
-	pushStackAndVisit(node.m_lvalue);
-	pushStackAndVisit(node.m_expr);
+	node.m_lvalue->admit(*this);
+	node.m_expr->admit(*this);
 
 	popStack();
 }
@@ -366,8 +351,8 @@ RelogLinkNodeVisitor::visit(RelogLoopAssignment& node)
 {
 	link(node);
 
-	pushStackAndVisit(node.m_lvalue);
-	pushStackAndVisit(node.m_expr);
+	node.m_lvalue->admit(*this);
+	node.m_expr->admit(*this);
 
 	popStack();
 }
@@ -377,8 +362,8 @@ RelogLinkNodeVisitor::visit(RelogDeclarationAssignment& node)
 {
 	link(node);
 
-	pushStackAndVisit(node.m_lvalue);
-	pushStackAndVisit(node.m_expr);
+	node.m_lvalue->admit(*this);
+	node.m_expr->admit(*this);
 
 	popStack();
 }
@@ -390,7 +375,7 @@ RelogLinkNodeVisitor::visit(RelogSelect& node)
 {
 	std::abort(); // Nodes of this type will not be instanced
 
-	pushStackAndVisit(node.m_target);
+	node.m_target->admit(*this);
 
 	popStack();
 }
@@ -401,8 +386,8 @@ RelogLinkNodeVisitor::visit(RelogBitSelect& node)
 {
 	link(node);
 
-	pushStackAndVisit(node.m_target);
-	pushStackAndVisit(node.m_expr);
+	node.m_target->admit(*this);
+	node.m_expr->admit(*this);
 
 	popStack();
 }
@@ -412,9 +397,9 @@ RelogLinkNodeVisitor::visit(RelogPartSelect& node)
 {
 	link(node);
 
-	pushStackAndVisit(node.m_target);
-	pushStackAndVisit(node.m_range.first);
-	pushStackAndVisit(node.m_range.second);
+	node.m_target->admit(*this);
+	node.m_range.first->admit(*this);
+	node.m_range.second->admit(*this);
 
 	popStack();
 }
@@ -425,7 +410,7 @@ RelogLinkNodeVisitor::visit(RelogConcatenation& node)
 	link(node);
 
 	for(auto&& target : node.m_targets)
-		pushStackAndVisit(target);
+		target->admit(*this);
 
 	popStack();
 }
@@ -435,9 +420,9 @@ RelogLinkNodeVisitor::visit(RelogReplication& node)
 {
 	link(node);
 
-	pushStackAndVisit(node.m_replication_expr);
+	node.m_replication_expr->admit(*this);
 	for(auto&& target : node.m_targets)
-		pushStackAndVisit(target);
+		target->admit(*this);
 
 	popStack();
 }
@@ -447,8 +432,8 @@ RelogLinkNodeVisitor::visit(RelogModifiedValue& node)
 {
 	link(node);
 
-	pushStackAndVisit(node.m_modifier);
-	pushStackAndVisit(node.m_value);
+	node.m_modifier->admit(*this);
+	node.m_value->admit(*this);
 
 	popStack();
 }
@@ -471,7 +456,7 @@ RelogLinkNodeVisitor::visit(RelogValueModifierDelay& node)
 {
 	link(node);
 
-	pushStackAndVisit(node.m_delay);
+	node.m_delay->admit(*this);
 
 	popStack();
 }
@@ -481,8 +466,8 @@ RelogLinkNodeVisitor::visit(RelogValueModifierRepeated& node)
 {
 	link(node);
 
-	pushStackAndVisit(node.m_repeat_expr);
-	pushStackAndVisit(node.m_modifier);
+	node.m_repeat_expr->admit(*this);
+	node.m_modifier->admit(*this);
 
 	popStack();
 }
@@ -493,7 +478,7 @@ RelogLinkNodeVisitor::visit(RelogValueModifierAtEventSpecifierList& node)
 	link(node);
 
 	for(auto&& event : node.m_events)
-		pushStackAndVisit(event);
+		event->admit(*this);
 
 	popStack();
 }
@@ -503,7 +488,7 @@ RelogLinkNodeVisitor::visit(RelogUnaryOperator& node)
 {
 	link(node);
 
-	pushStackAndVisit(node.m_operand);
+	node.m_operand->admit(*this);
 
 	popStack();
 }
@@ -513,8 +498,8 @@ RelogLinkNodeVisitor::visit(RelogBinaryOperator& node)
 {
 	link(node);
 
-	pushStackAndVisit(node.m_operand1);
-	pushStackAndVisit(node.m_operand2);
+	node.m_operand1->admit(*this);
+	node.m_operand2->admit(*this);
 
 	popStack();
 }
@@ -524,9 +509,9 @@ RelogLinkNodeVisitor::visit(RelogTernaryConditional& node)
 {
 	link(node);
 
-	pushStackAndVisit(node.m_condition);
-	pushStackAndVisit(node.m_if_expr);
-	pushStackAndVisit(node.m_else_expr);
+	node.m_condition->admit(*this);
+	node.m_if_expr->admit(*this);
+	node.m_else_expr->admit(*this);
 
 	popStack();
 }

@@ -4,7 +4,7 @@
 
 #include "ast.hpp"
 
-#include <deque>
+#include <stack>
 
 namespace librelog::ast
 {
@@ -14,23 +14,12 @@ class RelogLinkNodeVisitor final : public IRelogNodeVisitor
 		LIBRELOG_AST_VISITOR_VISIT_BOILERPLATE;
 
 	protected:
-		std::shared_ptr<IRelogNode> m_root;
-
-	public:
-		// clang-format off
-		RelogLinkNodeVisitor(
-			std::shared_ptr<IRelogNode> root
-		);
-		// clang-format on
+		std::stack<std::shared_ptr<IRelogNode>> m_link_stack;
 
 	protected:
-		std::deque<std::shared_ptr<IRelogNode>> m_link_stack;
-
 		void linkRoot(IRelogNode& node);
 
 		void link(IRelogNode& node);
-
-		void pushStackAndVisit(std::shared_ptr<IRelogNode>& node);
 
 		inline void popStack();
 };

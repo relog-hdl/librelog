@@ -8,7 +8,7 @@ namespace librelog::ast
 inline void
 RelogLinkNodeVisitor::popStack()
 {
-	m_link_stack.pop_front();
+	m_link_stack.pop();
 }
 
 } // namespace librelog::ast
