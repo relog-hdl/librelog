@@ -9,6 +9,11 @@
 #include <vector>
 
 // clang-format off
+#define LIBRELOG_SCOPE_MAKE_SCOPE_FRIEND_BOILERPLATE \
+protected: \
+	template<typename ScopeType, typename... Args> \
+	friend std::shared_ptr<RelogScope> make_scope(Args&&... args);
+
 #define LIBRELOG_SCOPE_VISITOR_VISIT_BOILERPLATE \
 public: \
 	void visit(librelog::scope::RelogScope& scope) override;
@@ -43,6 +48,8 @@ extern std::shared_ptr<RelogScope> shared_nullptr;
 
 struct RelogScope
 {
+		LIBRELOG_SCOPE_MAKE_SCOPE_FRIEND_BOILERPLATE;
+
 	public:
 		std::weak_ptr<RelogScope> m_parent_ptr;
 		std::weak_ptr<RelogScope> m_self_ptr;
@@ -58,11 +65,12 @@ struct RelogScope
 		virtual ~RelogScope() = default;
 
 	public:
-		RelogScope() = default;
-
 		virtual void admit(IRelogScopeVisitor& visitor);
 
 		virtual RelogScopeType getType() const;
+
+	protected:
+		RelogScope();
 };
 
 struct IRelogScopeVisitor
