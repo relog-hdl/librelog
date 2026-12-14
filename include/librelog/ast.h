@@ -3,7 +3,7 @@
 // clang-format off
 #define USING_LIBRELOG_AST_AST \
 using librelog::ast::IRelogNode; \
-using librelog::ast::IRelogVisitor; \
+using librelog::ast::IRelogNodeVisitor; \
 using librelog::ast::RelogModuleDeclaration; \
 using librelog::ast::RelogModuleDefinition; \
 using librelog::ast::RelogModuleParameterDeclaration; \
@@ -59,7 +59,7 @@ namespace librelog::ast
 
 struct IRelogNode;
 
-struct IRelogVisitor;
+struct IRelogNodeVisitor;
 
 class RelogPrintVisitor;
 

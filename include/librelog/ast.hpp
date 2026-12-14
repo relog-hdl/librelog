@@ -114,7 +114,7 @@ public: \
 
 #define LIBRELOG_AST_NODE_ADMIT_BOILERPLATE \
 public: \
-	void admit(librelog::ast::IRelogVisitor& visitor) override;
+	void admit(librelog::ast::IRelogNodeVisitor& visitor) override;
 
 #define LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE \
 public: \
@@ -122,7 +122,7 @@ public: \
 
 #define LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(TYPE) \
 void \
-librelog::ast::TYPE::admit(librelog::ast::IRelogVisitor& visitor) \
+librelog::ast::TYPE::admit(librelog::ast::IRelogNodeVisitor& visitor) \
 { \
 	visitor.visit(*this); \
 }
@@ -149,7 +149,7 @@ struct IRelogNode
 	public:
 		virtual ~IRelogNode() = default;
 
-		virtual void admit(IRelogVisitor& visitor) = 0;
+		virtual void admit(IRelogNodeVisitor& visitor) = 0;
 
 		virtual RelogNodeType getType() const;
 
@@ -158,10 +158,10 @@ struct IRelogNode
 		// root node type, do not construct
 };
 
-struct IRelogVisitor
+struct IRelogNodeVisitor
 {
 	public:
-		virtual ~IRelogVisitor() = default;
+		virtual ~IRelogNodeVisitor() = default;
 
 		virtual void visit(RelogModuleDeclaration& node) = 0;
 
@@ -258,7 +258,7 @@ struct IRelogVisitor
 		virtual void visit(RelogString& node) = 0;
 };
 
-class RelogPrintVisitor final : public IRelogVisitor
+class RelogPrintVisitor final : public IRelogNodeVisitor
 {
 		LIBRELOG_AST_VISITOR_VISIT_BOILERPLATE;
 
@@ -277,7 +277,7 @@ class RelogPrintVisitor final : public IRelogVisitor
 		inline void printTabs();
 };
 
-class RelogLinkVisitor final : public IRelogVisitor
+class RelogLinkVisitor final : public IRelogNodeVisitor
 {
 		LIBRELOG_AST_VISITOR_VISIT_BOILERPLATE;
 
