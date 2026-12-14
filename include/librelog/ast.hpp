@@ -258,7 +258,7 @@ struct IRelogNodeVisitor
 		virtual void visit(RelogString& node) = 0;
 };
 
-class RelogPrintVisitor final : public IRelogNodeVisitor
+class RelogPrintNodeVisitor final : public IRelogNodeVisitor
 {
 		LIBRELOG_AST_VISITOR_VISIT_BOILERPLATE;
 
@@ -267,7 +267,7 @@ class RelogPrintVisitor final : public IRelogNodeVisitor
 		std::string m_tabs;
 
 	public:
-		RelogPrintVisitor(std::ostream& o);
+		RelogPrintNodeVisitor(std::ostream& o);
 
 	protected:
 		inline void pushTab();
@@ -277,7 +277,7 @@ class RelogPrintVisitor final : public IRelogNodeVisitor
 		inline void printTabs();
 };
 
-class RelogLinkVisitor final : public IRelogNodeVisitor
+class RelogLinkNodeVisitor final : public IRelogNodeVisitor
 {
 		LIBRELOG_AST_VISITOR_VISIT_BOILERPLATE;
 
@@ -286,7 +286,7 @@ class RelogLinkVisitor final : public IRelogNodeVisitor
 
 	public:
 		// clang-format off
-		RelogLinkVisitor(
+		RelogLinkNodeVisitor(
 			std::shared_ptr<IRelogNode> root
 		);
 		// clang-format on

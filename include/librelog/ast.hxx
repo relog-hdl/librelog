@@ -30,25 +30,25 @@ as_node(std::shared_ptr<IRelogNode> node)
 }
 
 inline void
-RelogPrintVisitor::pushTab()
+RelogPrintNodeVisitor::pushTab()
 {
 	m_tabs.push_back('\t');
 }
 
 inline void
-RelogPrintVisitor::popTab()
+RelogPrintNodeVisitor::popTab()
 {
 	m_tabs.pop_back();
 }
 
 inline void
-RelogPrintVisitor::printTabs()
+RelogPrintNodeVisitor::printTabs()
 {
 	m_o << m_tabs;
 }
 
 inline void
-RelogLinkVisitor::popStack()
+RelogLinkNodeVisitor::popStack()
 {
 	m_link_stack.pop_front();
 }

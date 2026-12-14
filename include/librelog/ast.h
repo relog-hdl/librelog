@@ -61,9 +61,9 @@ struct IRelogNode;
 
 struct IRelogNodeVisitor;
 
-class RelogPrintVisitor;
+class RelogPrintNodeVisitor;
 
-class RelogLinkVisitor;
+class RelogLinkNodeVisitor;
 
 struct RelogModuleDeclaration;
 

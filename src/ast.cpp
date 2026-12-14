@@ -8,7 +8,7 @@ namespace librelog::ast
 std::shared_ptr<IRelogNode> shared_nullptr = nullptr;
 
 // clang-format off
-RelogPrintVisitor::RelogPrintVisitor(
+RelogPrintNodeVisitor::RelogPrintNodeVisitor(
 	std::ostream& o
 ) :
 	m_o(o)
@@ -17,7 +17,7 @@ RelogPrintVisitor::RelogPrintVisitor(
 }
 
 void
-RelogPrintVisitor::visit(RelogModuleDeclaration& node)
+RelogPrintNodeVisitor::visit(RelogModuleDeclaration& node)
 {
 	printTabs();
 	m_o << "RelogModuleDeclaration" << '\n';
@@ -34,7 +34,7 @@ RelogPrintVisitor::visit(RelogModuleDeclaration& node)
 }
 
 void
-RelogPrintVisitor::visit(RelogModuleDefinition& node)
+RelogPrintNodeVisitor::visit(RelogModuleDefinition& node)
 {
 	printTabs();
 	m_o << "RelogModuleDefinition" << '\n';
@@ -52,7 +52,7 @@ RelogPrintVisitor::visit(RelogModuleDefinition& node)
 }
 
 void
-RelogPrintVisitor::visit(RelogModuleParameterDeclaration& node)
+RelogPrintNodeVisitor::visit(RelogModuleParameterDeclaration& node)
 {
 	printTabs();
 	m_o << "RelogModuleParameterDeclaration" << '\n';
@@ -66,7 +66,7 @@ RelogPrintVisitor::visit(RelogModuleParameterDeclaration& node)
 }
 
 void
-RelogPrintVisitor::visit(RelogModuleConnectionDeclaration& node)
+RelogPrintNodeVisitor::visit(RelogModuleConnectionDeclaration& node)
 {
 	printTabs();
 	m_o << "RelogModuleConnectionDeclaration" << '\n';
@@ -103,7 +103,7 @@ RelogPrintVisitor::visit(RelogModuleConnectionDeclaration& node)
 }
 
 void
-RelogPrintVisitor::visit(RelogModuleConnectionDeclarationAssignment& node)
+RelogPrintNodeVisitor::visit(RelogModuleConnectionDeclarationAssignment& node)
 {
 	printTabs();
 	m_o << "RelogModuleConnectionDeclarationAssignment" << '\n';
@@ -159,7 +159,7 @@ RelogPrintVisitor::visit(RelogModuleConnectionDeclarationAssignment& node)
 }
 
 void
-RelogPrintVisitor::visit(RelogStatementList& node)
+RelogPrintNodeVisitor::visit(RelogStatementList& node)
 {
 	printTabs();
 	m_o << "RelogStatementList" << '\n';
@@ -173,7 +173,7 @@ RelogPrintVisitor::visit(RelogStatementList& node)
 }
 
 void
-RelogPrintVisitor::visit(RelogTopLevelStatementList& node)
+RelogPrintNodeVisitor::visit(RelogTopLevelStatementList& node)
 {
 	printTabs();
 	m_o << "RelogTopLevelStatementList" << '\n';
@@ -187,7 +187,7 @@ RelogPrintVisitor::visit(RelogTopLevelStatementList& node)
 }
 
 void
-RelogPrintVisitor::visit(RelogIfConditional& node)
+RelogPrintNodeVisitor::visit(RelogIfConditional& node)
 {
 	printTabs();
 	m_o << "RelogIfConditional" << '\n';
@@ -202,7 +202,7 @@ RelogPrintVisitor::visit(RelogIfConditional& node)
 }
 
 void
-RelogPrintVisitor::visit(RelogSwitchConditional& node)
+RelogPrintNodeVisitor::visit(RelogSwitchConditional& node)
 {
 	printTabs();
 	m_o << "RelogSwitchConditional" << '\n';
@@ -235,7 +235,7 @@ RelogPrintVisitor::visit(RelogSwitchConditional& node)
 }
 
 void
-RelogPrintVisitor::visit(RelogSwitchCase& node)
+RelogPrintNodeVisitor::visit(RelogSwitchCase& node)
 {
 	printTabs();
 	m_o << "RelogSwitchCase" << '\n';
@@ -250,7 +250,7 @@ RelogPrintVisitor::visit(RelogSwitchCase& node)
 }
 
 void
-RelogPrintVisitor::visit(RelogWhileLoop& node)
+RelogPrintNodeVisitor::visit(RelogWhileLoop& node)
 {
 	printTabs();
 	m_o << "RelogWhileLoop" << '\n';
@@ -266,7 +266,7 @@ RelogPrintVisitor::visit(RelogWhileLoop& node)
 }
 
 void
-RelogPrintVisitor::visit(RelogForLoop& node)
+RelogPrintNodeVisitor::visit(RelogForLoop& node)
 {
 	printTabs();
 	m_o << "RelogForLoop" << '\n';
@@ -282,7 +282,7 @@ RelogPrintVisitor::visit(RelogForLoop& node)
 }
 
 void
-RelogPrintVisitor::visit(RelogAtEvent& node)
+RelogPrintNodeVisitor::visit(RelogAtEvent& node)
 {
 	printTabs();
 	m_o << "RelogAtEvent" << '\n';
@@ -296,7 +296,7 @@ RelogPrintVisitor::visit(RelogAtEvent& node)
 }
 
 void
-RelogPrintVisitor::visit(RelogAtEvery& node)
+RelogPrintNodeVisitor::visit(RelogAtEvery& node)
 {
 	printTabs();
 	m_o << "RelogAtEvery" << '\n';
@@ -313,7 +313,7 @@ RelogPrintVisitor::visit(RelogAtEvery& node)
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wunused-parameter"
 void
-RelogPrintVisitor::visit(RelogAtEventSpecifier& node)
+RelogPrintNodeVisitor::visit(RelogAtEventSpecifier& node)
 {
 	printTabs();
 	m_o << "RelogAtEventSpecifier" << '\n';
@@ -321,7 +321,7 @@ RelogPrintVisitor::visit(RelogAtEventSpecifier& node)
 #pragma GCC diagnostic pop
 
 void
-RelogPrintVisitor::visit(RelogAtEventSpecifierSignal& node)
+RelogPrintNodeVisitor::visit(RelogAtEventSpecifierSignal& node)
 {
 	printTabs();
 	m_o << "RelogAtEventSpecifierSignal" << '\n';
@@ -334,7 +334,7 @@ RelogPrintVisitor::visit(RelogAtEventSpecifierSignal& node)
 }
 
 void
-RelogPrintVisitor::visit(RelogAtEventSpecifierSignalEdge& node)
+RelogPrintNodeVisitor::visit(RelogAtEventSpecifierSignalEdge& node)
 {
 	printTabs();
 	m_o << "RelogAtEventSpecifierSignalEdge" << '\n';
@@ -391,7 +391,7 @@ RelogPrintVisitor::visit(RelogAtEventSpecifierSignalEdge& node)
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wunused-parameter"
 void
-RelogPrintVisitor::visit(RelogAtEventSpecifierInit& node)
+RelogPrintNodeVisitor::visit(RelogAtEventSpecifierInit& node)
 {
 	printTabs();
 	m_o << "RelogAtEventSpecifierInit" << '\n';
@@ -401,7 +401,7 @@ RelogPrintVisitor::visit(RelogAtEventSpecifierInit& node)
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wunused-parameter"
 void
-RelogPrintVisitor::visit(RelogAtEventSpecifierAuto& node)
+RelogPrintNodeVisitor::visit(RelogAtEventSpecifierAuto& node)
 {
 	printTabs();
 	m_o << "RelogAtEventSpecifierAuto" << '\n';
@@ -409,7 +409,7 @@ RelogPrintVisitor::visit(RelogAtEventSpecifierAuto& node)
 #pragma GCC diagnostic pop
 
 void
-RelogPrintVisitor::visit(RelogRepeat& node)
+RelogPrintNodeVisitor::visit(RelogRepeat& node)
 {
 	printTabs();
 	m_o << "RelogRepeat" << '\n';
@@ -423,7 +423,7 @@ RelogPrintVisitor::visit(RelogRepeat& node)
 }
 
 void
-RelogPrintVisitor::visit(RelogGenerate& node)
+RelogPrintNodeVisitor::visit(RelogGenerate& node)
 {
 	printTabs();
 	m_o << "RelogGenerate" << '\n';
@@ -437,7 +437,7 @@ RelogPrintVisitor::visit(RelogGenerate& node)
 }
 
 void
-RelogPrintVisitor::visit(RelogModuleInstantiation& node)
+RelogPrintNodeVisitor::visit(RelogModuleInstantiation& node)
 {
 	printTabs();
 	m_o << "RelogModuleInstantiation" << '\n';
@@ -455,7 +455,7 @@ RelogPrintVisitor::visit(RelogModuleInstantiation& node)
 }
 
 void
-RelogPrintVisitor::visit(RelogModuleParameterNamed& node)
+RelogPrintNodeVisitor::visit(RelogModuleParameterNamed& node)
 {
 	printTabs();
 	m_o << "RelogModuleParameterNamed" << '\n';
@@ -469,7 +469,7 @@ RelogPrintVisitor::visit(RelogModuleParameterNamed& node)
 }
 
 void
-RelogPrintVisitor::visit(RelogModuleConnectionNamed& node)
+RelogPrintNodeVisitor::visit(RelogModuleConnectionNamed& node)
 {
 	printTabs();
 	m_o << "RelogModuleConnectionNamed" << '\n';
@@ -483,7 +483,7 @@ RelogPrintVisitor::visit(RelogModuleConnectionNamed& node)
 }
 
 void
-RelogPrintVisitor::visit(RelogDelayStatement& node)
+RelogPrintNodeVisitor::visit(RelogDelayStatement& node)
 {
 	printTabs();
 	m_o << "RelogDelayStatement" << '\n';
@@ -497,7 +497,7 @@ RelogPrintVisitor::visit(RelogDelayStatement& node)
 }
 
 void
-RelogPrintVisitor::visit(RelogDeclarationList& node)
+RelogPrintNodeVisitor::visit(RelogDeclarationList& node)
 {
 	printTabs();
 	m_o << "RelogDeclarationList" << '\n';
@@ -517,7 +517,7 @@ RelogPrintVisitor::visit(RelogDeclarationList& node)
 }
 
 void
-RelogPrintVisitor::visit(RelogAssignment& node)
+RelogPrintNodeVisitor::visit(RelogAssignment& node)
 {
 	printTabs();
 	m_o << "RelogAssignment" << '\n';
@@ -549,7 +549,7 @@ RelogPrintVisitor::visit(RelogAssignment& node)
 }
 
 void
-RelogPrintVisitor::visit(RelogLoopAssignment& node)
+RelogPrintNodeVisitor::visit(RelogLoopAssignment& node)
 {
 	printTabs();
 	m_o << "RelogLoopAssignment" << '\n';
@@ -563,7 +563,7 @@ RelogPrintVisitor::visit(RelogLoopAssignment& node)
 }
 
 void
-RelogPrintVisitor::visit(RelogDeclarationAssignment& node)
+RelogPrintNodeVisitor::visit(RelogDeclarationAssignment& node)
 {
 	printTabs();
 	m_o << "RelogDeclarationAssignment" << '\n';
@@ -597,7 +597,7 @@ RelogPrintVisitor::visit(RelogDeclarationAssignment& node)
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wunused-parameter"
 void
-RelogPrintVisitor::visit(RelogSelect& node)
+RelogPrintNodeVisitor::visit(RelogSelect& node)
 {
 	printTabs();
 	m_o << "RelogSelect" << '\n';
@@ -605,7 +605,7 @@ RelogPrintVisitor::visit(RelogSelect& node)
 #pragma GCC diagnostic pop
 
 void
-RelogPrintVisitor::visit(RelogBitSelect& node)
+RelogPrintNodeVisitor::visit(RelogBitSelect& node)
 {
 	printTabs();
 	m_o << "RelogBitSelect" << '\n';
@@ -619,7 +619,7 @@ RelogPrintVisitor::visit(RelogBitSelect& node)
 }
 
 void
-RelogPrintVisitor::visit(RelogPartSelect& node)
+RelogPrintNodeVisitor::visit(RelogPartSelect& node)
 {
 	printTabs();
 	m_o << "RelogPartSelect" << '\n';
@@ -653,7 +653,7 @@ RelogPrintVisitor::visit(RelogPartSelect& node)
 }
 
 void
-RelogPrintVisitor::visit(RelogConcatenation& node)
+RelogPrintNodeVisitor::visit(RelogConcatenation& node)
 {
 	printTabs();
 	m_o << "RelogConcatenation" << '\n';
@@ -667,7 +667,7 @@ RelogPrintVisitor::visit(RelogConcatenation& node)
 }
 
 void
-RelogPrintVisitor::visit(RelogReplication& node)
+RelogPrintNodeVisitor::visit(RelogReplication& node)
 {
 	printTabs();
 	m_o << "RelogReplication" << '\n';
@@ -682,7 +682,7 @@ RelogPrintVisitor::visit(RelogReplication& node)
 }
 
 void
-RelogPrintVisitor::visit(RelogModifiedValue& node)
+RelogPrintNodeVisitor::visit(RelogModifiedValue& node)
 {
 	printTabs();
 	m_o << "RelogModifiedValue" << '\n';
@@ -698,7 +698,7 @@ RelogPrintVisitor::visit(RelogModifiedValue& node)
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wunused-parameter"
 void
-RelogPrintVisitor::visit(RelogValueModifier& node)
+RelogPrintNodeVisitor::visit(RelogValueModifier& node)
 {
 	printTabs();
 	m_o << "RelogValueModifier" << '\n';
@@ -706,7 +706,7 @@ RelogPrintVisitor::visit(RelogValueModifier& node)
 #pragma GCC diagnostic pop
 
 void
-RelogPrintVisitor::visit(RelogValueModifierDelay& node)
+RelogPrintNodeVisitor::visit(RelogValueModifierDelay& node)
 {
 	printTabs();
 	m_o << "RelogValueModifierDelay" << '\n';
@@ -719,7 +719,7 @@ RelogPrintVisitor::visit(RelogValueModifierDelay& node)
 }
 
 void
-RelogPrintVisitor::visit(RelogValueModifierRepeated& node)
+RelogPrintNodeVisitor::visit(RelogValueModifierRepeated& node)
 {
 	printTabs();
 	m_o << "RelogValueModifierRepeated" << '\n';
@@ -733,7 +733,7 @@ RelogPrintVisitor::visit(RelogValueModifierRepeated& node)
 }
 
 void
-RelogPrintVisitor::visit(RelogValueModifierAtEventSpecifierList& node)
+RelogPrintNodeVisitor::visit(RelogValueModifierAtEventSpecifierList& node)
 {
 	printTabs();
 	m_o << "RelogValueModifierAtEventSpecifierList" << '\n';
@@ -747,7 +747,7 @@ RelogPrintVisitor::visit(RelogValueModifierAtEventSpecifierList& node)
 }
 
 void
-RelogPrintVisitor::visit(RelogUnaryOperator& node)
+RelogPrintNodeVisitor::visit(RelogUnaryOperator& node)
 {
 	printTabs();
 	m_o << "RelogUnaryOperator" << '\n';
@@ -806,7 +806,7 @@ RelogPrintVisitor::visit(RelogUnaryOperator& node)
 }
 
 void
-RelogPrintVisitor::visit(RelogBinaryOperator& node)
+RelogPrintNodeVisitor::visit(RelogBinaryOperator& node)
 {
 	printTabs();
 	m_o << "RelogBinaryOperator" << '\n';
@@ -910,7 +910,7 @@ RelogPrintVisitor::visit(RelogBinaryOperator& node)
 }
 
 void
-RelogPrintVisitor::visit(RelogTernaryConditional& node)
+RelogPrintNodeVisitor::visit(RelogTernaryConditional& node)
 {
 	printTabs();
 	m_o << "RelogTernaryConditional" << '\n';
@@ -925,7 +925,7 @@ RelogPrintVisitor::visit(RelogTernaryConditional& node)
 }
 
 void
-RelogPrintVisitor::visit(RelogIdentifier& node)
+RelogPrintNodeVisitor::visit(RelogIdentifier& node)
 {
 	printTabs();
 	m_o << "RelogIdentifier" << '\n';
@@ -939,7 +939,7 @@ RelogPrintVisitor::visit(RelogIdentifier& node)
 }
 
 void
-RelogPrintVisitor::visit(RelogNumberUnsigned& node)
+RelogPrintNodeVisitor::visit(RelogNumberUnsigned& node)
 {
 	printTabs();
 	m_o << "RelogNumberUnsigned" << '\n';
@@ -953,7 +953,7 @@ RelogPrintVisitor::visit(RelogNumberUnsigned& node)
 }
 
 void
-RelogPrintVisitor::visit(RelogNumberBased& node)
+RelogPrintNodeVisitor::visit(RelogNumberBased& node)
 {
 	printTabs();
 	m_o << "RelogNumberBased" << '\n';
@@ -967,7 +967,7 @@ RelogPrintVisitor::visit(RelogNumberBased& node)
 }
 
 void
-RelogPrintVisitor::visit(RelogNumberReal& node)
+RelogPrintNodeVisitor::visit(RelogNumberReal& node)
 {
 	printTabs();
 	m_o << "RelogNumberReal" << '\n';
@@ -981,7 +981,7 @@ RelogPrintVisitor::visit(RelogNumberReal& node)
 }
 
 void
-RelogPrintVisitor::visit(RelogString& node)
+RelogPrintNodeVisitor::visit(RelogString& node)
 {
 	printTabs();
 	m_o << "RelogString" << '\n';
@@ -995,7 +995,7 @@ RelogPrintVisitor::visit(RelogString& node)
 }
 
 // clang-format off
-RelogLinkVisitor::RelogLinkVisitor(
+RelogLinkNodeVisitor::RelogLinkNodeVisitor(
 	std::shared_ptr<IRelogNode> root
 ) :
 	m_root(root)
@@ -1005,7 +1005,7 @@ RelogLinkVisitor::RelogLinkVisitor(
 }
 
 void
-RelogLinkVisitor::linkRoot(IRelogNode& node)
+RelogLinkNodeVisitor::linkRoot(IRelogNode& node)
 {
 	assert(m_link_stack.size() == 1);
 
@@ -1014,7 +1014,7 @@ RelogLinkVisitor::linkRoot(IRelogNode& node)
 }
 
 void
-RelogLinkVisitor::link(IRelogNode& node)
+RelogLinkNodeVisitor::link(IRelogNode& node)
 {
 	assert(m_link_stack.size() >= 2);
 
@@ -1023,14 +1023,14 @@ RelogLinkVisitor::link(IRelogNode& node)
 }
 
 void
-RelogLinkVisitor::pushStackAndVisit(std::shared_ptr<IRelogNode>& node)
+RelogLinkNodeVisitor::pushStackAndVisit(std::shared_ptr<IRelogNode>& node)
 {
 	m_link_stack.push_front(std::shared_ptr{node});
 	node->admit(*this);
 }
 
 void
-RelogLinkVisitor::visit(RelogModuleDeclaration& node)
+RelogLinkNodeVisitor::visit(RelogModuleDeclaration& node)
 {
 	link(node);
 
@@ -1044,7 +1044,7 @@ RelogLinkVisitor::visit(RelogModuleDeclaration& node)
 }
 
 void
-RelogLinkVisitor::visit(RelogModuleDefinition& node)
+RelogLinkNodeVisitor::visit(RelogModuleDefinition& node)
 {
 	link(node);
 
@@ -1059,7 +1059,7 @@ RelogLinkVisitor::visit(RelogModuleDefinition& node)
 }
 
 void
-RelogLinkVisitor::visit(RelogModuleParameterDeclaration& node)
+RelogLinkNodeVisitor::visit(RelogModuleParameterDeclaration& node)
 {
 	link(node);
 
@@ -1070,7 +1070,7 @@ RelogLinkVisitor::visit(RelogModuleParameterDeclaration& node)
 }
 
 void
-RelogLinkVisitor::visit(RelogModuleConnectionDeclaration& node)
+RelogLinkNodeVisitor::visit(RelogModuleConnectionDeclaration& node)
 {
 	link(node);
 
@@ -1086,7 +1086,7 @@ RelogLinkVisitor::visit(RelogModuleConnectionDeclaration& node)
 }
 
 void
-RelogLinkVisitor::visit(RelogModuleConnectionDeclarationAssignment& node)
+RelogLinkNodeVisitor::visit(RelogModuleConnectionDeclarationAssignment& node)
 {
 	link(node);
 
@@ -1103,7 +1103,7 @@ RelogLinkVisitor::visit(RelogModuleConnectionDeclarationAssignment& node)
 }
 
 void
-RelogLinkVisitor::visit(RelogStatementList& node)
+RelogLinkNodeVisitor::visit(RelogStatementList& node)
 {
 	link(node);
 
@@ -1114,7 +1114,7 @@ RelogLinkVisitor::visit(RelogStatementList& node)
 }
 
 void
-RelogLinkVisitor::visit(RelogTopLevelStatementList& node)
+RelogLinkNodeVisitor::visit(RelogTopLevelStatementList& node)
 {
 	linkRoot(node);
 
@@ -1123,7 +1123,7 @@ RelogLinkVisitor::visit(RelogTopLevelStatementList& node)
 }
 
 void
-RelogLinkVisitor::visit(RelogIfConditional& node)
+RelogLinkNodeVisitor::visit(RelogIfConditional& node)
 {
 	link(node);
 
@@ -1135,7 +1135,7 @@ RelogLinkVisitor::visit(RelogIfConditional& node)
 }
 
 void
-RelogLinkVisitor::visit(RelogSwitchConditional& node)
+RelogLinkNodeVisitor::visit(RelogSwitchConditional& node)
 {
 	link(node);
 
@@ -1147,7 +1147,7 @@ RelogLinkVisitor::visit(RelogSwitchConditional& node)
 }
 
 void
-RelogLinkVisitor::visit(RelogSwitchCase& node)
+RelogLinkNodeVisitor::visit(RelogSwitchCase& node)
 {
 	link(node);
 
@@ -1159,7 +1159,7 @@ RelogLinkVisitor::visit(RelogSwitchCase& node)
 }
 
 void
-RelogLinkVisitor::visit(RelogWhileLoop& node)
+RelogLinkNodeVisitor::visit(RelogWhileLoop& node)
 {
 	link(node);
 
@@ -1170,7 +1170,7 @@ RelogLinkVisitor::visit(RelogWhileLoop& node)
 }
 
 void
-RelogLinkVisitor::visit(RelogForLoop& node)
+RelogLinkNodeVisitor::visit(RelogForLoop& node)
 {
 	link(node);
 
@@ -1183,7 +1183,7 @@ RelogLinkVisitor::visit(RelogForLoop& node)
 }
 
 void
-RelogLinkVisitor::visit(RelogAtEvent& node)
+RelogLinkNodeVisitor::visit(RelogAtEvent& node)
 {
 	link(node);
 
@@ -1194,7 +1194,7 @@ RelogLinkVisitor::visit(RelogAtEvent& node)
 }
 
 void
-RelogLinkVisitor::visit(RelogAtEvery& node)
+RelogLinkNodeVisitor::visit(RelogAtEvery& node)
 {
 	link(node);
 
@@ -1208,7 +1208,7 @@ RelogLinkVisitor::visit(RelogAtEvery& node)
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wsuggest-attribute=noreturn"
 void
-RelogLinkVisitor::visit(RelogAtEventSpecifier& node)
+RelogLinkNodeVisitor::visit(RelogAtEventSpecifier& node)
 {
 	std::abort(); // Nodes of this type will not be instanced
 
@@ -1219,7 +1219,7 @@ RelogLinkVisitor::visit(RelogAtEventSpecifier& node)
 #pragma GCC diagnostic pop
 
 void
-RelogLinkVisitor::visit(RelogAtEventSpecifierSignal& node)
+RelogLinkNodeVisitor::visit(RelogAtEventSpecifierSignal& node)
 {
 	link(node);
 
@@ -1229,7 +1229,7 @@ RelogLinkVisitor::visit(RelogAtEventSpecifierSignal& node)
 }
 
 void
-RelogLinkVisitor::visit(RelogAtEventSpecifierSignalEdge& node)
+RelogLinkNodeVisitor::visit(RelogAtEventSpecifierSignalEdge& node)
 {
 	link(node);
 
@@ -1239,7 +1239,7 @@ RelogLinkVisitor::visit(RelogAtEventSpecifierSignalEdge& node)
 }
 
 void
-RelogLinkVisitor::visit(RelogAtEventSpecifierInit& node)
+RelogLinkNodeVisitor::visit(RelogAtEventSpecifierInit& node)
 {
 	link(node);
 
@@ -1247,7 +1247,7 @@ RelogLinkVisitor::visit(RelogAtEventSpecifierInit& node)
 }
 
 void
-RelogLinkVisitor::visit(RelogAtEventSpecifierAuto& node)
+RelogLinkNodeVisitor::visit(RelogAtEventSpecifierAuto& node)
 {
 	link(node);
 
@@ -1255,7 +1255,7 @@ RelogLinkVisitor::visit(RelogAtEventSpecifierAuto& node)
 }
 
 void
-RelogLinkVisitor::visit(RelogRepeat& node)
+RelogLinkNodeVisitor::visit(RelogRepeat& node)
 {
 	link(node);
 
@@ -1266,7 +1266,7 @@ RelogLinkVisitor::visit(RelogRepeat& node)
 }
 
 void
-RelogLinkVisitor::visit(RelogGenerate& node)
+RelogLinkNodeVisitor::visit(RelogGenerate& node)
 {
 	link(node);
 
@@ -1277,7 +1277,7 @@ RelogLinkVisitor::visit(RelogGenerate& node)
 }
 
 void
-RelogLinkVisitor::visit(RelogModuleInstantiation& node)
+RelogLinkNodeVisitor::visit(RelogModuleInstantiation& node)
 {
 	link(node);
 
@@ -1292,7 +1292,7 @@ RelogLinkVisitor::visit(RelogModuleInstantiation& node)
 }
 
 void
-RelogLinkVisitor::visit(RelogModuleParameterNamed& node)
+RelogLinkNodeVisitor::visit(RelogModuleParameterNamed& node)
 {
 	link(node);
 
@@ -1303,7 +1303,7 @@ RelogLinkVisitor::visit(RelogModuleParameterNamed& node)
 }
 
 void
-RelogLinkVisitor::visit(RelogModuleConnectionNamed& node)
+RelogLinkNodeVisitor::visit(RelogModuleConnectionNamed& node)
 {
 	link(node);
 
@@ -1314,7 +1314,7 @@ RelogLinkVisitor::visit(RelogModuleConnectionNamed& node)
 }
 
 void
-RelogLinkVisitor::visit(RelogDelayStatement& node)
+RelogLinkNodeVisitor::visit(RelogDelayStatement& node)
 {
 	link(node);
 
@@ -1325,7 +1325,7 @@ RelogLinkVisitor::visit(RelogDelayStatement& node)
 }
 
 void
-RelogLinkVisitor::visit(RelogDeclarationList& node)
+RelogLinkNodeVisitor::visit(RelogDeclarationList& node)
 {
 	link(node);
 
@@ -1342,7 +1342,7 @@ RelogLinkVisitor::visit(RelogDeclarationList& node)
 }
 
 void
-RelogLinkVisitor::visit(RelogAssignment& node)
+RelogLinkNodeVisitor::visit(RelogAssignment& node)
 {
 	link(node);
 
@@ -1353,7 +1353,7 @@ RelogLinkVisitor::visit(RelogAssignment& node)
 }
 
 void
-RelogLinkVisitor::visit(RelogLoopAssignment& node)
+RelogLinkNodeVisitor::visit(RelogLoopAssignment& node)
 {
 	link(node);
 
@@ -1364,7 +1364,7 @@ RelogLinkVisitor::visit(RelogLoopAssignment& node)
 }
 
 void
-RelogLinkVisitor::visit(RelogDeclarationAssignment& node)
+RelogLinkNodeVisitor::visit(RelogDeclarationAssignment& node)
 {
 	link(node);
 
@@ -1377,7 +1377,7 @@ RelogLinkVisitor::visit(RelogDeclarationAssignment& node)
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wsuggest-attribute=noreturn"
 void
-RelogLinkVisitor::visit(RelogSelect& node)
+RelogLinkNodeVisitor::visit(RelogSelect& node)
 {
 	std::abort(); // Nodes of this type will not be instanced
 
@@ -1388,7 +1388,7 @@ RelogLinkVisitor::visit(RelogSelect& node)
 #pragma GCC diagnostic pop
 
 void
-RelogLinkVisitor::visit(RelogBitSelect& node)
+RelogLinkNodeVisitor::visit(RelogBitSelect& node)
 {
 	link(node);
 
@@ -1399,7 +1399,7 @@ RelogLinkVisitor::visit(RelogBitSelect& node)
 }
 
 void
-RelogLinkVisitor::visit(RelogPartSelect& node)
+RelogLinkNodeVisitor::visit(RelogPartSelect& node)
 {
 	link(node);
 
@@ -1411,7 +1411,7 @@ RelogLinkVisitor::visit(RelogPartSelect& node)
 }
 
 void
-RelogLinkVisitor::visit(RelogConcatenation& node)
+RelogLinkNodeVisitor::visit(RelogConcatenation& node)
 {
 	link(node);
 
@@ -1422,7 +1422,7 @@ RelogLinkVisitor::visit(RelogConcatenation& node)
 }
 
 void
-RelogLinkVisitor::visit(RelogReplication& node)
+RelogLinkNodeVisitor::visit(RelogReplication& node)
 {
 	link(node);
 
@@ -1434,7 +1434,7 @@ RelogLinkVisitor::visit(RelogReplication& node)
 }
 
 void
-RelogLinkVisitor::visit(RelogModifiedValue& node)
+RelogLinkNodeVisitor::visit(RelogModifiedValue& node)
 {
 	link(node);
 
@@ -1447,7 +1447,7 @@ RelogLinkVisitor::visit(RelogModifiedValue& node)
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wsuggest-attribute=noreturn"
 void
-RelogLinkVisitor::visit(RelogValueModifier& node)
+RelogLinkNodeVisitor::visit(RelogValueModifier& node)
 {
 	std::abort(); // Nodes of this type will not be instanced
 
@@ -1458,7 +1458,7 @@ RelogLinkVisitor::visit(RelogValueModifier& node)
 #pragma GCC diagnostic pop
 
 void
-RelogLinkVisitor::visit(RelogValueModifierDelay& node)
+RelogLinkNodeVisitor::visit(RelogValueModifierDelay& node)
 {
 	link(node);
 
@@ -1468,7 +1468,7 @@ RelogLinkVisitor::visit(RelogValueModifierDelay& node)
 }
 
 void
-RelogLinkVisitor::visit(RelogValueModifierRepeated& node)
+RelogLinkNodeVisitor::visit(RelogValueModifierRepeated& node)
 {
 	link(node);
 
@@ -1479,7 +1479,7 @@ RelogLinkVisitor::visit(RelogValueModifierRepeated& node)
 }
 
 void
-RelogLinkVisitor::visit(RelogValueModifierAtEventSpecifierList& node)
+RelogLinkNodeVisitor::visit(RelogValueModifierAtEventSpecifierList& node)
 {
 	link(node);
 
@@ -1490,7 +1490,7 @@ RelogLinkVisitor::visit(RelogValueModifierAtEventSpecifierList& node)
 }
 
 void
-RelogLinkVisitor::visit(RelogUnaryOperator& node)
+RelogLinkNodeVisitor::visit(RelogUnaryOperator& node)
 {
 	link(node);
 
@@ -1500,7 +1500,7 @@ RelogLinkVisitor::visit(RelogUnaryOperator& node)
 }
 
 void
-RelogLinkVisitor::visit(RelogBinaryOperator& node)
+RelogLinkNodeVisitor::visit(RelogBinaryOperator& node)
 {
 	link(node);
 
@@ -1511,7 +1511,7 @@ RelogLinkVisitor::visit(RelogBinaryOperator& node)
 }
 
 void
-RelogLinkVisitor::visit(RelogTernaryConditional& node)
+RelogLinkNodeVisitor::visit(RelogTernaryConditional& node)
 {
 	link(node);
 
@@ -1523,7 +1523,7 @@ RelogLinkVisitor::visit(RelogTernaryConditional& node)
 }
 
 void
-RelogLinkVisitor::visit(RelogIdentifier& node)
+RelogLinkNodeVisitor::visit(RelogIdentifier& node)
 {
 	link(node);
 
@@ -1531,7 +1531,7 @@ RelogLinkVisitor::visit(RelogIdentifier& node)
 }
 
 void
-RelogLinkVisitor::visit(RelogNumberUnsigned& node)
+RelogLinkNodeVisitor::visit(RelogNumberUnsigned& node)
 {
 	link(node);
 
@@ -1539,7 +1539,7 @@ RelogLinkVisitor::visit(RelogNumberUnsigned& node)
 }
 
 void
-RelogLinkVisitor::visit(RelogNumberBased& node)
+RelogLinkNodeVisitor::visit(RelogNumberBased& node)
 {
 	link(node);
 
@@ -1547,7 +1547,7 @@ RelogLinkVisitor::visit(RelogNumberBased& node)
 }
 
 void
-RelogLinkVisitor::visit(RelogNumberReal& node)
+RelogLinkNodeVisitor::visit(RelogNumberReal& node)
 {
 	link(node);
 
@@ -1555,7 +1555,7 @@ RelogLinkVisitor::visit(RelogNumberReal& node)
 }
 
 void
-RelogLinkVisitor::visit(RelogString& node)
+RelogLinkNodeVisitor::visit(RelogString& node)
 {
 	link(node);
 
