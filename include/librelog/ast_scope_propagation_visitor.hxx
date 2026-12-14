@@ -5,4 +5,10 @@
 namespace librelog::ast
 {
 
+inline void
+RelogScopePropagationNodeVisitor::descope()
+{
+	m_scope_stack.pop();
+}
+
 } // namespace librelog::ast

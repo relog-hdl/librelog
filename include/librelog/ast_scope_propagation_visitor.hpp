@@ -4,15 +4,27 @@
 
 #include "ast.hpp"
 
+#include "scope.hpp"
+
+#include <stack>
+
 namespace librelog::ast
 {
 
 class RelogScopePropagationNodeVisitor final : public IRelogNodeVisitor
 {
 		LIBRELOG_AST_VISITOR_VISIT_BOILERPLATE;
-};
 
-// TODO(Gleb Salmanov): Link nodes to nearest scopes & scope symbol tables
+	protected:
+		std::stack<std::shared_ptr<librelog::scope::RelogScope>> m_scope_stack;
+
+	protected:
+		void enscope(IRelogNode& inciting_node);
+
+		void link(IRelogNode& node);
+
+		inline void descope();
+};
 
 } // namespace librelog::ast
 
