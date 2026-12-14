@@ -4,15 +4,25 @@
 
 #include "scope.hpp"
 
+#include <stack>
+
 namespace librelog::scope
 {
 
 class RelogLinkScopeVisitor final : public IRelogScopeVisitor
 {
 		LIBRELOG_SCOPE_VISITOR_VISIT_BOILERPLATE;
-};
 
-// TODO(Gleb Salmanov): Link child scopes to parent scopes via weak_ptr
+	protected:
+		std::stack<std::shared_ptr<RelogScope>> m_link_stack;
+
+	protected:
+		void link(RelogScope& scope);
+
+		inline void pushStack(RelogScope& scope);
+
+		inline void popStack();
+};
 
 } // namespace librelog::scope
 
