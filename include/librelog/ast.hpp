@@ -114,6 +114,10 @@ public: \
 	\
 	void visit(librelog::ast::RelogString& node) override;
 
+#define LIBRELOG_AST_NODE_MAKE_NODE_FRIEND_BOILERPLATE \
+	template<typename NodeType, typename... Args> \
+	friend std::shared_ptr<IRelogNode> make_node(Args&&... args);
+
 #define LIBRELOG_AST_NODE_ADMIT_BOILERPLATE \
 public: \
 	void admit(librelog::ast::IRelogNodeVisitor& visitor) override; \
@@ -294,12 +298,14 @@ struct RelogModuleDeclaration final : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
+		LIBRELOG_AST_NODE_MAKE_NODE_FRIEND_BOILERPLATE;
 
 	public:
 		std::shared_ptr<IRelogNode> m_identifier;
 		std::vector<std::shared_ptr<IRelogNode>> m_parameters;
 		std::vector<std::shared_ptr<IRelogNode>> m_connections;
 
+	protected:
 		// clang-format off
 		RelogModuleDeclaration(
 			std::shared_ptr<IRelogNode> identifier,
@@ -313,6 +319,7 @@ struct RelogModuleDefinition final : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
+		LIBRELOG_AST_NODE_MAKE_NODE_FRIEND_BOILERPLATE;
 
 	public:
 		std::shared_ptr<IRelogNode> m_identifier;
@@ -320,6 +327,7 @@ struct RelogModuleDefinition final : public IRelogNode
 		std::vector<std::shared_ptr<IRelogNode>> m_connections;
 		std::shared_ptr<IRelogNode> m_body;
 
+	protected:
 		// clang-format off
 		RelogModuleDefinition(
 			std::shared_ptr<IRelogNode> identifier,
@@ -334,11 +342,13 @@ struct RelogModuleParameterDeclaration final : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
+		LIBRELOG_AST_NODE_MAKE_NODE_FRIEND_BOILERPLATE;
 
 	public:
 		std::shared_ptr<IRelogNode> m_identifier;
 		std::shared_ptr<IRelogNode> m_default_expr;
 
+	protected:
 		// clang-format off
 		RelogModuleParameterDeclaration(
 			std::shared_ptr<IRelogNode> identifier,
@@ -351,6 +361,7 @@ struct RelogModuleConnectionDeclaration : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
+		LIBRELOG_AST_NODE_MAKE_NODE_FRIEND_BOILERPLATE;
 
 	public:
 		virtual ~RelogModuleConnectionDeclaration() = default;
@@ -369,6 +380,7 @@ struct RelogModuleConnectionDeclaration : public IRelogNode
 		std::optional<std::pair<std::shared_ptr<IRelogNode>, std::shared_ptr<IRelogNode>>> m_range;
 		std::shared_ptr<IRelogNode> m_identifier;
 
+	protected:
 		// clang-format off
 		RelogModuleConnectionDeclaration(
 			ConnectionDirection direction,
@@ -383,6 +395,7 @@ struct RelogModuleConnectionDeclarationAssignment final : public RelogModuleConn
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
+		LIBRELOG_AST_NODE_MAKE_NODE_FRIEND_BOILERPLATE;
 
 	public:
 		enum AssignmentType
@@ -396,6 +409,7 @@ struct RelogModuleConnectionDeclarationAssignment final : public RelogModuleConn
 		AssignmentType m_assignment_type;
 		std::shared_ptr<IRelogNode> m_expr;
 
+	protected:
 		// clang-format off
 		RelogModuleConnectionDeclarationAssignment(
 			ConnectionDirection direction,
@@ -412,30 +426,40 @@ struct RelogStatementList : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
+		LIBRELOG_AST_NODE_MAKE_NODE_FRIEND_BOILERPLATE;
 
 	public:
 		virtual ~RelogStatementList() = default;
 
 	public:
 		std::vector<std::shared_ptr<IRelogNode>> m_statements;
+
+	protected:
+		RelogStatementList() = default;
 };
 
 struct RelogTopLevelStatementList final : public RelogStatementList
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
+		LIBRELOG_AST_NODE_MAKE_NODE_FRIEND_BOILERPLATE;
+
+	protected:
+		RelogTopLevelStatementList() = default;
 };
 
 struct RelogIfConditional final : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
+		LIBRELOG_AST_NODE_MAKE_NODE_FRIEND_BOILERPLATE;
 
 	public:
 		std::shared_ptr<IRelogNode> m_condition;
 		std::shared_ptr<IRelogNode> m_if_body;
 		std::shared_ptr<IRelogNode> m_else_body;
 
+	protected:
 		// clang-format off
 		RelogIfConditional(
 			std::shared_ptr<IRelogNode> condition
@@ -447,6 +471,7 @@ struct RelogSwitchConditional final : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
+		LIBRELOG_AST_NODE_MAKE_NODE_FRIEND_BOILERPLATE;
 
 	public:
 		enum SwitchType
@@ -461,6 +486,7 @@ struct RelogSwitchConditional final : public IRelogNode
 		std::shared_ptr<IRelogNode> m_switch_expr;
 		std::vector<std::shared_ptr<IRelogNode>> m_cases;
 
+	protected:
 		// clang-format off
 		RelogSwitchConditional(
 			SwitchType switch_type,
@@ -473,11 +499,13 @@ struct RelogSwitchCase final : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
+		LIBRELOG_AST_NODE_MAKE_NODE_FRIEND_BOILERPLATE;
 
 	public:
 		std::vector<std::shared_ptr<IRelogNode>> m_conditions;
 		std::shared_ptr<IRelogNode> m_body;
 
+	protected:
 		// clang-format off
 		RelogSwitchCase(
 			std::vector<std::shared_ptr<IRelogNode>> conditions
@@ -491,12 +519,14 @@ struct RelogWhileLoop final : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
+		LIBRELOG_AST_NODE_MAKE_NODE_FRIEND_BOILERPLATE;
 
 	public:
 		bool m_is_do_while = false;
 		std::shared_ptr<IRelogNode> m_condition;
 		std::shared_ptr<IRelogNode> m_body;
 
+	protected:
 		// clang-format off
 		RelogWhileLoop(
 			std::shared_ptr<IRelogNode> condition
@@ -508,6 +538,7 @@ struct RelogForLoop final : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
+		LIBRELOG_AST_NODE_MAKE_NODE_FRIEND_BOILERPLATE;
 
 	public:
 		std::shared_ptr<IRelogNode> m_intial_assingment;
@@ -515,6 +546,7 @@ struct RelogForLoop final : public IRelogNode
 		std::shared_ptr<IRelogNode> m_repeating_assignment;
 		std::shared_ptr<IRelogNode> m_body;
 
+	protected:
 		// clang-format off
 		RelogForLoop(
 			std::shared_ptr<IRelogNode> intial_assingment,
@@ -528,10 +560,12 @@ struct RelogAtEvent final : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
+		LIBRELOG_AST_NODE_MAKE_NODE_FRIEND_BOILERPLATE;
 
 	public:
 		std::vector<std::shared_ptr<IRelogNode>> m_events;
 
+	protected:
 		// clang-format off
 		RelogAtEvent(std::vector<std::shared_ptr<IRelogNode>> events);
 		// clang-format on
@@ -541,11 +575,13 @@ struct RelogAtEvery final : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
+		LIBRELOG_AST_NODE_MAKE_NODE_FRIEND_BOILERPLATE;
 
 	public:
 		std::vector<std::shared_ptr<IRelogNode>> m_events;
 		std::shared_ptr<IRelogNode> m_body;
 
+	protected:
 		// clang-format off
 		RelogAtEvery(
 			std::vector<std::shared_ptr<IRelogNode>> events,
@@ -571,6 +607,7 @@ struct RelogAtEventSpecifierSignal : public RelogAtEventSpecifier
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
+		LIBRELOG_AST_NODE_MAKE_NODE_FRIEND_BOILERPLATE;
 
 	public:
 		virtual ~RelogAtEventSpecifierSignal() = default;
@@ -578,6 +615,7 @@ struct RelogAtEventSpecifierSignal : public RelogAtEventSpecifier
 	public:
 		std::shared_ptr<IRelogNode> m_signal;
 
+	protected:
 		// clang-format off
 		RelogAtEventSpecifierSignal(
 			std::shared_ptr<IRelogNode> signal
@@ -589,6 +627,7 @@ struct RelogAtEventSpecifierSignalEdge final : public RelogAtEventSpecifierSigna
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
+		LIBRELOG_AST_NODE_MAKE_NODE_FRIEND_BOILERPLATE;
 
 	public:
 		enum EdgeType
@@ -607,6 +646,7 @@ struct RelogAtEventSpecifierSignalEdge final : public RelogAtEventSpecifierSigna
 	public:
 		EdgeType m_edge_type;
 
+	protected:
 		// clang-format off
 		RelogAtEventSpecifierSignalEdge(
 			EdgeType edge_type,
@@ -619,23 +659,33 @@ struct RelogAtEventSpecifierInit final : public RelogAtEventSpecifier
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
+		LIBRELOG_AST_NODE_MAKE_NODE_FRIEND_BOILERPLATE;
+
+	protected:
+		RelogAtEventSpecifierInit() = default;
 };
 
 struct RelogAtEventSpecifierAuto final : public RelogAtEventSpecifier
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
+		LIBRELOG_AST_NODE_MAKE_NODE_FRIEND_BOILERPLATE;
+
+	protected:
+		RelogAtEventSpecifierAuto() = default;
 };
 
 struct RelogRepeat final : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
+		LIBRELOG_AST_NODE_MAKE_NODE_FRIEND_BOILERPLATE;
 
 	public:
 		std::shared_ptr<IRelogNode> m_repeat_expr;
 		std::shared_ptr<IRelogNode> m_body;
 
+	protected:
 		// clang-format off
 		RelogRepeat(
 			std::shared_ptr<IRelogNode> repeat_expr
@@ -647,11 +697,13 @@ struct RelogGenerate final : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
+		LIBRELOG_AST_NODE_MAKE_NODE_FRIEND_BOILERPLATE;
 
 	public:
 		std::shared_ptr<IRelogNode> m_genvar;
 		std::shared_ptr<IRelogNode> m_body;
 
+	protected:
 		// clang-format off
 		RelogGenerate(
 			std::shared_ptr<IRelogNode> genvar
@@ -663,6 +715,7 @@ struct RelogModuleInstantiation final : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
+		LIBRELOG_AST_NODE_MAKE_NODE_FRIEND_BOILERPLATE;
 
 	public:
 		std::shared_ptr<IRelogNode> m_module_identifier;
@@ -670,6 +723,7 @@ struct RelogModuleInstantiation final : public IRelogNode
 		std::vector<std::shared_ptr<IRelogNode>> m_parameters;
 		std::vector<std::shared_ptr<IRelogNode>> m_connections;
 
+	protected:
 		// clang-format off
 		RelogModuleInstantiation(
 			std::shared_ptr<IRelogNode> module_identifier,
@@ -684,11 +738,13 @@ struct RelogModuleParameterNamed final : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
+		LIBRELOG_AST_NODE_MAKE_NODE_FRIEND_BOILERPLATE;
 
 	public:
 		std::shared_ptr<IRelogNode> m_identifier;
 		std::shared_ptr<IRelogNode> m_expr;
 
+	protected:
 		// clang-format off
 		RelogModuleParameterNamed(
 			std::shared_ptr<IRelogNode> identifier,
@@ -701,11 +757,13 @@ struct RelogModuleConnectionNamed final : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
+		LIBRELOG_AST_NODE_MAKE_NODE_FRIEND_BOILERPLATE;
 
 	public:
 		std::shared_ptr<IRelogNode> m_identifier;
 		std::shared_ptr<IRelogNode> m_expr;
 
+	protected:
 		// clang-format off
 		RelogModuleConnectionNamed(
 			std::shared_ptr<IRelogNode> identifier,
@@ -718,11 +776,13 @@ struct RelogDelayStatement final : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
+		LIBRELOG_AST_NODE_MAKE_NODE_FRIEND_BOILERPLATE;
 
 	public:
 		std::shared_ptr<IRelogNode> m_delay;
 		std::shared_ptr<IRelogNode> m_body;
 
+	protected:
 		// clang-format off
 		RelogDelayStatement(
 			std::shared_ptr<IRelogNode> delay,
@@ -735,12 +795,14 @@ struct RelogDeclarationList final : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
+		LIBRELOG_AST_NODE_MAKE_NODE_FRIEND_BOILERPLATE;
 
 	public:
 		std::shared_ptr<IRelogNode> m_type;
 		std::optional<std::pair<std::shared_ptr<IRelogNode>, std::shared_ptr<IRelogNode>>> m_range;
 		std::vector<std::shared_ptr<IRelogNode>> m_declarations;
 
+	protected:
 		// clang-format off
 		RelogDeclarationList(
 			std::shared_ptr<IRelogNode> type,
@@ -759,6 +821,7 @@ struct RelogAssignment : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
+		LIBRELOG_AST_NODE_MAKE_NODE_FRIEND_BOILERPLATE;
 
 	public:
 		virtual ~RelogAssignment() = default;
@@ -776,6 +839,7 @@ struct RelogAssignment : public IRelogNode
 		std::shared_ptr<IRelogNode> m_lvalue;
 		std::shared_ptr<IRelogNode> m_expr;
 
+	protected:
 		// clang-format off
 		RelogAssignment(
 			AssignmentType assignment_type,
@@ -789,8 +853,9 @@ struct RelogLoopAssignment final : public RelogAssignment
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
+		LIBRELOG_AST_NODE_MAKE_NODE_FRIEND_BOILERPLATE;
 
-	public:
+	protected:
 		// clang-format off
 		RelogLoopAssignment(
 			std::shared_ptr<IRelogNode> lvalue,
@@ -803,8 +868,9 @@ struct RelogDeclarationAssignment final : public RelogAssignment
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
+		LIBRELOG_AST_NODE_MAKE_NODE_FRIEND_BOILERPLATE;
 
-	public:
+	protected:
 		using RelogAssignment::RelogAssignment;
 };
 
@@ -832,10 +898,12 @@ struct RelogBitSelect final : public RelogSelect
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
+		LIBRELOG_AST_NODE_MAKE_NODE_FRIEND_BOILERPLATE;
 
 	public:
 		std::shared_ptr<IRelogNode> m_expr;
 
+	protected:
 		// clang-format off
 		RelogBitSelect(
 			std::shared_ptr<IRelogNode> target,
@@ -848,6 +916,7 @@ struct RelogPartSelect final : public RelogSelect
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
+		LIBRELOG_AST_NODE_MAKE_NODE_FRIEND_BOILERPLATE;
 
 	public:
 		enum PartSelectType
@@ -861,6 +930,7 @@ struct RelogPartSelect final : public RelogSelect
 		PartSelectType m_type;
 		std::pair<std::shared_ptr<IRelogNode>, std::shared_ptr<IRelogNode>> m_range;
 
+	protected:
 		// clang-format off
 		RelogPartSelect(
 			std::shared_ptr<IRelogNode> target,
@@ -874,6 +944,7 @@ struct RelogConcatenation : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
+		LIBRELOG_AST_NODE_MAKE_NODE_FRIEND_BOILERPLATE;
 
 	public:
 		virtual ~RelogConcatenation() = default;
@@ -881,6 +952,7 @@ struct RelogConcatenation : public IRelogNode
 	public:
 		std::vector<std::shared_ptr<IRelogNode>> m_targets;
 
+	protected:
 		// clang-format off
 		RelogConcatenation(
 			std::vector<std::shared_ptr<IRelogNode>> targets
@@ -892,10 +964,12 @@ struct RelogReplication final : public RelogConcatenation
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
+		LIBRELOG_AST_NODE_MAKE_NODE_FRIEND_BOILERPLATE;
 
 	public:
 		std::shared_ptr<IRelogNode> m_replication_expr;
 
+	protected:
 		// clang-format off
 		RelogReplication(
 			std::shared_ptr<IRelogNode> replication_expr,
@@ -908,11 +982,13 @@ struct RelogModifiedValue : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
+		LIBRELOG_AST_NODE_MAKE_NODE_FRIEND_BOILERPLATE;
 
 	public:
 		std::shared_ptr<IRelogNode> m_modifier;
 		std::shared_ptr<IRelogNode> m_value;
 
+	protected:
 		// clang-format off
 		RelogModifiedValue(
 			std::shared_ptr<IRelogNode> modifier,
@@ -938,10 +1014,12 @@ struct RelogValueModifierDelay final : public RelogValueModifier
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
+		LIBRELOG_AST_NODE_MAKE_NODE_FRIEND_BOILERPLATE;
 
 	public:
 		std::shared_ptr<IRelogNode> m_delay;
 
+	protected:
 		// clang-format off
 		RelogValueModifierDelay(
 			std::shared_ptr<IRelogNode> delay
@@ -953,11 +1031,13 @@ struct RelogValueModifierRepeated final : public RelogValueModifier
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
+		LIBRELOG_AST_NODE_MAKE_NODE_FRIEND_BOILERPLATE;
 
 	public:
 		std::shared_ptr<IRelogNode> m_repeat_expr;
 		std::shared_ptr<IRelogNode> m_modifier;
 
+	protected:
 		// clang-format off
 		RelogValueModifierRepeated(
 			std::shared_ptr<IRelogNode> repeat_expr,
@@ -970,10 +1050,12 @@ struct RelogValueModifierAtEventSpecifierList final : public RelogValueModifier
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
+		LIBRELOG_AST_NODE_MAKE_NODE_FRIEND_BOILERPLATE;
 
 	public:
 		std::vector<std::shared_ptr<IRelogNode>> m_events;
 
+	protected:
 		// clang-format off
 		RelogValueModifierAtEventSpecifierList(
 			std::vector<std::shared_ptr<IRelogNode>> events
@@ -985,6 +1067,7 @@ struct RelogUnaryOperator final : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
+		LIBRELOG_AST_NODE_MAKE_NODE_FRIEND_BOILERPLATE;
 
 	public:
 		enum OperatorType
@@ -1005,6 +1088,7 @@ struct RelogUnaryOperator final : public IRelogNode
 		OperatorType m_op_type;
 		std::shared_ptr<IRelogNode> m_operand;
 
+	protected:
 		// clang-format off
 		RelogUnaryOperator(
 			OperatorType op_type,
@@ -1017,6 +1101,7 @@ struct RelogBinaryOperator final : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
+		LIBRELOG_AST_NODE_MAKE_NODE_FRIEND_BOILERPLATE;
 
 	public:
 		enum OperatorType
@@ -1049,6 +1134,7 @@ struct RelogBinaryOperator final : public IRelogNode
 		std::shared_ptr<IRelogNode> m_operand1;
 		std::shared_ptr<IRelogNode> m_operand2;
 
+	protected:
 		// clang-format off
 		RelogBinaryOperator(
 			OperatorType op_type,
@@ -1062,12 +1148,14 @@ struct RelogTernaryConditional final : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
+		LIBRELOG_AST_NODE_MAKE_NODE_FRIEND_BOILERPLATE;
 
 	public:
 		std::shared_ptr<IRelogNode> m_condition;
 		std::shared_ptr<IRelogNode> m_if_expr;
 		std::shared_ptr<IRelogNode> m_else_expr;
 
+	protected:
 		// clang-format off
 		RelogTernaryConditional(
 			std::shared_ptr<IRelogNode> condition,
@@ -1081,10 +1169,12 @@ struct RelogIdentifier final : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
+		LIBRELOG_AST_NODE_MAKE_NODE_FRIEND_BOILERPLATE;
 
 	public:
 		std::string m_identifier;
 
+	protected:
 		// clang-format off
 		RelogIdentifier(
 			std::string identifier
@@ -1096,10 +1186,12 @@ struct RelogNumberUnsigned final : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
+		LIBRELOG_AST_NODE_MAKE_NODE_FRIEND_BOILERPLATE;
 
 	public:
 		unsigned int m_number;
 
+	protected:
 		// clang-format off
 		RelogNumberUnsigned(
 			unsigned int number
@@ -1111,12 +1203,14 @@ struct RelogNumberBased final : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
+		LIBRELOG_AST_NODE_MAKE_NODE_FRIEND_BOILERPLATE;
 
 	public:
 		unsigned int m_bit_count;
 		char m_base;
 		std::string m_number;
 
+	protected:
 		// clang-format off
 		RelogNumberBased(
 			unsigned int bit_count,
@@ -1130,10 +1224,12 @@ struct RelogNumberReal final : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
+		LIBRELOG_AST_NODE_MAKE_NODE_FRIEND_BOILERPLATE;
 
 	public:
 		double m_number;
 
+	protected:
 		// clang-format off
 		RelogNumberReal(double number);
 		// clang-format on
@@ -1143,10 +1239,12 @@ struct RelogString final : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
+		LIBRELOG_AST_NODE_MAKE_NODE_FRIEND_BOILERPLATE;
 
 	public:
 		std::string m_string;
 
+	protected:
 		// clang-format off
 		RelogString(
 			std::string string
