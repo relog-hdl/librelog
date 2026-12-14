@@ -4,15 +4,27 @@
 
 #include "scope.hpp"
 
+#include "symbol.hpp"
+
+#include <stack>
+
 namespace librelog::scope
 {
 
 class RelogTableLinkScopeVisitor final : public IRelogScopeVisitor
 {
 		LIBRELOG_SCOPE_VISITOR_VISIT_BOILERPLATE;
-};
 
-// TODO(Gleb Salmanov): Link symbol tables between each other
+	protected:
+		std::stack<std::shared_ptr<librelog::symbol::RelogSymbolTable>> m_symbol_table_stack;
+
+	protected:
+		void link(RelogScope& scope);
+
+		inline void pushStack(RelogScope& scope);
+
+		inline void popStack();
+};
 
 } // namespace librelog::scope
 
