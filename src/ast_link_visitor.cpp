@@ -6,6 +6,7 @@ void \
 RelogLinkNodeVisitor::visit(TYPE& node) \
 { \
 	link(node); \
+	pushStack(node); \
 	node.admitToChildren(*this); \
 	popStack(); \
 }
@@ -14,6 +15,7 @@ RelogLinkNodeVisitor::visit(TYPE& node) \
 void \
 RelogLinkNodeVisitor::visit(TYPE& node) \
 { \
+	pushStack(node); \
 	link(node); \
 	popStack(); \
 }
@@ -26,20 +28,14 @@ void
 RelogLinkNodeVisitor::linkRoot(IRelogNode& node)
 {
 	assert(m_link_stack.empty());
-
 	node.m_parent_ptr = shared_nullptr;
-
-	m_link_stack.push(std::shared_ptr{node.m_self_ptr});
 }
 
 void
 RelogLinkNodeVisitor::link(IRelogNode& node)
 {
 	assert(m_link_stack.size() >= 1);
-
 	node.m_parent_ptr = m_link_stack.top();
-
-	m_link_stack.push(std::shared_ptr{node.m_self_ptr});
 }
 
 LIBRELOG_AST_LINK_VISITOR_VISIT_FUNCTION(RelogModuleDeclaration);
@@ -59,8 +55,8 @@ RelogLinkNodeVisitor::visit(RelogTopLevelStatementList& node)
 {
 	linkRoot(node);
 
+	pushStack(node);
 	node.admitToChildren(*this);
-
 	popStack();
 }
 

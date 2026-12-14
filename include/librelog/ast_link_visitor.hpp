@@ -21,6 +21,8 @@ class RelogLinkNodeVisitor final : public IRelogNodeVisitor
 
 		void link(IRelogNode& node);
 
+		inline void pushStack(IRelogNode& node);
+
 		inline void popStack();
 };
 
