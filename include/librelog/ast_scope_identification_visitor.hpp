@@ -4,19 +4,27 @@
 
 #include "ast.hpp"
 
+#include "scope.hpp"
+
+#include <stack>
+
 namespace librelog::ast
 {
 
 class RelogScopeIdentificationNodeVisitor final : public IRelogNodeVisitor
 {
 		LIBRELOG_AST_VISITOR_VISIT_BOILERPLATE;
+
+	protected:
+		std::stack<std::shared_ptr<librelog::scope::RelogScope>> m_scope_stack;
+
+	protected:
+		void enscopeRoot(IRelogNode& inciting_node);
+
+		void enscope(IRelogNode& inciting_node);
+
+		inline void descope();
 };
-
-// TODO(Gleb Salmanov): Establish scopes for scope-opening nodes
-
-// TODO(Gleb Salmanov): Link scopes back to their declarations
-
-// TODO(Gleb Salmanov): Give parent scopes ownership of child scopes via shared_ptr
 
 } // namespace librelog::ast
 
