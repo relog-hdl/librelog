@@ -20,7 +20,9 @@ public: \
 
 #define LIBRELOG_SCOPE_SCOPE_ADMIT_BOILERPLATE \
 public: \
-	void admit(librelog::scope::IRelogScopeVisitor& visitor) override;
+	void admit(librelog::scope::IRelogScopeVisitor& visitor) override; \
+	\
+	void admitToChildren(librelog::scope::IRelogScopeVisitor& visitor) override;
 
 #define LIBRELOG_SCOPE_SCOPE_GET_TYPE_BOILERPLATE \
 public: \
@@ -32,6 +34,10 @@ librelog::scope::TYPE::admit(librelog::scope::IRelogScopeVisitor& visitor) \
 { \
 	visitor.visit(*this); \
 }
+
+#define LIBRELOG_SCOPE_SCOPE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(TYPE) \
+void \
+librelog::scope::TYPE::admitToChildren(librelog::scope::IRelogScopeVisitor& visitor)
 
 #define LIBRELOG_SCOPE_SCOPE_GET_TYPE_FUNCTION(TYPE) \
 librelog::scope::RelogScopeType \
@@ -66,6 +72,8 @@ struct RelogScope
 
 	public:
 		virtual void admit(IRelogScopeVisitor& visitor);
+
+		virtual void admitToChildren(IRelogScopeVisitor& visitor);
 
 		virtual RelogScopeType getType() const;
 
