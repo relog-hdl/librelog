@@ -4,6 +4,8 @@
 
 #include "temp_ptr.h"
 
+#include <cassert>
+
 namespace librelog::scope
 {
 
