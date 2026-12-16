@@ -41,12 +41,18 @@ extern std::shared_ptr<RelogSymbolTable> shared_nullptr_table;
 struct IRelogSymbol
 {
 	public:
-		std::weak_ptr<RelogSymbolTable> m_container;
 		std::weak_ptr<IRelogSymbol> m_self_ptr;
 
-	public:
+	protected:
+		std::weak_ptr<RelogSymbolTable> m_container;
+
+	protected:
 		std::weak_ptr<librelog::scope::RelogScope> m_scope;
 		std::weak_ptr<librelog::ast::IRelogNode> m_declaration;
+		// invariant: scope must match declaration scope
+
+	public:
+		std::string m_name;
 
 	public:
 		virtual ~IRelogSymbol() = default;
@@ -54,8 +60,24 @@ struct IRelogSymbol
 		virtual RelogSymbolType getType() const;
 
 	protected:
-		IRelogSymbol() = default;
+		IRelogSymbol(std::string name);
 		// root symbol type, do not construct
+
+	public:
+		inline std::weak_ptr<librelog::scope::RelogScope> getScope();
+
+		inline std::weak_ptr<librelog::ast::IRelogNode> getDeclaration();
+
+		void setDeclaration(std::shared_ptr<librelog::ast::IRelogNode> declaraion);
+
+	public:
+		inline std::weak_ptr<RelogSymbolTable> getContainer();
+
+	protected:
+		void setContainer(std::shared_ptr<RelogSymbolTable> container);
+		// setContainer is maintained by RelogSymbolTable
+
+		friend RelogSymbolTable;
 };
 
 struct RelogModule final : public IRelogSymbol
@@ -63,8 +85,12 @@ struct RelogModule final : public IRelogSymbol
 		LIBRELOG_SYMBOL_SYMBOL_GET_TYPE_BOILERPLATE;
 		LIBRELOG_SYMBOL_MAKE_SYMBOL_FRIEND_BOILERPLATE;
 
+	public:
+		std::vector<std::shared_ptr<IRelogSymbol>> m_parameters;
+		std::vector<std::shared_ptr<IRelogSymbol>> m_connections;
+
 	protected:
-		RelogModule() = default;
+		RelogModule(std::string name);
 };
 
 struct RelogReference final : public IRelogSymbol
@@ -72,8 +98,11 @@ struct RelogReference final : public IRelogSymbol
 		LIBRELOG_SYMBOL_SYMBOL_GET_TYPE_BOILERPLATE;
 		LIBRELOG_SYMBOL_MAKE_SYMBOL_FRIEND_BOILERPLATE;
 
+	public:
+		std::string m_type;
+
 	protected:
-		RelogReference() = default;
+		RelogReference(std::string type, std::string name);
 };
 
 struct RelogLogic final : public IRelogSymbol
@@ -81,8 +110,31 @@ struct RelogLogic final : public IRelogSymbol
 		LIBRELOG_SYMBOL_SYMBOL_GET_TYPE_BOILERPLATE;
 		LIBRELOG_SYMBOL_MAKE_SYMBOL_FRIEND_BOILERPLATE;
 
+	public:
+		enum LogicType
+		{
+			REG,
+			WIRE,
+			UNK
+		};
+
+		// TODO(Gleb Salmanov): types types types types types
+
+	public:
+		enum LogicDirection
+		{
+			IN,
+			OUT,
+			IO,
+			NONDIRECTIONAL
+		};
+
+	public:
+		LogicType m_type;
+		LogicDirection m_direction = LogicDirection::NONDIRECTIONAL;
+
 	protected:
-		RelogLogic() = default;
+		RelogLogic(LogicType type, std::string name);
 };
 
 class RelogSymbolTable final

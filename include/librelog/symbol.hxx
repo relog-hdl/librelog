@@ -40,4 +40,22 @@ as_symbol(std::shared_ptr<IRelogSymbol> symbol)
 	return symbol_ptr;
 }
 
+inline std::weak_ptr<RelogSymbolTable>
+IRelogSymbol::getContainer()
+{
+	return m_container;
+}
+
+inline std::weak_ptr<librelog::scope::RelogScope>
+IRelogSymbol::getScope()
+{
+	return m_scope;
+}
+
+inline std::weak_ptr<librelog::ast::IRelogNode>
+IRelogSymbol::getDeclaration()
+{
+	return m_declaration;
+}
+
 } // namespace librelog::symbol
