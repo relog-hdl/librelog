@@ -55,6 +55,17 @@ RelogReference::RelogReference(
 {
 }
 
+LIBRELOG_SYMBOL_SYMBOL_GET_TYPE_FUNCTION(RelogParameter);
+
+// clang-format off
+RelogParameter::RelogParameter(
+	std::string name
+) :
+	IRelogSymbol(name)
+// clang-format on
+{
+}
+
 LIBRELOG_SYMBOL_SYMBOL_GET_TYPE_FUNCTION(RelogLogic);
 
 // clang-format off

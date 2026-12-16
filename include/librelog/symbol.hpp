@@ -105,6 +105,15 @@ struct RelogReference final : public IRelogSymbol
 		RelogReference(std::string type, std::string name);
 };
 
+struct RelogParameter final : public IRelogSymbol
+{
+		LIBRELOG_SYMBOL_SYMBOL_GET_TYPE_BOILERPLATE;
+		LIBRELOG_SYMBOL_MAKE_SYMBOL_FRIEND_BOILERPLATE;
+
+	protected:
+		RelogParameter(std::string name);
+};
+
 struct RelogLogic final : public IRelogSymbol
 {
 		LIBRELOG_SYMBOL_SYMBOL_GET_TYPE_BOILERPLATE;

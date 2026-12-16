@@ -19,6 +19,8 @@ struct RelogModule;
 
 struct RelogReference;
 
+struct RelogParameter;
+
 struct RelogLogic;
 
 class RelogSymbolTable;
@@ -28,6 +30,7 @@ enum RelogSymbolType
 	Type_IRelogSymbol,
 	Type_RelogModule,
 	Type_RelogReference,
+	Type_RelogParameter,
 	Type_RelogLogic
 };
 
@@ -51,6 +54,12 @@ template<>
 struct CompileTypeToRelogSymbolType_<RelogReference>
 {
 		static constexpr RelogSymbolType value = RelogSymbolType::Type_RelogReference;
+};
+
+template<>
+struct CompileTypeToRelogSymbolType_<RelogParameter>
+{
+		static constexpr RelogSymbolType value = RelogSymbolType::Type_RelogParameter;
 };
 
 template<>
