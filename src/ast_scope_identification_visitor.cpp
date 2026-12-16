@@ -62,7 +62,7 @@ RelogScopeIdentificationNodeVisitor::enscope(IRelogNode& inciting_node)
 	m_scope_stack.push(std::move(new_scope));
 }
 
-LIBRELOG_AST_SCOPE_IDENTIFICATION_VISITOR_VISIT_FUNCTION_SCOPE_OPENING(RelogModuleDeclaration);
+LIBRELOG_AST_SCOPE_IDENTIFICATION_VISITOR_VISIT_FUNCTION_FORWARDING(RelogModuleDeclaration);
 
 LIBRELOG_AST_SCOPE_IDENTIFICATION_VISITOR_VISIT_FUNCTION_FORWARDING(RelogModuleDefinition);
 

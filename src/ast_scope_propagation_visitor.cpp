@@ -51,7 +51,7 @@ RelogScopePropagationNodeVisitor::link(IRelogNode& node)
 	node.setScope(m_scope_stack.top());
 }
 
-LIBRELOG_AST_SCOPE_PROPAGATION_VISITOR_VISIT_FUNCTION_SCOPE_OPENING(RelogModuleDeclaration);
+LIBRELOG_AST_SCOPE_PROPAGATION_VISITOR_VISIT_FUNCTION_PROPAGATING(RelogModuleDeclaration);
 
 LIBRELOG_AST_SCOPE_PROPAGATION_VISITOR_VISIT_FUNCTION_PROPAGATING(RelogModuleDefinition);
 
