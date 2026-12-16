@@ -50,6 +50,7 @@ target_sources(${PROJECT_NAME}
 		src/ast_print_visitor.cpp
 		src/ast_scope_identification_visitor.cpp
 		src/ast_scope_propagation_visitor.cpp
+		src/ast_symbol_declaration_visitor.cpp
 		src/scope.cpp
 		src/scope_link_visitor.cpp
 		src/scope_table_link_visitor.cpp
