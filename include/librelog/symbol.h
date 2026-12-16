@@ -1,5 +1,15 @@
 #pragma once
 
+// clang-format off
+#define USING_LIBRELOG_SYMBOL_SYMBOLS \
+using librelog::symbol::IRelogSymbol; \
+using librelog::symbol::RelogModule; \
+using librelog::symbol::RelogReference; \
+using librelog::symbol::RelogParameter; \
+using librelog::symbol::RelogLogic; \
+using librelog::symbol::RelogSymbolType;
+// clang-format on
+
 namespace librelog::symbol
 {
 

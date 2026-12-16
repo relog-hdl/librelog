@@ -4,12 +4,18 @@
 
 #include "ast.h"
 #include "scope.h"
+#include "temp_ptr.h"
 
 #include <memory>
 #include <unordered_map>
 #include <vector>
 
 // clang-format off
+#define USING_LIBRELOG_SYMBOL_UTILS \
+	using librelogstd::temp_ptr; \
+	using librelog::symbol::make_symbol; \
+	using librelog::symbol::as_symbol;
+
 #define LIBRELOG_SYMBOL_MAKE_SYMBOL_FRIEND_BOILERPLATE \
 protected: \
 	template<typename SymbolType, typename... Args> \
