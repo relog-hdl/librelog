@@ -305,6 +305,9 @@ struct RelogModuleDeclaration final : public IRelogNode
 		std::vector<std::shared_ptr<IRelogNode>> m_parameters;
 		std::vector<std::shared_ptr<IRelogNode>> m_connections;
 
+	public:
+		std::shared_ptr<librelog::symbol::IRelogSymbol> m_symbol;
+
 	protected:
 		// clang-format off
 		RelogModuleDeclaration(
@@ -327,6 +330,9 @@ struct RelogModuleDefinition final : public IRelogNode
 		std::vector<std::shared_ptr<IRelogNode>> m_connections;
 		std::shared_ptr<IRelogNode> m_body;
 
+	public:
+		std::shared_ptr<librelog::symbol::IRelogSymbol> m_symbol;
+
 	protected:
 		// clang-format off
 		RelogModuleDefinition(
@@ -347,6 +353,9 @@ struct RelogModuleParameterDeclaration final : public IRelogNode
 	public:
 		std::shared_ptr<IRelogNode> m_identifier;
 		std::shared_ptr<IRelogNode> m_default_expr;
+
+	public:
+		std::shared_ptr<librelog::symbol::IRelogSymbol> m_symbol;
 
 	protected:
 		// clang-format off
@@ -379,6 +388,9 @@ struct RelogModuleConnectionDeclaration : public IRelogNode
 		std::shared_ptr<IRelogNode> m_type;
 		std::optional<std::pair<std::shared_ptr<IRelogNode>, std::shared_ptr<IRelogNode>>> m_range;
 		std::shared_ptr<IRelogNode> m_identifier;
+
+	public:
+		std::shared_ptr<librelog::symbol::IRelogSymbol> m_symbol;
 
 	protected:
 		// clang-format off
@@ -1173,6 +1185,9 @@ struct RelogIdentifier final : public IRelogNode
 
 	public:
 		std::string m_identifier;
+
+	public:
+		std::shared_ptr<librelog::symbol::IRelogSymbol> m_symbol;
 
 	protected:
 		// clang-format off
