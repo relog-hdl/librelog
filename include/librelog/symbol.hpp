@@ -160,6 +160,62 @@ class RelogSymbolTable final
 	protected:
 		std::unordered_map<std::string, std::vector<std::shared_ptr<IRelogSymbol>>> m_table;
 
+	public:
+		const std::unordered_map<std::string, std::vector<std::shared_ptr<IRelogSymbol>>>& getTable();
+
+		void insert(std::string& name, std::shared_ptr<IRelogSymbol> symbol);
+
+		void remove(std::string& name, std::shared_ptr<IRelogSymbol> symbol);
+
+		void reset(std::string& name);
+
+	public:
+		class Iterator final
+		{
+			public:
+				// clang-format off
+				using iterator_category = std::forward_iterator_tag;
+				using value_type        = std::shared_ptr<IRelogSymbol>;
+				using difference_type   = std::ptrdiff_t;
+				using pointer           = std::shared_ptr<IRelogSymbol>*;
+				using reference         = std::shared_ptr<IRelogSymbol>&;
+				// clang-format on
+
+				Iterator() = default;
+
+				explicit Iterator(std::shared_ptr<RelogSymbolTable> table, std::string& name, bool local);
+
+				reference operator*() const;
+
+				pointer operator->() const;
+
+				Iterator& operator++();
+
+				Iterator operator++(int);
+
+				friend bool
+				operator==(const Iterator& lhs, const Iterator& rhs)
+				{
+					if(!lhs.m_current_table && !rhs.m_current_table)
+						return true;
+					return lhs.m_name == rhs.m_name && lhs.m_current_table == rhs.m_current_table && lhs.m_index == rhs.m_index;
+				}
+
+			protected:
+				std::string m_name;
+				bool m_local;
+
+			protected:
+				std::shared_ptr<RelogSymbolTable> m_current_table = nullptr;
+				std::size_t m_index = 0;
+
+				void skipInvalid();
+		};
+
+		Iterator lookup(std::string& name, bool local = false);
+
+		Iterator end();
+
 	protected:
 		RelogSymbolTable() = default;
 
