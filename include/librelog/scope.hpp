@@ -11,8 +11,8 @@
 // clang-format off
 #define LIBRELOG_SCOPE_MAKE_SCOPE_FRIEND_BOILERPLATE \
 protected: \
-	template<typename ScopeType, typename... Args> \
-	friend std::shared_ptr<RelogScope> make_scope(Args&&... args);
+	template<typename ScopeType, typename PtrScopeType, typename... Args> \
+	friend std::shared_ptr<PtrScopeType> make_scope(Args&&... args);
 
 #define LIBRELOG_SCOPE_VISITOR_VISIT_BOILERPLATE \
 public: \
@@ -51,6 +51,10 @@ namespace librelog::scope
 {
 
 extern std::shared_ptr<RelogScope> shared_nullptr;
+
+template<typename ScopeType, typename PtrScopeType = RelogScope, typename... Args>
+std::shared_ptr<PtrScopeType>
+make_scope(Args&&... args);
 
 struct RelogScope
 {

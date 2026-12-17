@@ -7,7 +7,6 @@
 
 #include "constants.h"
 #include "location_reference.hpp"
-#include "temp_ptr.h"
 
 #include <memory>
 #include <optional>
@@ -15,7 +14,6 @@
 
 // clang-format off
 #define USING_LIBRELOG_AST_UTILS \
-	using librelogstd::temp_ptr; \
 	using librelog::ast::make_node; \
 	using librelog::ast::as_node;
 
@@ -116,8 +114,8 @@ public: \
 	void visit(librelog::ast::RelogString& node) override;
 
 #define LIBRELOG_AST_NODE_MAKE_NODE_FRIEND_BOILERPLATE \
-	template<typename NodeType, typename... Args> \
-	friend std::shared_ptr<IRelogNode> make_node(LocationReference loc, Args&&... args);
+	template<typename NodeType, typename PtrNodeType, typename... Args> \
+	friend std::shared_ptr<PtrNodeType> make_node(LocationReference loc, Args&&... args);
 
 #define LIBRELOG_AST_NODE_ADMIT_BOILERPLATE \
 public: \
@@ -152,6 +150,10 @@ namespace librelog::ast
 {
 
 extern std::shared_ptr<IRelogNode> shared_nullptr;
+
+template<typename NodeType, typename PtrNodeType = IRelogNode, typename... Args>
+std::shared_ptr<PtrNodeType>
+make_node(LocationReference loc, Args&&... args);
 
 struct IRelogNode
 {

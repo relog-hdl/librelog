@@ -4,7 +4,6 @@
 
 #include "ast.h"
 #include "scope.h"
-#include "temp_ptr.h"
 
 #include <memory>
 #include <unordered_map>
@@ -12,14 +11,13 @@
 
 // clang-format off
 #define USING_LIBRELOG_SYMBOL_UTILS \
-	using librelogstd::temp_ptr; \
 	using librelog::symbol::make_symbol; \
 	using librelog::symbol::as_symbol;
 
 #define LIBRELOG_SYMBOL_MAKE_SYMBOL_FRIEND_BOILERPLATE \
 protected: \
-	template<typename SymbolType, typename... Args> \
-	friend std::shared_ptr<IRelogSymbol> make_symbol(Args&&... args);
+	template<typename SymbolType, typename PtrSymbolType, typename... Args> \
+	friend std::shared_ptr<PtrSymbolType> make_symbol(Args&&... args);
 
 #define LIBRELOG_SYMBOL_SYMBOL_GET_TYPE_BOILERPLATE \
 public: \
@@ -37,6 +35,10 @@ namespace librelog::symbol
 {
 
 extern std::shared_ptr<RelogSymbolTable> shared_nullptr_table;
+
+template<typename SymbolType, typename PtrSymbolType = IRelogSymbol, typename... Args>
+std::shared_ptr<PtrSymbolType>
+make_symbol(Args&&... args);
 
 struct IRelogSymbol
 {

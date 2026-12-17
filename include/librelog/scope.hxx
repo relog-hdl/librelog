@@ -2,32 +2,38 @@
 
 #include "scope.hpp"
 
-#include "temp_ptr.h"
-
 #include <cassert>
 
 namespace librelog::scope
 {
 
-template<typename ScopeType, typename... Args>
-std::shared_ptr<RelogScope>
+template<typename ScopeType, typename PtrScopeType, typename... Args>
+std::shared_ptr<PtrScopeType>
 make_scope(Args&&... args)
 {
+	static_assert(std::derived_from<PtrScopeType, RelogScope>, "PtrScopeType must be a RelogScope");
+	static_assert(std::derived_from<ScopeType, PtrScopeType>, "ScopeType must be a PtrScopeType");
+
+	// scope is explicitly constructed via new beacuse construtors
+	// are protected and are not friends with shared_ptr
 	ScopeType* scope_ptr = new ScopeType(std::forward<Args>(args)...);
-	std::shared_ptr<RelogScope> scope = std::shared_ptr<RelogScope>(reinterpret_cast<RelogScope*>(scope_ptr));
+
+	std::shared_ptr<ScopeType> scope = std::shared_ptr<ScopeType>(scope_ptr);
 	scope->m_self_ptr = scope;
+
 	return scope;
 }
 
-template<typename ScopeType>
-librelogstd::temp_ptr<ScopeType>
-as_scope(std::shared_ptr<RelogScope> scope)
+template<typename ScopeType, typename FromScopeType>
+std::shared_ptr<ScopeType>
+as_scope(std::shared_ptr<FromScopeType> scope)
 {
+	static_assert(std::derived_from<FromScopeType, RelogScope>, "FromScopeType must be a RelogScope");
+	static_assert(std::derived_from<ScopeType, FromScopeType>, "ScopeType must be a FromScopeType");
+
 	assert(CompileTypeToRelogScopeType<ScopeType> == scope->getType());
-	RelogScope* scope_ptr_int = scope.get();
-	ScopeType* scope_ptr_cast = reinterpret_cast<ScopeType*>(scope_ptr_int);
-	librelogstd::temp_ptr<ScopeType> scope_ptr = librelogstd::temp_ptr<ScopeType>{scope_ptr_cast};
-	return scope_ptr;
+
+	return std::static_pointer_cast<ScopeType>(scope);
 }
 
 } // namespace librelog::scope

@@ -2,8 +2,6 @@
 
 #include "symbol.hpp"
 
-#include "temp_ptr.h"
-
 #include <cassert>
 
 namespace librelog::symbol
@@ -13,31 +11,43 @@ template<typename... Args>
 std::shared_ptr<RelogSymbolTable>
 make_symbol_table(Args&&... args)
 {
+	// symbol table is explicitly constructed via new beacuse construtors
+	// are protected and are not friends with shared_ptr
 	RelogSymbolTable* symbol_table_ptr = new RelogSymbolTable(std::forward<Args>(args)...);
+
 	std::shared_ptr<RelogSymbolTable> symbol_table = std::shared_ptr<RelogSymbolTable>{symbol_table_ptr};
 	symbol_table->m_self_ptr = symbol_table;
+
 	return symbol_table;
 }
 
-template<typename SymbolType, typename... Args>
-std::shared_ptr<IRelogSymbol>
+template<typename SymbolType, typename PtrSymbolType, typename... Args>
+std::shared_ptr<PtrSymbolType>
 make_symbol(Args&&... args)
 {
+	static_assert(std::derived_from<PtrSymbolType, IRelogSymbol>, "PtrSymbolType must be an IRelogSymbol");
+	static_assert(std::derived_from<SymbolType, PtrSymbolType>, "SymbolType must be a PtrSymbolType");
+
+	// symbol is explicitly constructed via new beacuse construtors
+	// are protected and are not friends with shared_ptr
 	SymbolType* symbol_ptr = new SymbolType(std::forward<Args>(args)...);
-	std::shared_ptr<IRelogSymbol> symbol = std::shared_ptr<IRelogSymbol>(reinterpret_cast<IRelogSymbol*>(symbol_ptr));
+
+	std::shared_ptr<SymbolType> symbol = std::shared_ptr<SymbolType>(symbol_ptr);
 	symbol->m_self_ptr = symbol;
+
 	return symbol;
 }
 
-template<typename SymbolType>
-librelogstd::temp_ptr<SymbolType>
-as_symbol(std::shared_ptr<IRelogSymbol> symbol)
+template<typename SymbolType, typename FromSymbolType>
+std::shared_ptr<SymbolType>
+as_symbol(std::shared_ptr<FromSymbolType> symbol)
 {
 	assert(CompileTypeToRelogSymbolType<SymbolType> == symbol->getType());
-	IRelogSymbol* symbol_ptr_int = symbol.get();
-	SymbolType* symbol_ptr_cast = reinterpret_cast<SymbolType*>(symbol_ptr_int);
-	librelogstd::temp_ptr<SymbolType> symbol_ptr = librelogstd::temp_ptr<SymbolType>{symbol_ptr_cast};
-	return symbol_ptr;
+
+	static_assert(std::derived_from<FromSymbolType, IRelogSymbol>, "FromSymbolType must be an IRelogSymbol");
+	static_assert(std::derived_from<SymbolType, FromSymbolType>, "ScopeType must be a FromSymbolType");
+
+	return std::static_pointer_cast<SymbolType>(symbol);
 }
 
 inline std::weak_ptr<RelogSymbolTable>
