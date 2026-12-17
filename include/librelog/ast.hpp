@@ -6,6 +6,7 @@
 #include "symbol.h"
 
 #include "constants.h"
+#include "location_reference.hpp"
 #include "temp_ptr.h"
 
 #include <memory>
@@ -116,7 +117,7 @@ public: \
 
 #define LIBRELOG_AST_NODE_MAKE_NODE_FRIEND_BOILERPLATE \
 	template<typename NodeType, typename... Args> \
-	friend std::shared_ptr<IRelogNode> make_node(Args&&... args);
+	friend std::shared_ptr<IRelogNode> make_node(LocationReference loc, Args&&... args);
 
 #define LIBRELOG_AST_NODE_ADMIT_BOILERPLATE \
 public: \
@@ -157,6 +158,9 @@ struct IRelogNode
 	public:
 		std::weak_ptr<IRelogNode> m_parent_ptr;
 		std::weak_ptr<IRelogNode> m_self_ptr;
+
+	public:
+		LocationReference m_loc;
 
 	protected:
 		std::shared_ptr<librelog::scope::RelogScope> m_scope;

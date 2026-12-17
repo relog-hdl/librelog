@@ -2,6 +2,7 @@
 
 #include "ast.hpp"
 
+#include "location_reference.h"
 #include "temp_ptr.h"
 
 #include <cassert>
@@ -11,11 +12,12 @@ namespace librelog::ast
 
 template<typename NodeType, typename... Args>
 std::shared_ptr<IRelogNode>
-make_node(Args&&... args)
+make_node(LocationReference loc, Args&&... args)
 {
 	NodeType* node_ptr = new NodeType(std::forward<Args>(args)...);
 	std::shared_ptr<IRelogNode> node = std::shared_ptr<IRelogNode>(reinterpret_cast<IRelogNode*>(node_ptr));
 	node->m_self_ptr = node;
+	node->m_loc = std::move(loc);
 	return node;
 }
 
