@@ -1,6 +1,17 @@
 #include "librelog/ast_link_visitor.hpp"
 
 // clang-format off
+#define LIBRELOG_AST_LINK_VISITOR_VISIT_THROW_UNINST_ERR_FUNCTION(TYPE) \
+void \
+RelogLinkNodeVisitor::visit(TYPE& node) \
+{ \
+	m_err_handler(node, LinkNodeVisitorError::UNINSTANTIABLE_NODE_ENC); \
+	link(node); \
+	pushStack(node); \
+	node.admitToChildren(*this); \
+	popStack(); \
+}
+
 #define LIBRELOG_AST_LINK_VISITOR_VISIT_FUNCTION(TYPE) \
 void \
 RelogLinkNodeVisitor::visit(TYPE& node) \
@@ -23,6 +34,15 @@ RelogLinkNodeVisitor::visit(TYPE& node) \
 
 namespace librelog::ast
 {
+
+// clang-format off
+RelogLinkNodeVisitor::RelogLinkNodeVisitor(
+	ErrorHandler<LinkNodeVisitorError> err_handler
+) :
+	m_err_handler(std::move(err_handler))
+// clang-format on
+{
+}
 
 void
 RelogLinkNodeVisitor::linkRoot(IRelogNode& node)
@@ -74,15 +94,7 @@ LIBRELOG_AST_LINK_VISITOR_VISIT_FUNCTION(RelogAtEvent);
 
 LIBRELOG_AST_LINK_VISITOR_VISIT_FUNCTION(RelogAtEvery);
 
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wsuggest-attribute=noreturn"
-#pragma GCC diagnostic ignored "-Wunused-parameter"
-void
-RelogLinkNodeVisitor::visit(RelogAtEventSpecifier& node)
-{
-	std::abort(); // Nodes of this type will not be instanced
-}
-#pragma GCC diagnostic pop
+LIBRELOG_AST_LINK_VISITOR_VISIT_THROW_UNINST_ERR_FUNCTION(RelogAtEventSpecifier);
 
 LIBRELOG_AST_LINK_VISITOR_VISIT_FUNCTION(RelogAtEventSpecifierSignal);
 
@@ -112,15 +124,7 @@ LIBRELOG_AST_LINK_VISITOR_VISIT_FUNCTION(RelogLoopAssignment);
 
 LIBRELOG_AST_LINK_VISITOR_VISIT_FUNCTION(RelogDeclarationAssignment);
 
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wsuggest-attribute=noreturn"
-#pragma GCC diagnostic ignored "-Wunused-parameter"
-void
-RelogLinkNodeVisitor::visit(RelogSelect& node)
-{
-	std::abort(); // Nodes of this type will not be instanced
-}
-#pragma GCC diagnostic pop
+LIBRELOG_AST_LINK_VISITOR_VISIT_THROW_UNINST_ERR_FUNCTION(RelogSelect);
 
 LIBRELOG_AST_LINK_VISITOR_VISIT_FUNCTION(RelogBitSelect);
 
@@ -132,15 +136,7 @@ LIBRELOG_AST_LINK_VISITOR_VISIT_FUNCTION(RelogReplication);
 
 LIBRELOG_AST_LINK_VISITOR_VISIT_FUNCTION(RelogModifiedValue);
 
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wsuggest-attribute=noreturn"
-#pragma GCC diagnostic ignored "-Wunused-parameter"
-void
-RelogLinkNodeVisitor::visit(RelogValueModifier& node)
-{
-	std::abort(); // Nodes of this type will not be instanced
-}
-#pragma GCC diagnostic pop
+LIBRELOG_AST_LINK_VISITOR_VISIT_THROW_UNINST_ERR_FUNCTION(RelogValueModifier);
 
 LIBRELOG_AST_LINK_VISITOR_VISIT_FUNCTION(RelogValueModifierDelay);
 
