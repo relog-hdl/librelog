@@ -3,6 +3,6 @@
 namespace librelog::scope
 {
 
-class RelogTablePrintScopeVisitor;
+class RelogPrintScopeVisitor;
 
 } // namespace librelog::scope

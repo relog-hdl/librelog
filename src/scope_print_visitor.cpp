@@ -1,4 +1,4 @@
-#include "librelog/scope_table_print_visitor.hpp"
+#include "librelog/scope_print_visitor.hpp"
 
 #include "librelog/ast.hpp"
 #include "librelog/scope.hpp"
@@ -14,7 +14,7 @@ USING_LIBRELOG_SYMBOL_SYMBOLS;
 USING_LIBRELOG_SYMBOL_UTILS;
 
 // clang-format off
-RelogTablePrintScopeVisitor::RelogTablePrintScopeVisitor(
+RelogPrintScopeVisitor::RelogPrintScopeVisitor(
 	std::ostream& o
 ) :
 	m_o(o)
@@ -23,7 +23,7 @@ RelogTablePrintScopeVisitor::RelogTablePrintScopeVisitor(
 }
 
 void
-RelogTablePrintScopeVisitor::visit(RelogScope& scope)
+RelogPrintScopeVisitor::visit(RelogScope& scope)
 {
 	printTabs();
 

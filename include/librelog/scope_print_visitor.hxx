@@ -1,24 +1,24 @@
 #pragma once
 
-#include "scope_table_print_visitor.hpp"
+#include "scope_print_visitor.hpp"
 
 namespace librelog::scope
 {
 
 inline void
-RelogTablePrintScopeVisitor::pushTab()
+RelogPrintScopeVisitor::pushTab()
 {
 	m_tabs.push_back('\t');
 }
 
 inline void
-RelogTablePrintScopeVisitor::popTab()
+RelogPrintScopeVisitor::popTab()
 {
 	m_tabs.pop_back();
 }
 
 inline void
-RelogTablePrintScopeVisitor::printTabs()
+RelogPrintScopeVisitor::printTabs()
 {
 	m_o << m_tabs;
 }

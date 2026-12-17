@@ -1,13 +1,13 @@
 #pragma once
 
-#include "scope_table_print_visitor.h"
+#include "scope_print_visitor.h"
 
 #include "scope.hpp"
 
 namespace librelog::scope
 {
 
-class RelogTablePrintScopeVisitor final : public IRelogScopeVisitor
+class RelogPrintScopeVisitor final : public IRelogScopeVisitor
 {
 		LIBRELOG_SCOPE_VISITOR_VISIT_BOILERPLATE;
 
@@ -16,7 +16,7 @@ class RelogTablePrintScopeVisitor final : public IRelogScopeVisitor
 		std::string m_tabs;
 
 	public:
-		RelogTablePrintScopeVisitor(std::ostream& o);
+		RelogPrintScopeVisitor(std::ostream& o);
 
 	protected:
 		inline void pushTab();
@@ -28,4 +28,4 @@ class RelogTablePrintScopeVisitor final : public IRelogScopeVisitor
 
 } // namespace librelog::scope
 
-#include "scope_table_print_visitor.hxx"
+#include "scope_print_visitor.hxx"
