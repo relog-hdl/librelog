@@ -162,6 +162,21 @@ LIBRELOG_AST_SCOPE_IDENTIFICATION_VISITOR_VISIT_FUNCTION_FORWARDING(RelogTernary
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wunused-parameter"
+LIBRELOG_AST_SCOPE_IDENTIFICATION_VISITOR_VISIT_FUNCTION_FORWARDING_CHILD_FREE(RelogType);
+#pragma GCC diagnostic pop
+
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunused-parameter"
+LIBRELOG_AST_SCOPE_IDENTIFICATION_VISITOR_VISIT_FUNCTION_FORWARDING_CHILD_FREE(RelogLogicType);
+#pragma GCC diagnostic pop
+
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunused-parameter"
+LIBRELOG_AST_SCOPE_IDENTIFICATION_VISITOR_VISIT_FUNCTION_FORWARDING_CHILD_FREE(RelogNamedType);
+#pragma GCC diagnostic pop
+
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunused-parameter"
 LIBRELOG_AST_SCOPE_IDENTIFICATION_VISITOR_VISIT_FUNCTION_FORWARDING_CHILD_FREE(RelogIdentifier);
 #pragma GCC diagnostic pop
 

@@ -119,7 +119,12 @@ RelogPrintScopeVisitor::visit(RelogScope& scope)
 				m_o << ':';
 				m_o << ' ';
 
-				m_o << s->m_type;
+				auto&& type_node = s->m_type.lock();
+
+				if(type_node->getType() == RelogNodeType::Type_RelogNamedType)
+					m_o << as_node<RelogNamedType>(type_node)->m_type_name;
+				else
+					m_o << "(unknown type node)";
 			}
 			else if(symbol->getType() == RelogSymbolType::Type_RelogParameter)
 			{
@@ -131,25 +136,56 @@ RelogPrintScopeVisitor::visit(RelogScope& scope)
 
 				m_o << ':';
 
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wswitch-default"
 				switch(s->m_type)
 				{
-					case RelogLogic::LogicType::REG:
-						m_o << ' ';
-						m_o << "reg";
-						break;
 					case RelogLogic::LogicType::WIRE:
 						m_o << ' ';
 						m_o << "wire";
 						break;
-					case RelogLogic::LogicType::UNK:
+					case RelogLogic::LogicType::WAND:
 						m_o << ' ';
-						m_o << "unknown";
+						m_o << "wand";
 						break;
-					default:
+					case RelogLogic::LogicType::WOR:
 						m_o << ' ';
-						m_o << "CORRUPTED";
+						m_o << "wor";
+						break;
+					case RelogLogic::LogicType::TRI:
+						m_o << ' ';
+						m_o << "tri";
+						break;
+					case RelogLogic::LogicType::TRIAND:
+						m_o << ' ';
+						m_o << "triand";
+						break;
+					case RelogLogic::LogicType::TRIOR:
+						m_o << ' ';
+						m_o << "trior";
+						break;
+					case RelogLogic::LogicType::TRI0:
+						m_o << ' ';
+						m_o << "tri0";
+						break;
+					case RelogLogic::LogicType::TRI1:
+						m_o << ' ';
+						m_o << "tri1";
+						break;
+					case RelogLogic::LogicType::SUPPLY0:
+						m_o << ' ';
+						m_o << "supply0";
+						break;
+					case RelogLogic::LogicType::SUPPLY1:
+						m_o << ' ';
+						m_o << "supply1";
+						break;
+					case RelogLogic::LogicType::REG:
+						m_o << ' ';
+						m_o << "reg";
 						break;
 				}
+#pragma GCC diagnostic pop
 
 				switch(s->m_direction)
 				{

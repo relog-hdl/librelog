@@ -920,6 +920,92 @@ RelogPrintNodeVisitor::visit(RelogTernaryConditional& node)
 	popTab();
 }
 
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunused-parameter"
+void
+RelogPrintNodeVisitor::visit(RelogType& node)
+{
+	printTabs();
+	m_o << "RelogType" << '\n';
+}
+#pragma GCC diagnostic pop
+
+void
+RelogPrintNodeVisitor::visit(RelogLogicType& node)
+{
+	printTabs();
+	m_o << "RelogLogicType" << '\n';
+
+	pushTab();
+
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wswitch-default"
+	switch(node.m_type)
+	{
+		case RelogLogicType::LogicType::WIRE:
+			printTabs();
+			m_o << "WIRE" << '\n';
+			break;
+		case RelogLogicType::LogicType::WAND:
+			printTabs();
+			m_o << "WAND" << '\n';
+			break;
+		case RelogLogicType::LogicType::WOR:
+			printTabs();
+			m_o << "WOR" << '\n';
+			break;
+		case RelogLogicType::LogicType::TRI:
+			printTabs();
+			m_o << "TRI" << '\n';
+			break;
+		case RelogLogicType::LogicType::TRIAND:
+			printTabs();
+			m_o << "TRIAND" << '\n';
+			break;
+		case RelogLogicType::LogicType::TRIOR:
+			printTabs();
+			m_o << "TRIOR" << '\n';
+			break;
+		case RelogLogicType::LogicType::TRI0:
+			printTabs();
+			m_o << "TRI0" << '\n';
+			break;
+		case RelogLogicType::LogicType::TRI1:
+			printTabs();
+			m_o << "TRI1" << '\n';
+			break;
+		case RelogLogicType::LogicType::SUPPLY0:
+			printTabs();
+			m_o << "SUPPLY0" << '\n';
+			break;
+		case RelogLogicType::LogicType::SUPPLY1:
+			printTabs();
+			m_o << "SUPPLY1" << '\n';
+			break;
+		case RelogLogicType::LogicType::REG:
+			printTabs();
+			m_o << "REG" << '\n';
+			break;
+	}
+#pragma GCC diagnostic pop
+
+	popTab();
+}
+
+void
+RelogPrintNodeVisitor::visit(RelogNamedType& node)
+{
+	printTabs();
+	m_o << "RelogNamedType" << '\n';
+
+	pushTab();
+
+	printTabs();
+	m_o << node.m_type_name << '\n';
+
+	popTab();
+}
+
 void
 RelogPrintNodeVisitor::visit(RelogIdentifier& node)
 {

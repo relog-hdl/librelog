@@ -46,6 +46,9 @@ using librelog::ast::RelogReplication; \
 using librelog::ast::RelogUnaryOperator; \
 using librelog::ast::RelogBinaryOperator; \
 using librelog::ast::RelogTernaryConditional; \
+using librelog::ast::RelogType; \
+using librelog::ast::RelogLogicType; \
+using librelog::ast::RelogNamedType; \
 using librelog::ast::RelogIdentifier; \
 using librelog::ast::RelogNumberUnsigned; \
 using librelog::ast::RelogNumberBased; \
@@ -145,6 +148,12 @@ struct RelogBinaryOperator;
 
 struct RelogTernaryConditional;
 
+struct RelogType;
+
+struct RelogLogicType;
+
+struct RelogNamedType;
+
 struct RelogIdentifier;
 
 struct RelogNumberUnsigned;
@@ -200,6 +209,9 @@ enum RelogNodeType
 	Type_RelogUnaryOperator,
 	Type_RelogBinaryOperator,
 	Type_RelogTernaryConditional,
+	Type_RelogType,
+	Type_RelogLogicType,
+	Type_RelogNamedType,
 	Type_RelogIdentifier,
 	Type_RelogNumberUnsigned,
 	Type_RelogNumberBased,
@@ -467,6 +479,24 @@ template<>
 struct CompileTypeToRelogNodeType_<RelogTernaryConditional>
 {
 		static constexpr RelogNodeType value = RelogNodeType::Type_RelogTernaryConditional;
+};
+
+template<>
+struct CompileTypeToRelogNodeType_<RelogType>
+{
+		static constexpr RelogNodeType value = RelogNodeType::Type_RelogType;
+};
+
+template<>
+struct CompileTypeToRelogNodeType_<RelogLogicType>
+{
+		static constexpr RelogNodeType value = RelogNodeType::Type_RelogLogicType;
+};
+
+template<>
+struct CompileTypeToRelogNodeType_<RelogNamedType>
+{
+		static constexpr RelogNodeType value = RelogNodeType::Type_RelogNamedType;
 };
 
 template<>

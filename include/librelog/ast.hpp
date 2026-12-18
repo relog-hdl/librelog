@@ -103,6 +103,12 @@ public: \
 	\
 	void visit(librelog::ast::RelogTernaryConditional& node) override; \
 	\
+	void visit(librelog::ast::RelogType& node) override; \
+	\
+	void visit(librelog::ast::RelogLogicType& node) override; \
+	\
+	void visit(librelog::ast::RelogNamedType& node) override; \
+	\
 	void visit(librelog::ast::RelogIdentifier& node) override; \
 	\
 	void visit(librelog::ast::RelogNumberUnsigned& node) override; \
@@ -278,6 +284,12 @@ struct IRelogNodeVisitor
 		virtual void visit(RelogBinaryOperator& node) = 0;
 
 		virtual void visit(RelogTernaryConditional& node) = 0;
+
+		virtual void visit(RelogType& node) = 0;
+
+		virtual void visit(RelogLogicType& node) = 0;
+
+		virtual void visit(RelogNamedType& node) = 0;
 
 		virtual void visit(RelogIdentifier& node) = 0;
 
@@ -1179,6 +1191,69 @@ struct RelogTernaryConditional final : public IRelogNode
 			std::shared_ptr<IRelogNode> condition,
 			std::shared_ptr<IRelogNode> if_expr,
 			std::shared_ptr<IRelogNode> else_expr
+		);
+		// clang-format on
+};
+
+struct RelogType : public IRelogNode
+{
+		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
+		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
+
+	public:
+		virtual ~RelogType() = default;
+
+	protected:
+		RelogType() = default;
+		// category node, do not construct
+};
+
+struct RelogLogicType final : public RelogType
+{
+		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
+		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
+		LIBRELOG_AST_NODE_MAKE_NODE_FRIEND_BOILERPLATE;
+
+	public:
+		enum LogicType
+		{
+			WIRE = RELOG_LOGIC_TYPE_START,
+			WAND,
+			WOR,
+			TRI,
+			TRIAND,
+			TRIOR,
+			TRI0,
+			TRI1,
+			SUPPLY0,
+			SUPPLY1,
+			REG
+		};
+
+	public:
+		LogicType m_type;
+
+	protected:
+		// clang-format off
+		RelogLogicType(
+			LogicType type
+		);
+		// clang-format on
+};
+
+struct RelogNamedType final : public RelogType
+{
+		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
+		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
+		LIBRELOG_AST_NODE_MAKE_NODE_FRIEND_BOILERPLATE;
+
+	public:
+		std::string m_type_name;
+
+	protected:
+		// clang-format off
+		RelogNamedType(
+			std::string type_name
 		);
 		// clang-format on
 };

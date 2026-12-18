@@ -3,6 +3,7 @@
 #include "symbol.h"
 
 #include "ast.h"
+#include "constants.h"
 #include "scope.h"
 
 #include <memory>
@@ -101,10 +102,10 @@ struct RelogReference final : public IRelogSymbol
 		LIBRELOG_SYMBOL_MAKE_SYMBOL_FRIEND_BOILERPLATE;
 
 	public:
-		std::string m_type;
+		std::weak_ptr<librelog::ast::RelogType> m_type;
 
 	protected:
-		RelogReference(std::string type, std::string name);
+		RelogReference(std::shared_ptr<librelog::ast::RelogType> type, std::string name);
 };
 
 struct RelogParameter final : public IRelogSymbol
@@ -124,9 +125,17 @@ struct RelogLogic final : public IRelogSymbol
 	public:
 		enum LogicType
 		{
-			REG,
-			WIRE,
-			UNK
+			WIRE = RELOG_LOGIC_TYPE_START,
+			WAND,
+			WOR,
+			TRI,
+			TRIAND,
+			TRIOR,
+			TRI0,
+			TRI1,
+			SUPPLY0,
+			SUPPLY1,
+			REG
 		};
 
 		// TODO(Gleb Salmanov): types types types types types

@@ -116,38 +116,31 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleConnect
 	auto&& identifier_node = as_node<RelogIdentifier>(node.m_identifier);
 	auto&& identifier = identifier_node->m_identifier;
 
-	auto&& type_node = as_node<RelogIdentifier>(node.m_type);
-	auto&& type = type_node->m_identifier;
+	auto&& type_node = node.m_type;
 
 	bool logic = false;
 
-	if(type == "wire")
+	if(type_node->getType() == Type_RelogLogicType)
 	{
+		logic = true;
+
 		// clang-format off
+		RelogLogic::LogicType type
+			= static_cast<RelogLogic::LogicType>(
+				as_node<RelogLogicType>(type_node)->m_type
+			);
+
 		symbol = make_symbol<RelogLogic>(
-			RelogLogic::LogicType::WIRE,
+			type,
 			identifier
 		);
 		// clang-format on
-
-		logic = true;
 	}
-	else if(type == "reg")
-	{
-		// clang-format off
-		symbol = make_symbol<RelogLogic>(
-			RelogLogic::LogicType::REG,
-			identifier
-		);
-		// clang-format on
-
-		logic = true;
-	}
-	else
+	else if(type_node->getType() == Type_RelogNamedType)
 	{
 		// clang-format off
 		symbol = make_symbol<RelogReference>(
-			type,
+			as_node<RelogNamedType>(type_node),
 			identifier
 		);
 		// clang-format on
@@ -252,8 +245,7 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_FORWARDING(RelogDelayStat
 
 LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogDeclarationList)
 {
-	auto&& type_node = as_node<RelogIdentifier>(node.m_type);
-	auto&& type = type_node->m_identifier;
+	auto&& type_node = node.m_type;
 
 	std::shared_ptr<IRelogNode> identifier_node;
 	std::shared_ptr<IRelogSymbol> symbol;
@@ -282,29 +274,26 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogDeclarationLi
 
 		auto&& identifier = as_node<RelogIdentifier>(identifier_node)->m_identifier;
 
-		if(type == "wire")
+		if(type_node->getType() == Type_RelogLogicType)
 		{
 			// clang-format off
+			RelogLogic::LogicType type
+				= static_cast<RelogLogic::LogicType>(
+					as_node<RelogLogicType>(type_node)->m_type
+				);
+
 			symbol = make_symbol<RelogLogic>(
-				RelogLogic::LogicType::WIRE,
+				type,
 				identifier
 			);
 			// clang-format on
 		}
-		else if(type == "reg")
+		else if(type_node->getType() == Type_RelogNamedType)
 		{
-			// clang-format off
-			symbol = make_symbol<RelogLogic>(
-				RelogLogic::LogicType::REG,
-				identifier
-			);
-			// clang-format on
-		}
-		else
-		{
+
 			// clang-format off
 			symbol = make_symbol<RelogReference>(
-				type,
+				as_node<RelogNamedType>(type_node),
 				identifier
 			);
 			// clang-format on
@@ -350,6 +339,21 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_FORWARDING(RelogUnaryOper
 LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_FORWARDING(RelogBinaryOperator);
 
 LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_FORWARDING(RelogTernaryConditional);
+
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunused-parameter"
+LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_FORWARDING_CHILD_FREE(RelogType);
+#pragma GCC diagnostic pop
+
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunused-parameter"
+LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_FORWARDING_CHILD_FREE(RelogLogicType);
+#pragma GCC diagnostic pop
+
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunused-parameter"
+LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_FORWARDING_CHILD_FREE(RelogNamedType);
+#pragma GCC diagnostic pop
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wunused-parameter"

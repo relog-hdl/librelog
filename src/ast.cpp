@@ -892,6 +892,57 @@ RelogTernaryConditional::RelogTernaryConditional(
 {
 }
 
+LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogType);
+
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunused-parameter"
+LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogType)
+{
+}
+#pragma GCC diagnostic pop
+
+LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogType);
+
+LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogLogicType);
+
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunused-parameter"
+LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogLogicType)
+{
+}
+#pragma GCC diagnostic pop
+
+LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogLogicType);
+
+// clang-format off
+RelogLogicType::RelogLogicType(
+	LogicType type
+) :
+	m_type(type)
+// clang-format on
+{
+}
+
+LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogNamedType);
+
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunused-parameter"
+LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogNamedType)
+{
+}
+#pragma GCC diagnostic pop
+
+LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogNamedType);
+
+// clang-format off
+RelogNamedType::RelogNamedType(
+	std::string type_name
+) :
+	m_type_name(type_name)
+// clang-format on
+{
+}
+
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogIdentifier);
 
 #pragma GCC diagnostic push
