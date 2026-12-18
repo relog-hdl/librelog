@@ -310,12 +310,6 @@ struct IRelogExpression : public IRelogNode
 		// category node, do not construct
 };
 
-// TODO(Gleb Salmanov): Category types like, for example,
-//                      IRelogStatement & IRelogExpression
-
-// TODO(Gleb Salmanov): Switch over to more restrictive types
-//                      than std::shared_ptr<IRelogNode>
-
 struct RelogModuleDeclaration final : public IRelogStatement
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
