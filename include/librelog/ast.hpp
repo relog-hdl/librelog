@@ -308,10 +308,6 @@ struct IRelogNodeVisitor
 // TODO(Gleb Salmanov): Switch over to more restrictive types
 //                      than std::shared_ptr<IRelogNode>
 
-// TODO(Gleb Salmanov): Improve signal type handling (probably
-//                      with nodes such as RelogTypeReg,
-//                      RelogTypeWire, etc.)
-
 struct RelogModuleDeclaration final : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;

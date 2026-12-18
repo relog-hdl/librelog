@@ -138,8 +138,6 @@ struct RelogLogic final : public IRelogSymbol
 			REG
 		};
 
-		// TODO(Gleb Salmanov): types types types types types
-
 	public:
 		enum LogicDirection
 		{
