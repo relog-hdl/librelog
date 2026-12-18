@@ -406,7 +406,7 @@ struct RelogModuleConnectionDeclaration : public IRelogNode
 		std::shared_ptr<RelogIdentifier> m_identifier;
 
 	public:
-		std::shared_ptr<librelog::symbol::IRelogSymbol> m_symbol;
+		std::shared_ptr<librelog::symbol::IRelogEntity> m_symbol;
 
 	protected:
 		// clang-format off

@@ -113,7 +113,7 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleParamet
 
 LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleConnectionDeclaration)
 {
-	std::shared_ptr<IRelogSymbol> symbol;
+	std::shared_ptr<IRelogEntity> symbol;
 
 	std::shared_ptr<RelogIdentifier> identifier_node = node.m_identifier;
 	auto&& identifier = identifier_node->m_identifier;
@@ -132,7 +132,7 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleConnect
 				as_node<RelogLogicType>(type_node)->m_type
 			);
 
-		symbol = make_symbol<RelogLogic>(
+		symbol = make_symbol<RelogLogic, IRelogEntity>(
 			type,
 			identifier
 		);
@@ -141,7 +141,7 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleConnect
 	else if(type_node->getType() == Type_RelogNamedType)
 	{
 		// clang-format off
-		symbol = make_symbol<RelogReference>(
+		symbol = make_symbol<RelogReference, IRelogEntity>(
 			as_node<RelogNamedType>(type_node),
 			identifier
 		);
