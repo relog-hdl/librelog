@@ -32,11 +32,11 @@ USING_LIBRELOG_SYMBOL_UTILS;
 
 LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleDeclaration)
 {
-	auto&& identifier_node = as_node<RelogIdentifier>(node.m_identifier);
+	std::shared_ptr<RelogIdentifier> identifier_node = node.m_identifier;
 
 	// clang-format off
-	std::shared_ptr<IRelogSymbol> symbol
-		= symbol::make_symbol<RelogModule>(
+	std::shared_ptr<RelogModule> symbol
+		= symbol::make_symbol<RelogModule, RelogModule>(
 			identifier_node->m_identifier
 		);
 	// clang-format on
@@ -53,11 +53,11 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleDeclara
 
 LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleDefinition)
 {
-	auto&& identifier_node = as_node<RelogIdentifier>(node.m_identifier);
+	std::shared_ptr<RelogIdentifier> identifier_node = node.m_identifier;
 
 	// clang-format off
-	std::shared_ptr<IRelogSymbol> symbol
-		= symbol::make_symbol<RelogModule>(
+	std::shared_ptr<RelogModule> symbol
+		= symbol::make_symbol<RelogModule, RelogModule>(
 			identifier_node->m_identifier
 		);
 	// clang-format on
@@ -74,11 +74,11 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleDefinit
 
 LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleParameterDeclaration)
 {
-	auto&& identifier_node = as_node<RelogIdentifier>(node.m_identifier);
+	std::shared_ptr<RelogIdentifier> identifier_node = node.m_identifier;
 
 	// clang-format off
-	std::shared_ptr<IRelogSymbol> symbol
-		= symbol::make_symbol<RelogParameter>(
+	std::shared_ptr<RelogParameter> symbol
+		= symbol::make_symbol<RelogParameter, RelogParameter>(
 			identifier_node->m_identifier
 		);
 	// clang-format on
@@ -93,16 +93,18 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleParamet
 	if(module_node->getType() == RelogNodeType::Type_RelogModuleDeclaration)
 	{
 		auto&& module_decl = as_node<RelogModuleDeclaration>(module_node);
-		auto&& module_symbol = as_symbol<RelogModule>(module_decl->m_symbol);
+
+		std::shared_ptr<RelogModule> module_symbol = module_decl->m_symbol;
 		module_symbol->m_parameters.push_back(symbol);
 	}
 	else if(module_node->getType() == RelogNodeType::Type_RelogModuleDefinition)
 	{
 		auto&& module_defn = as_node<RelogModuleDefinition>(module_node);
-		auto&& module_symbol = as_symbol<RelogModule>(module_defn->m_symbol);
+
+		std::shared_ptr<RelogModule> module_symbol = module_defn->m_symbol;
 		module_symbol->m_parameters.push_back(symbol);
 
-		auto&& module_body = as_node<RelogStatementList>(module_defn->m_body);
+		std::shared_ptr<RelogStatementList> module_body = module_defn->m_body;
 		module_body->getSymbolTable()->insert(symbol->m_name, symbol);
 	}
 
@@ -113,7 +115,7 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleConnect
 {
 	std::shared_ptr<IRelogSymbol> symbol;
 
-	auto&& identifier_node = as_node<RelogIdentifier>(node.m_identifier);
+	std::shared_ptr<RelogIdentifier> identifier_node = node.m_identifier;
 	auto&& identifier = identifier_node->m_identifier;
 
 	auto&& type_node = node.m_type;
@@ -176,16 +178,18 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleConnect
 	if(module_node->getType() == RelogNodeType::Type_RelogModuleDeclaration)
 	{
 		auto&& module_decl = as_node<RelogModuleDeclaration>(module_node);
-		auto&& module_symbol = as_symbol<RelogModule>(module_decl->m_symbol);
+
+		std::shared_ptr<RelogModule> module_symbol = module_decl->m_symbol;
 		module_symbol->m_connections.push_back(symbol);
 	}
 	else if(module_node->getType() == RelogNodeType::Type_RelogModuleDefinition)
 	{
 		auto&& module_defn = as_node<RelogModuleDefinition>(module_node);
-		auto&& module_symbol = as_symbol<RelogModule>(module_defn->m_symbol);
+
+		std::shared_ptr<RelogModule> module_symbol = module_defn->m_symbol;
 		module_symbol->m_connections.push_back(symbol);
 
-		auto&& module_body = as_node<RelogStatementList>(module_defn->m_body);
+		std::shared_ptr<RelogStatementList> module_body = module_defn->m_body;
 		module_body->getSymbolTable()->insert(symbol->m_name, symbol);
 	}
 

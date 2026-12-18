@@ -57,8 +57,8 @@ RelogPrintScopeVisitor::visit(RelogScope& scope)
 		m_o << ':';
 		m_o << ' ';
 
-		auto&& identifier_node = as_node<RelogModuleDeclaration>(scope_decl)->m_identifier;
-		auto&& identifier = as_node<RelogIdentifier>(identifier_node)->m_identifier;
+		std::shared_ptr<RelogIdentifier> identifier_node = as_node<RelogModuleDeclaration>(scope_decl)->m_identifier;
+		std::string& identifier = identifier_node->m_identifier;
 
 		m_o << identifier;
 	}
@@ -67,8 +67,8 @@ RelogPrintScopeVisitor::visit(RelogScope& scope)
 		m_o << ':';
 		m_o << ' ';
 
-		auto&& identifier_node = as_node<RelogModuleDeclaration>(scope_decl)->m_identifier;
-		auto&& identifier = as_node<RelogIdentifier>(identifier_node)->m_identifier;
+		std::shared_ptr<RelogIdentifier> identifier_node = as_node<RelogModuleDeclaration>(scope_decl)->m_identifier;
+		std::string& identifier = identifier_node->m_identifier;
 
 		m_o << identifier;
 	}
