@@ -322,7 +322,7 @@ struct RelogModuleDeclaration final : public IRelogStatement
 		std::vector<std::shared_ptr<RelogModuleConnectionDeclaration>> m_connections;
 
 	public:
-		std::shared_ptr<librelog::symbol::IRelogSymbol> m_symbol;
+		std::shared_ptr<librelog::symbol::RelogModule> m_symbol;
 
 	protected:
 		// clang-format off
@@ -347,7 +347,7 @@ struct RelogModuleDefinition final : public IRelogStatement
 		std::shared_ptr<RelogStatementList> m_body;
 
 	public:
-		std::shared_ptr<librelog::symbol::IRelogSymbol> m_symbol;
+		std::shared_ptr<librelog::symbol::RelogModule> m_symbol;
 
 	protected:
 		// clang-format off
@@ -371,7 +371,7 @@ struct RelogModuleParameterDeclaration final : public IRelogNode
 		std::shared_ptr<IRelogExpression> m_default_expr;
 
 	public:
-		std::shared_ptr<librelog::symbol::IRelogSymbol> m_symbol;
+		std::shared_ptr<librelog::symbol::RelogParameter> m_symbol;
 
 	protected:
 		// clang-format off
