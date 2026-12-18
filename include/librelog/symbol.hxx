@@ -42,10 +42,10 @@ template<typename SymbolType, typename FromSymbolType>
 std::shared_ptr<SymbolType>
 as_symbol(std::shared_ptr<FromSymbolType> symbol)
 {
-	assert(CompileTypeToRelogSymbolType<SymbolType> == symbol->getType());
-
 	static_assert(std::derived_from<FromSymbolType, IRelogSymbol>, "FromSymbolType must be an IRelogSymbol");
 	static_assert(std::derived_from<SymbolType, FromSymbolType>, "ScopeType must be a FromSymbolType");
+
+	assert(CompileTypeToRelogSymbolType<SymbolType> == symbol->getType());
 
 	return std::static_pointer_cast<SymbolType>(symbol);
 }
