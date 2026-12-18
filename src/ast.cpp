@@ -11,6 +11,10 @@ std::shared_ptr<IRelogNode> shared_nullptr = nullptr;
 
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(IRelogNode);
 
+LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(IRelogStatement);
+
+LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(IRelogExpression);
+
 void
 IRelogNode::setScope(std::shared_ptr<librelog::scope::RelogScope> scope)
 {

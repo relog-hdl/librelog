@@ -4,6 +4,8 @@
 #define USING_LIBRELOG_AST_AST \
 using librelog::ast::IRelogNode; \
 using librelog::ast::IRelogNodeVisitor; \
+using librelog::ast::IRelogStatement; \
+using librelog::ast::IRelogExpression; \
 using librelog::ast::RelogModuleDeclaration; \
 using librelog::ast::RelogModuleDefinition; \
 using librelog::ast::RelogModuleParameterDeclaration; \
@@ -63,6 +65,10 @@ namespace librelog::ast
 struct IRelogNode;
 
 struct IRelogNodeVisitor;
+
+struct IRelogStatement;
+
+struct IRelogExpression;
 
 struct RelogModuleDeclaration;
 
@@ -126,6 +132,8 @@ struct RelogValueModifierRepeated;
 
 struct RelogValueModifierAtEventSpecifierList;
 
+struct RelogAssignmentPrototype;
+
 struct RelogAssignment;
 
 struct RelogLoopAssignment;
@@ -167,6 +175,8 @@ struct RelogString;
 enum RelogNodeType
 {
 	Type_IRelogNode,
+	Type_IRelogStatement,
+	Type_IRelogExpression,
 	Type_RelogModuleDeclaration,
 	Type_RelogModuleDefinition,
 	Type_RelogModuleParameterDeclaration,
@@ -227,6 +237,18 @@ template<>
 struct CompileTypeToRelogNodeType_<IRelogNode>
 {
 		static constexpr RelogNodeType value = RelogNodeType::Type_IRelogNode;
+};
+
+template<>
+struct CompileTypeToRelogNodeType_<IRelogStatement>
+{
+		static constexpr RelogNodeType value = RelogNodeType::Type_IRelogStatement;
+};
+
+template<>
+struct CompileTypeToRelogNodeType_<IRelogExpression>
+{
+		static constexpr RelogNodeType value = RelogNodeType::Type_IRelogExpression;
 };
 
 template<>

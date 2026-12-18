@@ -286,13 +286,37 @@ struct IRelogNodeVisitor
 		virtual void visit(RelogString& node) = 0;
 };
 
+struct IRelogStatement : public IRelogNode
+{
+		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
+
+	public:
+		virtual ~IRelogStatement() = default;
+
+	protected:
+		IRelogStatement() = default;
+		// category node, do not construct
+};
+
+struct IRelogExpression : public IRelogNode
+{
+		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
+
+	public:
+		virtual ~IRelogExpression() = default;
+
+	protected:
+		IRelogExpression() = default;
+		// category node, do not construct
+};
+
 // TODO(Gleb Salmanov): Category types like, for example,
 //                      IRelogStatement & IRelogExpression
 
 // TODO(Gleb Salmanov): Switch over to more restrictive types
 //                      than std::shared_ptr<IRelogNode>
 
-struct RelogModuleDeclaration final : public IRelogNode
+struct RelogModuleDeclaration final : public IRelogStatement
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
@@ -316,7 +340,7 @@ struct RelogModuleDeclaration final : public IRelogNode
 		// clang-format on
 };
 
-struct RelogModuleDefinition final : public IRelogNode
+struct RelogModuleDefinition final : public IRelogStatement
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
@@ -432,7 +456,7 @@ struct RelogModuleConnectionDeclarationAssignment final : public RelogModuleConn
 		// clang-format on
 };
 
-struct RelogStatementList : public IRelogNode
+struct RelogStatementList : public IRelogStatement
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
@@ -458,7 +482,7 @@ struct RelogTopLevelStatementList final : public RelogStatementList
 		RelogTopLevelStatementList() = default;
 };
 
-struct RelogIfConditional final : public IRelogNode
+struct RelogIfConditional final : public IRelogStatement
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
@@ -477,7 +501,7 @@ struct RelogIfConditional final : public IRelogNode
 		// clang-format on
 };
 
-struct RelogSwitchConditional final : public IRelogNode
+struct RelogSwitchConditional final : public IRelogStatement
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
@@ -525,7 +549,7 @@ struct RelogSwitchCase final : public IRelogNode
 		// clang-format on
 };
 
-struct RelogWhileLoop final : public IRelogNode
+struct RelogWhileLoop final : public IRelogStatement
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
@@ -544,7 +568,7 @@ struct RelogWhileLoop final : public IRelogNode
 		// clang-format on
 };
 
-struct RelogForLoop final : public IRelogNode
+struct RelogForLoop final : public IRelogStatement
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
@@ -566,7 +590,7 @@ struct RelogForLoop final : public IRelogNode
 		// clang-format on
 };
 
-struct RelogAtEvent final : public IRelogNode
+struct RelogAtEvent final : public IRelogStatement
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
@@ -581,7 +605,7 @@ struct RelogAtEvent final : public IRelogNode
 		// clang-format on
 };
 
-struct RelogAtEvery final : public IRelogNode
+struct RelogAtEvery final : public IRelogStatement
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
@@ -684,7 +708,7 @@ struct RelogAtEventSpecifierAuto final : public IRelogAtEventSpecifier
 		RelogAtEventSpecifierAuto() = default;
 };
 
-struct RelogRepeat final : public IRelogNode
+struct RelogRepeat final : public IRelogStatement
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
@@ -702,7 +726,7 @@ struct RelogRepeat final : public IRelogNode
 		// clang-format on
 };
 
-struct RelogGenerate final : public IRelogNode
+struct RelogGenerate final : public IRelogStatement
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
@@ -720,7 +744,7 @@ struct RelogGenerate final : public IRelogNode
 		// clang-format on
 };
 
-struct RelogModuleInstantiation final : public IRelogNode
+struct RelogModuleInstantiation final : public IRelogStatement
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
@@ -781,7 +805,7 @@ struct RelogModuleConnectionNamed final : public IRelogNode
 		// clang-format on
 };
 
-struct RelogDelayStatement final : public IRelogNode
+struct RelogDelayStatement final : public IRelogStatement
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
@@ -800,7 +824,7 @@ struct RelogDelayStatement final : public IRelogNode
 		// clang-format on
 };
 
-struct RelogDeclarationList final : public IRelogNode
+struct RelogDeclarationList final : public IRelogStatement
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
@@ -883,7 +907,7 @@ struct RelogDeclarationAssignment final : public RelogAssignment
 		using RelogAssignment::RelogAssignment;
 };
 
-struct IRelogSelect : public IRelogNode
+struct IRelogSelect : public IRelogExpression
 {
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
 
@@ -948,7 +972,7 @@ struct RelogPartSelect final : public IRelogSelect
 		// clang-format on
 };
 
-struct RelogConcatenation : public IRelogNode
+struct RelogConcatenation : public IRelogExpression
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
@@ -986,7 +1010,7 @@ struct RelogReplication final : public RelogConcatenation
 		// clang-format on
 };
 
-struct RelogModifiedValue : public IRelogNode
+struct RelogModifiedValue : public IRelogExpression
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
@@ -1070,7 +1094,7 @@ struct RelogValueModifierAtEventSpecifierList final : public IRelogValueModifier
 		// clang-format on
 };
 
-struct RelogUnaryOperator final : public IRelogNode
+struct RelogUnaryOperator final : public IRelogExpression
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
@@ -1104,7 +1128,7 @@ struct RelogUnaryOperator final : public IRelogNode
 		// clang-format on
 };
 
-struct RelogBinaryOperator final : public IRelogNode
+struct RelogBinaryOperator final : public IRelogExpression
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
@@ -1151,7 +1175,7 @@ struct RelogBinaryOperator final : public IRelogNode
 		// clang-format on
 };
 
-struct RelogTernaryConditional final : public IRelogNode
+struct RelogTernaryConditional final : public IRelogExpression
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
@@ -1234,7 +1258,7 @@ struct RelogNamedType final : public IRelogType
 		// clang-format on
 };
 
-struct RelogIdentifier final : public IRelogNode
+struct RelogIdentifier final : public IRelogExpression
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
@@ -1254,7 +1278,7 @@ struct RelogIdentifier final : public IRelogNode
 		// clang-format on
 };
 
-struct RelogNumberUnsigned final : public IRelogNode
+struct RelogNumberUnsigned final : public IRelogExpression
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
@@ -1271,7 +1295,7 @@ struct RelogNumberUnsigned final : public IRelogNode
 		// clang-format on
 };
 
-struct RelogNumberBased final : public IRelogNode
+struct RelogNumberBased final : public IRelogExpression
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
@@ -1292,7 +1316,7 @@ struct RelogNumberBased final : public IRelogNode
 		// clang-format on
 };
 
-struct RelogNumberReal final : public IRelogNode
+struct RelogNumberReal final : public IRelogExpression
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
@@ -1307,7 +1331,7 @@ struct RelogNumberReal final : public IRelogNode
 		// clang-format on
 };
 
-struct RelogString final : public IRelogNode
+struct RelogString final : public IRelogExpression
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
