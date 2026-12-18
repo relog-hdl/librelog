@@ -42,6 +42,8 @@ template<typename SymbolType, typename FromSymbolType>
 std::shared_ptr<SymbolType>
 as_symbol(std::shared_ptr<FromSymbolType> symbol)
 {
+	static_assert(!std::is_same_v<SymbolType, FromSymbolType>, "Converting to the same type is not allowed (call to as_symbol for no reason)");
+
 	static_assert(std::derived_from<FromSymbolType, IRelogSymbol>, "FromSymbolType must be an IRelogSymbol");
 	static_assert(std::derived_from<SymbolType, FromSymbolType>, "ScopeType must be a FromSymbolType");
 

@@ -31,6 +31,8 @@ template<typename NodeType, typename FromNodeType>
 std::shared_ptr<NodeType>
 as_node(std::shared_ptr<FromNodeType> node)
 {
+	static_assert(!std::is_same_v<NodeType, FromNodeType>, "Converting to the same type is not allowed (call to as_node for no reason)");
+
 	static_assert(std::derived_from<FromNodeType, IRelogNode>, "FromNodeType must be an IRelogNode");
 	static_assert(std::derived_from<NodeType, FromNodeType>, "NodeType must be a FromNodeType");
 
@@ -43,6 +45,8 @@ template<typename NodeType, typename FromNodeType>
 std::shared_ptr<NodeType>
 to_node(std::shared_ptr<FromNodeType> node)
 {
+	static_assert(!std::is_same_v<NodeType, FromNodeType>, "Converting to the same type is not allowed (call to to_node for no reason)");
+
 	static_assert(std::derived_from<FromNodeType, IRelogNode>, "FromNodeType must be an IRelogNode");
 	static_assert(std::derived_from<NodeType, IRelogNode>, "NodeType must be an IRelogNode");
 

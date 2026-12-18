@@ -28,6 +28,8 @@ template<typename ScopeType, typename FromScopeType>
 std::shared_ptr<ScopeType>
 as_scope(std::shared_ptr<FromScopeType> scope)
 {
+	static_assert(!std::is_same_v<ScopeType, FromScopeType>, "Converting to the same type is not allowed (call to as_scope for no reason)");
+
 	static_assert(std::derived_from<FromScopeType, RelogScope>, "FromScopeType must be a RelogScope");
 	static_assert(std::derived_from<ScopeType, FromScopeType>, "ScopeType must be a FromScopeType");
 
