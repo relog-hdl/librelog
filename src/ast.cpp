@@ -335,16 +335,7 @@ RelogAtEvery::RelogAtEvery(
 {
 }
 
-LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogAtEventSpecifier);
-
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wunused-parameter"
-LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogAtEventSpecifier)
-{
-}
-#pragma GCC diagnostic pop
-
-LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogAtEventSpecifier);
+LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(IRelogAtEventSpecifier);
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogAtEventSpecifierSignal);
 
@@ -627,17 +618,10 @@ LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogDeclarationAssi
 
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogDeclarationAssignment);
 
-LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogSelect);
-
-LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogSelect)
-{
-	m_target->admit(visitor);
-}
-
-LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogSelect);
+LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(IRelogSelect);
 
 // clang-format off
-RelogSelect::RelogSelect(
+IRelogSelect::IRelogSelect(
 	std::shared_ptr<IRelogNode> target
 ) :
 	m_target(target)
@@ -660,7 +644,7 @@ RelogBitSelect::RelogBitSelect(
 	std::shared_ptr<IRelogNode> target,
 	std::shared_ptr<IRelogNode> expr
 ) :
-	RelogSelect(
+	IRelogSelect(
 		target
 	),
 	m_expr(expr)
@@ -685,7 +669,7 @@ RelogPartSelect::RelogPartSelect(
 	PartSelectType type,
 	std::pair<std::shared_ptr<IRelogNode>, std::shared_ptr<IRelogNode>> range
 ) :
-	RelogSelect(
+	IRelogSelect(
 		target
 	),
 	m_type(type),
@@ -756,16 +740,7 @@ RelogModifiedValue::RelogModifiedValue(
 {
 }
 
-LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogValueModifier);
-
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wunused-parameter"
-LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogValueModifier)
-{
-}
-#pragma GCC diagnostic pop
-
-LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogValueModifier);
+LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(IRelogValueModifier);
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogValueModifierDelay);
 
@@ -892,16 +867,7 @@ RelogTernaryConditional::RelogTernaryConditional(
 {
 }
 
-LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogType);
-
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wunused-parameter"
-LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogType)
-{
-}
-#pragma GCC diagnostic pop
-
-LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogType);
+LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(IRelogType);
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogLogicType);
 

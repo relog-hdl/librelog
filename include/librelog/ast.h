@@ -18,7 +18,7 @@ using librelog::ast::RelogWhileLoop; \
 using librelog::ast::RelogForLoop; \
 using librelog::ast::RelogAtEvent; \
 using librelog::ast::RelogAtEvery; \
-using librelog::ast::RelogAtEventSpecifier; \
+using librelog::ast::IRelogAtEventSpecifier; \
 using librelog::ast::RelogAtEventSpecifierSignal; \
 using librelog::ast::RelogAtEventSpecifierSignalEdge; \
 using librelog::ast::RelogAtEventSpecifierInit; \
@@ -31,14 +31,14 @@ using librelog::ast::RelogModuleConnectionNamed; \
 using librelog::ast::RelogDelayStatement; \
 using librelog::ast::RelogDeclarationList; \
 using librelog::ast::RelogModifiedValue; \
-using librelog::ast::RelogValueModifier; \
+using librelog::ast::IRelogValueModifier; \
 using librelog::ast::RelogValueModifierDelay; \
 using librelog::ast::RelogValueModifierRepeated; \
 using librelog::ast::RelogValueModifierAtEventSpecifierList; \
 using librelog::ast::RelogAssignment; \
 using librelog::ast::RelogLoopAssignment; \
 using librelog::ast::RelogDeclarationAssignment; \
-using librelog::ast::RelogSelect; \
+using librelog::ast::IRelogSelect; \
 using librelog::ast::RelogBitSelect; \
 using librelog::ast::RelogPartSelect; \
 using librelog::ast::RelogConcatenation; \
@@ -46,7 +46,7 @@ using librelog::ast::RelogReplication; \
 using librelog::ast::RelogUnaryOperator; \
 using librelog::ast::RelogBinaryOperator; \
 using librelog::ast::RelogTernaryConditional; \
-using librelog::ast::RelogType; \
+using librelog::ast::IRelogType; \
 using librelog::ast::RelogLogicType; \
 using librelog::ast::RelogNamedType; \
 using librelog::ast::RelogIdentifier; \
@@ -92,7 +92,7 @@ struct RelogAtEvent;
 
 struct RelogAtEvery;
 
-struct RelogAtEventSpecifier;
+struct IRelogAtEventSpecifier;
 
 struct RelogAtEventSpecifierSignal;
 
@@ -118,7 +118,7 @@ struct RelogDeclarationList;
 
 struct RelogModifiedValue;
 
-struct RelogValueModifier;
+struct IRelogValueModifier;
 
 struct RelogValueModifierDelay;
 
@@ -132,7 +132,7 @@ struct RelogLoopAssignment;
 
 struct RelogDeclarationAssignment;
 
-struct RelogSelect;
+struct IRelogSelect;
 
 struct RelogBitSelect;
 
@@ -148,7 +148,7 @@ struct RelogBinaryOperator;
 
 struct RelogTernaryConditional;
 
-struct RelogType;
+struct IRelogType;
 
 struct RelogLogicType;
 
@@ -181,7 +181,7 @@ enum RelogNodeType
 	Type_RelogForLoop,
 	Type_RelogAtEvent,
 	Type_RelogAtEvery,
-	Type_RelogAtEventSpecifier,
+	Type_IRelogAtEventSpecifier,
 	Type_RelogAtEventSpecifierSignal,
 	Type_RelogAtEventSpecifierSignalEdge,
 	Type_RelogAtEventSpecifierInit,
@@ -194,14 +194,14 @@ enum RelogNodeType
 	Type_RelogDelayStatement,
 	Type_RelogDeclarationList,
 	Type_RelogModifiedValue,
-	Type_RelogValueModifier,
+	Type_IRelogValueModifier,
 	Type_RelogValueModifierDelay,
 	Type_RelogValueModifierRepeated,
 	Type_RelogValueModifierAtEventSpecifierList,
 	Type_RelogAssignment,
 	Type_RelogLoopAssignment,
 	Type_RelogDeclarationAssignment,
-	Type_RelogSelect,
+	Type_IRelogSelect,
 	Type_RelogBitSelect,
 	Type_RelogPartSelect,
 	Type_RelogConcatenation,
@@ -209,7 +209,7 @@ enum RelogNodeType
 	Type_RelogUnaryOperator,
 	Type_RelogBinaryOperator,
 	Type_RelogTernaryConditional,
-	Type_RelogType,
+	Type_IRelogType,
 	Type_RelogLogicType,
 	Type_RelogNamedType,
 	Type_RelogIdentifier,
@@ -314,9 +314,9 @@ struct CompileTypeToRelogNodeType_<RelogAtEvery>
 };
 
 template<>
-struct CompileTypeToRelogNodeType_<RelogAtEventSpecifier>
+struct CompileTypeToRelogNodeType_<IRelogAtEventSpecifier>
 {
-		static constexpr RelogNodeType value = RelogNodeType::Type_RelogAtEventSpecifier;
+		static constexpr RelogNodeType value = RelogNodeType::Type_IRelogAtEventSpecifier;
 };
 
 template<>
@@ -392,9 +392,9 @@ struct CompileTypeToRelogNodeType_<RelogModifiedValue>
 };
 
 template<>
-struct CompileTypeToRelogNodeType_<RelogValueModifier>
+struct CompileTypeToRelogNodeType_<IRelogValueModifier>
 {
-		static constexpr RelogNodeType value = RelogNodeType::Type_RelogValueModifier;
+		static constexpr RelogNodeType value = RelogNodeType::Type_IRelogValueModifier;
 };
 
 template<>
@@ -434,9 +434,9 @@ struct CompileTypeToRelogNodeType_<RelogDeclarationAssignment>
 };
 
 template<>
-struct CompileTypeToRelogNodeType_<RelogSelect>
+struct CompileTypeToRelogNodeType_<IRelogSelect>
 {
-		static constexpr RelogNodeType value = RelogNodeType::Type_RelogSelect;
+		static constexpr RelogNodeType value = RelogNodeType::Type_IRelogSelect;
 };
 
 template<>
@@ -482,9 +482,9 @@ struct CompileTypeToRelogNodeType_<RelogTernaryConditional>
 };
 
 template<>
-struct CompileTypeToRelogNodeType_<RelogType>
+struct CompileTypeToRelogNodeType_<IRelogType>
 {
-		static constexpr RelogNodeType value = RelogNodeType::Type_RelogType;
+		static constexpr RelogNodeType value = RelogNodeType::Type_IRelogType;
 };
 
 template<>

@@ -306,16 +306,6 @@ RelogPrintNodeVisitor::visit(RelogAtEvery& node)
 	popTab();
 }
 
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wunused-parameter"
-void
-RelogPrintNodeVisitor::visit(RelogAtEventSpecifier& node)
-{
-	printTabs();
-	m_o << "RelogAtEventSpecifier" << '\n';
-}
-#pragma GCC diagnostic pop
-
 void
 RelogPrintNodeVisitor::visit(RelogAtEventSpecifierSignal& node)
 {
@@ -590,16 +580,6 @@ RelogPrintNodeVisitor::visit(RelogDeclarationAssignment& node)
 	popTab();
 }
 
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wunused-parameter"
-void
-RelogPrintNodeVisitor::visit(RelogSelect& node)
-{
-	printTabs();
-	m_o << "RelogSelect" << '\n';
-}
-#pragma GCC diagnostic pop
-
 void
 RelogPrintNodeVisitor::visit(RelogBitSelect& node)
 {
@@ -690,16 +670,6 @@ RelogPrintNodeVisitor::visit(RelogModifiedValue& node)
 
 	popTab();
 }
-
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wunused-parameter"
-void
-RelogPrintNodeVisitor::visit(RelogValueModifier& node)
-{
-	printTabs();
-	m_o << "RelogValueModifier" << '\n';
-}
-#pragma GCC diagnostic pop
 
 void
 RelogPrintNodeVisitor::visit(RelogValueModifierDelay& node)
@@ -919,16 +889,6 @@ RelogPrintNodeVisitor::visit(RelogTernaryConditional& node)
 
 	popTab();
 }
-
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wunused-parameter"
-void
-RelogPrintNodeVisitor::visit(RelogType& node)
-{
-	printTabs();
-	m_o << "RelogType" << '\n';
-}
-#pragma GCC diagnostic pop
 
 void
 RelogPrintNodeVisitor::visit(RelogLogicType& node)

@@ -48,7 +48,7 @@ LIBRELOG_SYMBOL_SYMBOL_GET_TYPE_FUNCTION(RelogReference);
 
 // clang-format off
 RelogReference::RelogReference(
-	std::shared_ptr<librelog::ast::RelogType> type,
+	std::shared_ptr<librelog::ast::IRelogType> type,
 	std::string name
 ) :
 	IRelogSymbol(name),

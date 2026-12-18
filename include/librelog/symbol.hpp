@@ -102,10 +102,10 @@ struct RelogReference final : public IRelogSymbol
 		LIBRELOG_SYMBOL_MAKE_SYMBOL_FRIEND_BOILERPLATE;
 
 	public:
-		std::weak_ptr<librelog::ast::RelogType> m_type;
+		std::weak_ptr<librelog::ast::IRelogType> m_type;
 
 	protected:
-		RelogReference(std::shared_ptr<librelog::ast::RelogType> type, std::string name);
+		RelogReference(std::shared_ptr<librelog::ast::IRelogType> type, std::string name);
 };
 
 struct RelogParameter final : public IRelogSymbol

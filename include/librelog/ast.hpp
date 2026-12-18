@@ -47,8 +47,6 @@ public: \
 	\
 	void visit(librelog::ast::RelogAtEvery& node) override; \
 	\
-	void visit(librelog::ast::RelogAtEventSpecifier& node) override; \
-	\
 	void visit(librelog::ast::RelogAtEventSpecifierSignal& node) override; \
 	\
 	void visit(librelog::ast::RelogAtEventSpecifierSignalEdge& node) override; \
@@ -77,8 +75,6 @@ public: \
 	\
 	void visit(librelog::ast::RelogDeclarationAssignment& node) override; \
 	\
-	void visit(librelog::ast::RelogSelect& node) override; \
-	\
 	void visit(librelog::ast::RelogBitSelect& node) override; \
 	\
 	void visit(librelog::ast::RelogPartSelect& node) override; \
@@ -88,8 +84,6 @@ public: \
 	void visit(librelog::ast::RelogReplication& node) override; \
 	\
 	void visit(librelog::ast::RelogModifiedValue& node) override; \
-	\
-	void visit(librelog::ast::RelogValueModifier& node) override; \
 	\
 	void visit(librelog::ast::RelogValueModifierDelay& node) override; \
 	\
@@ -102,8 +96,6 @@ public: \
 	void visit(librelog::ast::RelogBinaryOperator& node) override; \
 	\
 	void visit(librelog::ast::RelogTernaryConditional& node) override; \
-	\
-	void visit(librelog::ast::RelogType& node) override; \
 	\
 	void visit(librelog::ast::RelogLogicType& node) override; \
 	\
@@ -229,8 +221,6 @@ struct IRelogNodeVisitor
 
 		virtual void visit(RelogAtEvery& node) = 0;
 
-		virtual void visit(RelogAtEventSpecifier& node) = 0;
-
 		virtual void visit(RelogAtEventSpecifierSignal& node) = 0;
 
 		virtual void visit(RelogAtEventSpecifierSignalEdge& node) = 0;
@@ -259,8 +249,6 @@ struct IRelogNodeVisitor
 
 		virtual void visit(RelogDeclarationAssignment& node) = 0;
 
-		virtual void visit(RelogSelect& node) = 0;
-
 		virtual void visit(RelogBitSelect& node) = 0;
 
 		virtual void visit(RelogPartSelect& node) = 0;
@@ -270,8 +258,6 @@ struct IRelogNodeVisitor
 		virtual void visit(RelogReplication& node) = 0;
 
 		virtual void visit(RelogModifiedValue& node) = 0;
-
-		virtual void visit(RelogValueModifier& node) = 0;
 
 		virtual void visit(RelogValueModifierDelay& node) = 0;
 
@@ -284,8 +270,6 @@ struct IRelogNodeVisitor
 		virtual void visit(RelogBinaryOperator& node) = 0;
 
 		virtual void visit(RelogTernaryConditional& node) = 0;
-
-		virtual void visit(RelogType& node) = 0;
 
 		virtual void visit(RelogLogicType& node) = 0;
 
@@ -616,20 +600,19 @@ struct RelogAtEvery final : public IRelogNode
 		// clang-format on
 };
 
-struct RelogAtEventSpecifier : public IRelogNode
+struct IRelogAtEventSpecifier : public IRelogNode
 {
-		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
 
 	public:
-		virtual ~RelogAtEventSpecifier() = default;
+		virtual ~IRelogAtEventSpecifier() = default;
 
 	protected:
-		RelogAtEventSpecifier() = default;
+		IRelogAtEventSpecifier() = default;
 		// category node, do not construct
 };
 
-struct RelogAtEventSpecifierSignal : public RelogAtEventSpecifier
+struct RelogAtEventSpecifierSignal : public IRelogAtEventSpecifier
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
@@ -681,7 +664,7 @@ struct RelogAtEventSpecifierSignalEdge final : public RelogAtEventSpecifierSigna
 		// clang-format on
 };
 
-struct RelogAtEventSpecifierInit final : public RelogAtEventSpecifier
+struct RelogAtEventSpecifierInit final : public IRelogAtEventSpecifier
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
@@ -691,7 +674,7 @@ struct RelogAtEventSpecifierInit final : public RelogAtEventSpecifier
 		RelogAtEventSpecifierInit() = default;
 };
 
-struct RelogAtEventSpecifierAuto final : public RelogAtEventSpecifier
+struct RelogAtEventSpecifierAuto final : public IRelogAtEventSpecifier
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
@@ -900,27 +883,26 @@ struct RelogDeclarationAssignment final : public RelogAssignment
 		using RelogAssignment::RelogAssignment;
 };
 
-struct RelogSelect : public IRelogNode
+struct IRelogSelect : public IRelogNode
 {
-		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
 
 	public:
-		virtual ~RelogSelect() = default;
+		virtual ~IRelogSelect() = default;
 
 	public:
 		std::shared_ptr<IRelogNode> m_target;
 
 	protected:
 		// clang-format off
-		RelogSelect(
+		IRelogSelect(
 			std::shared_ptr<IRelogNode> target
 		);
 		// clang-format on
 		// category node, do not construct
 };
 
-struct RelogBitSelect final : public RelogSelect
+struct RelogBitSelect final : public IRelogSelect
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
@@ -938,7 +920,7 @@ struct RelogBitSelect final : public RelogSelect
 		// clang-format on
 };
 
-struct RelogPartSelect final : public RelogSelect
+struct RelogPartSelect final : public IRelogSelect
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
@@ -1023,20 +1005,19 @@ struct RelogModifiedValue : public IRelogNode
 		// clang-format on
 };
 
-struct RelogValueModifier : public IRelogNode
+struct IRelogValueModifier : public IRelogNode
 {
-		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
 
 	public:
-		virtual ~RelogValueModifier() = default;
+		virtual ~IRelogValueModifier() = default;
 
 	protected:
-		RelogValueModifier() = default;
+		IRelogValueModifier() = default;
 		// category node, do not construct
 };
 
-struct RelogValueModifierDelay final : public RelogValueModifier
+struct RelogValueModifierDelay final : public IRelogValueModifier
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
@@ -1053,7 +1034,7 @@ struct RelogValueModifierDelay final : public RelogValueModifier
 		// clang-format on
 };
 
-struct RelogValueModifierRepeated final : public RelogValueModifier
+struct RelogValueModifierRepeated final : public IRelogValueModifier
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
@@ -1072,7 +1053,7 @@ struct RelogValueModifierRepeated final : public RelogValueModifier
 		// clang-format on
 };
 
-struct RelogValueModifierAtEventSpecifierList final : public RelogValueModifier
+struct RelogValueModifierAtEventSpecifierList final : public IRelogValueModifier
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
@@ -1191,20 +1172,19 @@ struct RelogTernaryConditional final : public IRelogNode
 		// clang-format on
 };
 
-struct RelogType : public IRelogNode
+struct IRelogType : public IRelogNode
 {
-		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
 
 	public:
-		virtual ~RelogType() = default;
+		virtual ~IRelogType() = default;
 
 	protected:
-		RelogType() = default;
+		IRelogType() = default;
 		// category node, do not construct
 };
 
-struct RelogLogicType final : public RelogType
+struct RelogLogicType final : public IRelogType
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
@@ -1237,7 +1217,7 @@ struct RelogLogicType final : public RelogType
 		// clang-format on
 };
 
-struct RelogNamedType final : public RelogType
+struct RelogNamedType final : public IRelogType
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
