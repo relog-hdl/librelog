@@ -35,11 +35,19 @@ IRelogSymbol::setContainer(std::shared_ptr<RelogSymbolTable> container)
 
 LIBRELOG_SYMBOL_SYMBOL_GET_TYPE_FUNCTION(RelogModule);
 
+LIBRELOG_SYMBOL_SYMBOL_GET_TYPE_FUNCTION(RelogParameter);
+
+LIBRELOG_SYMBOL_SYMBOL_GET_TYPE_FUNCTION(IRelogEntity);
+
+LIBRELOG_SYMBOL_SYMBOL_GET_TYPE_FUNCTION(RelogLogic);
+
 // clang-format off
-RelogModule::RelogModule(
+RelogLogic::RelogLogic(
+	LogicType type,
 	std::string name
 ) :
-	IRelogSymbol(name)
+	IRelogEntity(name),
+	m_type(type)
 // clang-format on
 {
 }
@@ -51,31 +59,7 @@ RelogReference::RelogReference(
 	std::shared_ptr<librelog::ast::IRelogType> type,
 	std::string name
 ) :
-	IRelogSymbol(name),
-	m_type(type)
-// clang-format on
-{
-}
-
-LIBRELOG_SYMBOL_SYMBOL_GET_TYPE_FUNCTION(RelogParameter);
-
-// clang-format off
-RelogParameter::RelogParameter(
-	std::string name
-) :
-	IRelogSymbol(name)
-// clang-format on
-{
-}
-
-LIBRELOG_SYMBOL_SYMBOL_GET_TYPE_FUNCTION(RelogLogic);
-
-// clang-format off
-RelogLogic::RelogLogic(
-	LogicType type,
-	std::string name
-) :
-	IRelogSymbol(name),
+	IRelogEntity(name),
 	m_type(type)
 // clang-format on
 {

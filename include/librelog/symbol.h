@@ -4,9 +4,10 @@
 #define USING_LIBRELOG_SYMBOL_SYMBOLS \
 using librelog::symbol::IRelogSymbol; \
 using librelog::symbol::RelogModule; \
-using librelog::symbol::RelogReference; \
 using librelog::symbol::RelogParameter; \
+using librelog::symbol::IRelogEntity; \
 using librelog::symbol::RelogLogic; \
+using librelog::symbol::RelogReference; \
 using librelog::symbol::RelogSymbolType;
 // clang-format on
 
@@ -17,11 +18,13 @@ struct IRelogSymbol;
 
 struct RelogModule;
 
-struct RelogReference;
-
 struct RelogParameter;
 
+struct IRelogEntity;
+
 struct RelogLogic;
+
+struct RelogReference;
 
 class RelogSymbolTable;
 
@@ -29,9 +32,10 @@ enum RelogSymbolType
 {
 	Type_IRelogSymbol,
 	Type_RelogModule,
-	Type_RelogReference,
 	Type_RelogParameter,
-	Type_RelogLogic
+	Type_IRelogEntity,
+	Type_RelogLogic,
+	Type_RelogReference
 };
 
 // Intentional catch-all for unknown symbol types
@@ -51,21 +55,27 @@ struct CompileTypeToRelogSymbolType_<RelogModule>
 };
 
 template<>
-struct CompileTypeToRelogSymbolType_<RelogReference>
-{
-		static constexpr RelogSymbolType value = RelogSymbolType::Type_RelogReference;
-};
-
-template<>
 struct CompileTypeToRelogSymbolType_<RelogParameter>
 {
 		static constexpr RelogSymbolType value = RelogSymbolType::Type_RelogParameter;
 };
 
 template<>
+struct CompileTypeToRelogSymbolType_<IRelogEntity>
+{
+		static constexpr RelogSymbolType value = RelogSymbolType::Type_IRelogEntity;
+};
+
+template<>
 struct CompileTypeToRelogSymbolType_<RelogLogic>
 {
 		static constexpr RelogSymbolType value = RelogSymbolType::Type_RelogLogic;
+};
+
+template<>
+struct CompileTypeToRelogSymbolType_<RelogReference>
+{
+		static constexpr RelogSymbolType value = RelogSymbolType::Type_RelogReference;
 };
 
 template<typename T>

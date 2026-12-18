@@ -93,19 +93,7 @@ struct RelogModule final : public IRelogSymbol
 		std::vector<std::shared_ptr<IRelogSymbol>> m_connections;
 
 	protected:
-		RelogModule(std::string name);
-};
-
-struct RelogReference final : public IRelogSymbol
-{
-		LIBRELOG_SYMBOL_SYMBOL_GET_TYPE_BOILERPLATE;
-		LIBRELOG_SYMBOL_MAKE_SYMBOL_FRIEND_BOILERPLATE;
-
-	public:
-		std::weak_ptr<librelog::ast::IRelogType> m_type;
-
-	protected:
-		RelogReference(std::shared_ptr<librelog::ast::IRelogType> type, std::string name);
+		using IRelogSymbol::IRelogSymbol;
 };
 
 struct RelogParameter final : public IRelogSymbol
@@ -114,10 +102,21 @@ struct RelogParameter final : public IRelogSymbol
 		LIBRELOG_SYMBOL_MAKE_SYMBOL_FRIEND_BOILERPLATE;
 
 	protected:
-		RelogParameter(std::string name);
+		using IRelogSymbol::IRelogSymbol;
 };
 
-struct RelogLogic final : public IRelogSymbol
+struct IRelogEntity : public IRelogSymbol
+{
+		LIBRELOG_SYMBOL_SYMBOL_GET_TYPE_BOILERPLATE;
+
+	public:
+		virtual ~IRelogEntity() = default;
+
+	protected:
+		using IRelogSymbol::IRelogSymbol;
+};
+
+struct RelogLogic final : public IRelogEntity
 {
 		LIBRELOG_SYMBOL_SYMBOL_GET_TYPE_BOILERPLATE;
 		LIBRELOG_SYMBOL_MAKE_SYMBOL_FRIEND_BOILERPLATE;
@@ -153,6 +152,18 @@ struct RelogLogic final : public IRelogSymbol
 
 	protected:
 		RelogLogic(LogicType type, std::string name);
+};
+
+struct RelogReference final : public IRelogEntity
+{
+		LIBRELOG_SYMBOL_SYMBOL_GET_TYPE_BOILERPLATE;
+		LIBRELOG_SYMBOL_MAKE_SYMBOL_FRIEND_BOILERPLATE;
+
+	public:
+		std::weak_ptr<librelog::ast::IRelogType> m_type;
+
+	protected:
+		RelogReference(std::shared_ptr<librelog::ast::IRelogType> type, std::string name);
 };
 
 class RelogSymbolTable final
