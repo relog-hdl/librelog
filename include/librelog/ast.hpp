@@ -97,7 +97,13 @@ public: \
 	\
 	void visit(librelog::ast::RelogTernaryConditional& node) override; \
 	\
-	void visit(librelog::ast::RelogLogicType& node) override; \
+	void visit(librelog::ast::RelogDirectionalType& node) override; \
+	\
+	void visit(librelog::ast::RelogRangedType& node) override; \
+	\
+	void visit(librelog::ast::RelogNetType& node) override; \
+	\
+	void visit(librelog::ast::RelogVariableType& node) override; \
 	\
 	void visit(librelog::ast::RelogNamedType& node) override; \
 	\
@@ -271,7 +277,13 @@ struct IRelogNodeVisitor
 
 		virtual void visit(RelogTernaryConditional& node) = 0;
 
-		virtual void visit(RelogLogicType& node) = 0;
+		virtual void visit(RelogDirectionalType& node) = 0;
+
+		virtual void visit(RelogRangedType& node) = 0;
+
+		virtual void visit(RelogNetType& node) = 0;
+
+		virtual void visit(RelogVariableType& node) = 0;
 
 		virtual void visit(RelogNamedType& node) = 0;
 
@@ -392,17 +404,7 @@ struct RelogModuleConnectionDeclaration : public IRelogNode
 		virtual ~RelogModuleConnectionDeclaration() = default;
 
 	public:
-		enum ConnectionDirection
-		{
-			IN,
-			OUT,
-			IO
-		};
-
-	public:
-		ConnectionDirection m_direction;
 		std::shared_ptr<IRelogType> m_type;
-		std::optional<std::pair<std::shared_ptr<IRelogExpression>, std::shared_ptr<IRelogExpression>>> m_range;
 		std::shared_ptr<RelogIdentifier> m_identifier;
 
 	public:
@@ -411,9 +413,7 @@ struct RelogModuleConnectionDeclaration : public IRelogNode
 	protected:
 		// clang-format off
 		RelogModuleConnectionDeclaration(
-			ConnectionDirection direction,
 			std::shared_ptr<IRelogType> type,
-			std::optional<std::pair<std::shared_ptr<IRelogExpression>, std::shared_ptr<IRelogExpression>>> range,
 			std::shared_ptr<RelogIdentifier> identifier
 		);
 		// clang-format on
@@ -440,9 +440,7 @@ struct RelogModuleConnectionDeclarationAssignment final : public RelogModuleConn
 	protected:
 		// clang-format off
 		RelogModuleConnectionDeclarationAssignment(
-			ConnectionDirection direction,
 			std::shared_ptr<IRelogType> type,
-			std::optional<std::pair<std::shared_ptr<IRelogExpression>, std::shared_ptr<IRelogExpression>>> range,
 			std::shared_ptr<RelogIdentifier> identifier,
 			AssignmentType assignment_type,
 			std::shared_ptr<IRelogExpression> expr
@@ -826,19 +824,12 @@ struct RelogDeclarationList final : public IRelogStatement
 
 	public:
 		std::shared_ptr<IRelogType> m_type;
-		std::optional<std::pair<std::shared_ptr<IRelogExpression>, std::shared_ptr<IRelogExpression>>> m_range;
 		std::vector<std::shared_ptr<IRelogNode>> m_declarations;
 
 	protected:
 		// clang-format off
 		RelogDeclarationList(
 			std::shared_ptr<IRelogType> type,
-			std::optional<
-				std::pair<
-					std::shared_ptr<IRelogExpression>,
-					std::shared_ptr<IRelogExpression>
-				>
-			> range,
 			std::vector<std::shared_ptr<IRelogNode>> declarations
 		);
 		// clang-format on
@@ -960,14 +951,16 @@ struct RelogPartSelect final : public IRelogSelect
 
 	public:
 		PartSelectType m_type;
-		std::pair<std::shared_ptr<IRelogExpression>, std::shared_ptr<IRelogExpression>> m_range;
+		std::shared_ptr<IRelogExpression> m_start;
+		std::shared_ptr<IRelogExpression> m_end;
 
 	protected:
 		// clang-format off
 		RelogPartSelect(
 			std::shared_ptr<IRelogExpression> target,
 			PartSelectType type,
-			std::pair<std::shared_ptr<IRelogExpression>, std::shared_ptr<IRelogExpression>> range
+			std::shared_ptr<IRelogExpression> start,
+			std::shared_ptr<IRelogExpression> end
 		);
 		// clang-format on
 };
@@ -1208,14 +1201,64 @@ struct IRelogType : public IRelogNode
 		// category node, do not construct
 };
 
-struct RelogLogicType final : public IRelogType
+struct RelogDirectionalType final : public IRelogType
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
 		LIBRELOG_AST_NODE_MAKE_NODE_FRIEND_BOILERPLATE;
 
 	public:
-		enum LogicType
+		enum Direction
+		{
+			IN,
+			OUT,
+			IO
+		};
+
+	public:
+		Direction m_direction;
+
+		std::shared_ptr<IRelogType> m_type;
+
+	protected:
+		// clang-format off
+		RelogDirectionalType(
+			Direction direction,
+			std::shared_ptr<IRelogType> type
+		);
+		// clang-format on
+};
+
+struct RelogRangedType final : public IRelogType
+{
+		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
+		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
+		LIBRELOG_AST_NODE_MAKE_NODE_FRIEND_BOILERPLATE;
+
+	public:
+		std::shared_ptr<IRelogExpression> m_start;
+		std::shared_ptr<IRelogExpression> m_end;
+
+		std::shared_ptr<IRelogType> m_type;
+
+	protected:
+		// clang-format off
+		RelogRangedType(
+			std::shared_ptr<IRelogExpression> start,
+			std::shared_ptr<IRelogExpression> end,
+			std::shared_ptr<IRelogType> type
+		);
+		// clang-format on
+};
+
+struct RelogNetType final : public IRelogType
+{
+		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
+		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
+		LIBRELOG_AST_NODE_MAKE_NODE_FRIEND_BOILERPLATE;
+
+	public:
+		enum NetType
 		{
 			WIRE,
 			WAND,
@@ -1226,17 +1269,39 @@ struct RelogLogicType final : public IRelogType
 			TRI0,
 			TRI1,
 			SUPPLY0,
-			SUPPLY1,
+			SUPPLY1
+		};
+
+	public:
+		NetType m_type;
+
+	protected:
+		// clang-format off
+		RelogNetType(
+			NetType type
+		);
+		// clang-format on
+};
+
+struct RelogVariableType final : public IRelogType
+{
+		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
+		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
+		LIBRELOG_AST_NODE_MAKE_NODE_FRIEND_BOILERPLATE;
+
+	public:
+		enum VariableType
+		{
 			REG
 		};
 
 	public:
-		LogicType m_type;
+		VariableType m_type;
 
 	protected:
 		// clang-format off
-		RelogLogicType(
-			LogicType type
+		RelogVariableType(
+			VariableType type
 		);
 		// clang-format on
 };

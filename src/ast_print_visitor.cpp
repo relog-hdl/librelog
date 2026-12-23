@@ -69,30 +69,7 @@ RelogPrintNodeVisitor::visit(RelogModuleConnectionDeclaration& node)
 
 	pushTab();
 
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wswitch-default"
-	switch(node.m_direction)
-	{
-		case RelogModuleConnectionDeclaration::ConnectionDirection::IN:
-			printTabs();
-			m_o << "IN" << '\n';
-			break;
-		case RelogModuleConnectionDeclaration::ConnectionDirection::OUT:
-			printTabs();
-			m_o << "OUT" << '\n';
-			break;
-		case RelogModuleConnectionDeclaration::ConnectionDirection::IO:
-			printTabs();
-			m_o << "IO" << '\n';
-			break;
-	}
-#pragma GCC diagnostic pop
 	node.m_type->admit(*this);
-	if(node.m_range.has_value())
-	{
-		node.m_range.value().first->admit(*this);
-		node.m_range.value().second->admit(*this);
-	}
 	node.m_identifier->admit(*this);
 
 	popTab();
@@ -106,30 +83,7 @@ RelogPrintNodeVisitor::visit(RelogModuleConnectionDeclarationAssignment& node)
 
 	pushTab();
 
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wswitch-default"
-	switch(node.m_direction)
-	{
-		case RelogModuleConnectionDeclaration::ConnectionDirection::IN:
-			printTabs();
-			m_o << "IN" << '\n';
-			break;
-		case RelogModuleConnectionDeclaration::ConnectionDirection::OUT:
-			printTabs();
-			m_o << "OUT" << '\n';
-			break;
-		case RelogModuleConnectionDeclaration::ConnectionDirection::IO:
-			printTabs();
-			m_o << "IO" << '\n';
-			break;
-	}
-#pragma GCC diagnostic pop
 	node.m_type->admit(*this);
-	if(node.m_range.has_value())
-	{
-		node.m_range.value().first->admit(*this);
-		node.m_range.value().second->admit(*this);
-	}
 	node.m_identifier->admit(*this);
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wswitch-default"
@@ -491,11 +445,6 @@ RelogPrintNodeVisitor::visit(RelogDeclarationList& node)
 	pushTab();
 
 	node.m_type->admit(*this);
-	if(node.m_range.has_value())
-	{
-		node.m_range.value().first->admit(*this);
-		node.m_range.value().second->admit(*this);
-	}
 	for(auto&& declaration : node.m_declarations)
 		declaration->admit(*this);
 
@@ -622,8 +571,8 @@ RelogPrintNodeVisitor::visit(RelogPartSelect& node)
 #pragma GCC diagnostic pop
 
 	node.m_target->admit(*this);
-	node.m_range.first->admit(*this);
-	node.m_range.second->admit(*this);
+	node.m_start->admit(*this);
+	node.m_end->admit(*this);
 
 	popTab();
 }
@@ -891,10 +840,57 @@ RelogPrintNodeVisitor::visit(RelogTernaryConditional& node)
 }
 
 void
-RelogPrintNodeVisitor::visit(RelogLogicType& node)
+RelogPrintNodeVisitor::visit(RelogDirectionalType& node)
 {
 	printTabs();
-	m_o << "RelogLogicType" << '\n';
+	m_o << "RelogDirectionalType" << '\n';
+
+	pushTab();
+
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wswitch-default"
+	switch(node.m_direction)
+	{
+		case RelogDirectionalType::Direction::IN:
+			printTabs();
+			m_o << "IN" << '\n';
+			break;
+		case RelogDirectionalType::Direction::OUT:
+			printTabs();
+			m_o << "OUT" << '\n';
+			break;
+		case RelogDirectionalType::Direction::IO:
+			printTabs();
+			m_o << "IO" << '\n';
+			break;
+	}
+#pragma GCC diagnostic pop
+
+	node.m_type->admit(*this);
+
+	popTab();
+}
+
+void
+RelogPrintNodeVisitor::visit(RelogRangedType& node)
+{
+	printTabs();
+	m_o << "RelogRangedType" << '\n';
+
+	pushTab();
+
+	node.m_start->admit(*this);
+	node.m_end->admit(*this);
+	node.m_type->admit(*this);
+
+	popTab();
+}
+
+void
+RelogPrintNodeVisitor::visit(RelogNetType& node)
+{
+	printTabs();
+	m_o << "RelogNetType" << '\n';
 
 	pushTab();
 
@@ -902,47 +898,65 @@ RelogPrintNodeVisitor::visit(RelogLogicType& node)
 #pragma GCC diagnostic ignored "-Wswitch-default"
 	switch(node.m_type)
 	{
-		case RelogLogicType::LogicType::WIRE:
+		case RelogNetType::NetType::WIRE:
 			printTabs();
 			m_o << "WIRE" << '\n';
 			break;
-		case RelogLogicType::LogicType::WAND:
+		case RelogNetType::NetType::WAND:
 			printTabs();
 			m_o << "WAND" << '\n';
 			break;
-		case RelogLogicType::LogicType::WOR:
+		case RelogNetType::NetType::WOR:
 			printTabs();
 			m_o << "WOR" << '\n';
 			break;
-		case RelogLogicType::LogicType::TRI:
+		case RelogNetType::NetType::TRI:
 			printTabs();
 			m_o << "TRI" << '\n';
 			break;
-		case RelogLogicType::LogicType::TRIAND:
+		case RelogNetType::NetType::TRIAND:
 			printTabs();
 			m_o << "TRIAND" << '\n';
 			break;
-		case RelogLogicType::LogicType::TRIOR:
+		case RelogNetType::NetType::TRIOR:
 			printTabs();
 			m_o << "TRIOR" << '\n';
 			break;
-		case RelogLogicType::LogicType::TRI0:
+		case RelogNetType::NetType::TRI0:
 			printTabs();
 			m_o << "TRI0" << '\n';
 			break;
-		case RelogLogicType::LogicType::TRI1:
+		case RelogNetType::NetType::TRI1:
 			printTabs();
 			m_o << "TRI1" << '\n';
 			break;
-		case RelogLogicType::LogicType::SUPPLY0:
+		case RelogNetType::NetType::SUPPLY0:
 			printTabs();
 			m_o << "SUPPLY0" << '\n';
 			break;
-		case RelogLogicType::LogicType::SUPPLY1:
+		case RelogNetType::NetType::SUPPLY1:
 			printTabs();
 			m_o << "SUPPLY1" << '\n';
 			break;
-		case RelogLogicType::LogicType::REG:
+	}
+#pragma GCC diagnostic pop
+
+	popTab();
+}
+
+void
+RelogPrintNodeVisitor::visit(RelogVariableType& node)
+{
+	printTabs();
+	m_o << "RelogVariableType" << '\n';
+
+	pushTab();
+
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wswitch-default"
+	switch(node.m_type)
+	{
+		case RelogVariableType::VariableType::REG:
 			printTabs();
 			m_o << "REG" << '\n';
 			break;

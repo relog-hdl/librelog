@@ -103,11 +103,6 @@ LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogModuleConnectionDeclaration);
 LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogModuleConnectionDeclaration)
 {
 	m_type->admit(visitor);
-	if(m_range.has_value())
-	{
-		m_range.value().first->admit(visitor);
-		m_range.value().second->admit(visitor);
-	}
 	m_identifier->admit(visitor);
 }
 
@@ -115,14 +110,10 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogModuleConnectionDeclaration);
 
 // clang-format off
 RelogModuleConnectionDeclaration::RelogModuleConnectionDeclaration(
-	ConnectionDirection direction,
 	std::shared_ptr<IRelogType> type,
-	std::optional<std::pair<std::shared_ptr<IRelogExpression>, std::shared_ptr<IRelogExpression>>> range,
 	std::shared_ptr<RelogIdentifier> identifier
 ) :
-	m_direction(direction),
 	m_type(type),
-	m_range(range),
 	m_identifier(identifier)
 // clang-format on
 {
@@ -133,11 +124,6 @@ LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogModuleConnectionDeclarationAssignm
 LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogModuleConnectionDeclarationAssignment)
 {
 	m_type->admit(visitor);
-	if(m_range.has_value())
-	{
-		m_range.value().first->admit(visitor);
-		m_range.value().second->admit(visitor);
-	}
 	m_identifier->admit(visitor);
 	m_expr->admit(visitor);
 }
@@ -146,22 +132,13 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogModuleConnectionDeclarationAssignment);
 
 // clang-format off
 RelogModuleConnectionDeclarationAssignment::RelogModuleConnectionDeclarationAssignment(
-	ConnectionDirection direction,
 	std::shared_ptr<IRelogType> type,
-	std::optional<
-		std::pair<
-			std::shared_ptr<IRelogExpression>,
-			std::shared_ptr<IRelogExpression>
-		>
-	> range,
 	std::shared_ptr<RelogIdentifier> identifier,
 	AssignmentType assignment_type,
 	std::shared_ptr<IRelogExpression> expr
 ) :
 	RelogModuleConnectionDeclaration(
-		direction,
 		type,
-		range,
 		identifier
 	),
 	m_assignment_type(assignment_type),
@@ -536,11 +513,6 @@ LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogDeclarationList);
 LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogDeclarationList)
 {
 	m_type->admit(visitor);
-	if(m_range.has_value())
-	{
-		m_range.value().first->admit(visitor);
-		m_range.value().second->admit(visitor);
-	}
 	for(auto&& declaration : m_declarations)
 		declaration->admit(visitor);
 }
@@ -550,16 +522,9 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogDeclarationList);
 // clang-format off
 RelogDeclarationList::RelogDeclarationList(
 	std::shared_ptr<IRelogType> type,
-	std::optional<
-		std::pair<
-			std::shared_ptr<IRelogExpression>,
-			std::shared_ptr<IRelogExpression>
-		>
-	> range,
 	std::vector<std::shared_ptr<IRelogNode>> declarations
 ) :
 	m_type(type),
-	m_range(range),
 	m_declarations(declarations)
 // clang-format on
 {
@@ -661,8 +626,8 @@ LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogPartSelect);
 LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogPartSelect)
 {
 	m_target->admit(visitor);
-	m_range.first->admit(visitor);
-	m_range.second->admit(visitor);
+	m_start->admit(visitor);
+	m_end->admit(visitor);
 }
 
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogPartSelect);
@@ -671,13 +636,15 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogPartSelect);
 RelogPartSelect::RelogPartSelect(
 	std::shared_ptr<IRelogExpression> target,
 	PartSelectType type,
-	std::pair<std::shared_ptr<IRelogExpression>, std::shared_ptr<IRelogExpression>> range
+	std::shared_ptr<IRelogExpression> start,
+	std::shared_ptr<IRelogExpression> end
 ) :
 	IRelogSelect(
 		target
 	),
 	m_type(type),
-	m_range(range)
+	m_start(start),
+	m_end(end)
 // clang-format on
 {
 }
@@ -873,20 +840,84 @@ RelogTernaryConditional::RelogTernaryConditional(
 
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(IRelogType);
 
-LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogLogicType);
+LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogDirectionalType);
+
+LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogDirectionalType)
+{
+	m_type->admit(visitor);
+}
+
+LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogDirectionalType);
+
+// clang-format off
+RelogDirectionalType::RelogDirectionalType(
+	Direction direction,
+	std::shared_ptr<IRelogType> type
+) :
+	m_direction(direction),
+	m_type(type)
+// clang-format on
+{
+}
+
+LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogRangedType);
+
+LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogRangedType)
+{
+	m_start->admit(visitor);
+	m_end->admit(visitor);
+	m_type->admit(visitor);
+}
+
+LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogRangedType);
+
+// clang-format off
+RelogRangedType::RelogRangedType(
+	std::shared_ptr<IRelogExpression> start,
+	std::shared_ptr<IRelogExpression> end,
+	std::shared_ptr<IRelogType> type
+) :
+	m_start(start),
+	m_end(end),
+	m_type(type)
+// clang-format on
+{
+}
+
+LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogNetType);
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wunused-parameter"
-LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogLogicType)
+LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogNetType)
 {
 }
 #pragma GCC diagnostic pop
 
-LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogLogicType);
+LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogNetType);
 
 // clang-format off
-RelogLogicType::RelogLogicType(
-	LogicType type
+RelogNetType::RelogNetType(
+	NetType type
+) :
+	m_type(type)
+// clang-format on
+{
+}
+
+LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogVariableType);
+
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunused-parameter"
+LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogVariableType)
+{
+}
+#pragma GCC diagnostic pop
+
+LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogVariableType);
+
+// clang-format off
+RelogVariableType::RelogVariableType(
+	VariableType type
 ) :
 	m_type(type)
 // clang-format on
