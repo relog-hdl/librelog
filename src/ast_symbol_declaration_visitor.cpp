@@ -113,65 +113,24 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleParamet
 
 LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleConnectionDeclaration)
 {
-	std::shared_ptr<IRelogEntity> symbol;
+	std::shared_ptr<RelogEntity> symbol;
 
 	std::shared_ptr<RelogIdentifier> identifier_node = node.m_identifier;
 	auto&& identifier = identifier_node->m_identifier;
 
 	auto&& type_node = node.m_type;
 
-	bool logic = false;
-
-	if(type_node->getType() == Type_RelogLogicType)
-	{
-		logic = true;
-
-		// clang-format off
-		RelogLogic::LogicType type
-			= static_cast<RelogLogic::LogicType>(
-				as_node<RelogLogicType>(type_node)->m_type
-			);
-
-		symbol = make_symbol<RelogLogic, IRelogEntity>(
-			type,
-			identifier
-		);
-		// clang-format on
-	}
-	else if(type_node->getType() == Type_RelogNamedType)
-	{
-		// clang-format off
-		symbol = make_symbol<RelogReference, IRelogEntity>(
-			as_node<RelogNamedType>(type_node),
-			identifier
-		);
-		// clang-format on
-	}
+	// clang-format off
+	symbol = make_symbol<RelogEntity, RelogEntity>(
+		type_node,
+		identifier
+	);
+	// clang-format on
 
 	symbol->setDeclaration(node.m_self_ptr.lock());
 	node.m_symbol = symbol;
 
 	identifier_node->m_symbol = symbol;
-
-	if(logic)
-	{
-		auto&& logic_symbol = as_symbol<RelogLogic>(symbol);
-
-		switch(node.m_direction)
-		{
-			case RelogModuleConnectionDeclaration::ConnectionDirection::IN:
-				logic_symbol->m_direction = RelogLogic::LogicDirection::IN;
-				break;
-			case RelogModuleConnectionDeclaration::ConnectionDirection::OUT:
-				logic_symbol->m_direction = RelogLogic::LogicDirection::OUT;
-				break;
-			case RelogModuleConnectionDeclaration::ConnectionDirection::IO:
-				logic_symbol->m_direction = RelogLogic::LogicDirection::IO;
-				break;
-			default:
-				break;
-		}
-	}
 
 	std::shared_ptr<IRelogNode> module_node = node.m_parent_ptr.lock();
 
@@ -251,7 +210,7 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogDeclarationLi
 	auto&& type_node = node.m_type;
 
 	std::shared_ptr<IRelogNode> identifier_node;
-	std::shared_ptr<IRelogSymbol> symbol;
+	std::shared_ptr<RelogEntity> symbol;
 
 	for(auto&& declaration : node.m_declarations)
 	{
@@ -277,30 +236,12 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogDeclarationLi
 
 		auto&& identifier = as_node<RelogIdentifier>(identifier_node)->m_identifier;
 
-		if(type_node->getType() == Type_RelogLogicType)
-		{
-			// clang-format off
-			RelogLogic::LogicType type
-				= static_cast<RelogLogic::LogicType>(
-					as_node<RelogLogicType>(type_node)->m_type
-				);
-
-			symbol = make_symbol<RelogLogic>(
-				type,
-				identifier
-			);
-			// clang-format on
-		}
-		else if(type_node->getType() == Type_RelogNamedType)
-		{
-
-			// clang-format off
-			symbol = make_symbol<RelogReference>(
-				as_node<RelogNamedType>(type_node),
-				identifier
-			);
-			// clang-format on
-		}
+		// clang-format off
+		symbol = make_symbol<RelogEntity, RelogEntity>(
+			type_node,
+			identifier
+		);
+		// clang-format on
 
 		symbol->setDeclaration(declaration);
 		as_node<RelogIdentifier>(identifier_node)->m_symbol = symbol;

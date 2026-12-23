@@ -89,8 +89,8 @@ struct RelogModule final : public IRelogSymbol
 		LIBRELOG_SYMBOL_MAKE_SYMBOL_FRIEND_BOILERPLATE;
 
 	public:
-		std::vector<std::shared_ptr<IRelogSymbol>> m_parameters;
-		std::vector<std::shared_ptr<IRelogSymbol>> m_connections;
+		std::vector<std::shared_ptr<RelogParameter>> m_parameters;
+		std::vector<std::shared_ptr<RelogEntity>> m_connections;
 
 	protected:
 		using IRelogSymbol::IRelogSymbol;
@@ -105,56 +105,12 @@ struct RelogParameter final : public IRelogSymbol
 		using IRelogSymbol::IRelogSymbol;
 };
 
-struct IRelogEntity : public IRelogSymbol
-{
-		LIBRELOG_SYMBOL_SYMBOL_GET_TYPE_BOILERPLATE;
+/* In Verilog, types come down to 'nets' (such as `wire`) and 'variables'
+   (such as `reg`). The most natural combined term for these is 'signals'.
+   Relog, however, allows C++-style named types, 'named references',
+   necessitating a new comined term. This term is 'entities'.           */
 
-	public:
-		virtual ~IRelogEntity() = default;
-
-	protected:
-		using IRelogSymbol::IRelogSymbol;
-};
-
-struct RelogLogic final : public IRelogEntity
-{
-		LIBRELOG_SYMBOL_SYMBOL_GET_TYPE_BOILERPLATE;
-		LIBRELOG_SYMBOL_MAKE_SYMBOL_FRIEND_BOILERPLATE;
-
-	public:
-		enum LogicType
-		{
-			WIRE = RELOG_LOGIC_TYPE_START,
-			WAND,
-			WOR,
-			TRI,
-			TRIAND,
-			TRIOR,
-			TRI0,
-			TRI1,
-			SUPPLY0,
-			SUPPLY1,
-			REG
-		};
-
-	public:
-		enum LogicDirection
-		{
-			IN,
-			OUT,
-			IO,
-			NONDIRECTIONAL
-		};
-
-	public:
-		LogicType m_type;
-		LogicDirection m_direction = LogicDirection::NONDIRECTIONAL;
-
-	protected:
-		RelogLogic(LogicType type, std::string name);
-};
-
-struct RelogReference final : public IRelogEntity
+struct RelogEntity : public IRelogSymbol
 {
 		LIBRELOG_SYMBOL_SYMBOL_GET_TYPE_BOILERPLATE;
 		LIBRELOG_SYMBOL_MAKE_SYMBOL_FRIEND_BOILERPLATE;
@@ -162,8 +118,11 @@ struct RelogReference final : public IRelogEntity
 	public:
 		std::weak_ptr<librelog::ast::IRelogType> m_type;
 
+	public:
+		virtual ~RelogEntity() = default;
+
 	protected:
-		RelogReference(std::shared_ptr<librelog::ast::IRelogType> type, std::string name);
+		RelogEntity(std::shared_ptr<librelog::ast::IRelogType> type, std::string name);
 };
 
 class RelogSymbolTable final

@@ -37,29 +37,14 @@ LIBRELOG_SYMBOL_SYMBOL_GET_TYPE_FUNCTION(RelogModule);
 
 LIBRELOG_SYMBOL_SYMBOL_GET_TYPE_FUNCTION(RelogParameter);
 
-LIBRELOG_SYMBOL_SYMBOL_GET_TYPE_FUNCTION(IRelogEntity);
-
-LIBRELOG_SYMBOL_SYMBOL_GET_TYPE_FUNCTION(RelogLogic);
+LIBRELOG_SYMBOL_SYMBOL_GET_TYPE_FUNCTION(RelogEntity);
 
 // clang-format off
-RelogLogic::RelogLogic(
-	LogicType type,
-	std::string name
-) :
-	IRelogEntity(name),
-	m_type(type)
-// clang-format on
-{
-}
-
-LIBRELOG_SYMBOL_SYMBOL_GET_TYPE_FUNCTION(RelogReference);
-
-// clang-format off
-RelogReference::RelogReference(
+RelogEntity::RelogEntity(
 	std::shared_ptr<librelog::ast::IRelogType> type,
 	std::string name
 ) :
-	IRelogEntity(name),
+	IRelogSymbol(name),
 	m_type(type)
 // clang-format on
 {
