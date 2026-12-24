@@ -49,13 +49,14 @@ using librelog::ast::RelogUnaryOperator; \
 using librelog::ast::RelogBinaryOperator; \
 using librelog::ast::RelogTernaryConditional; \
 using librelog::ast::IRelogType; \
-using librelog::ast::RelogTypeProxy; \
 using librelog::ast::RelogDirectionalType; \
 using librelog::ast::RelogRangedType; \
 using librelog::ast::RelogNetType; \
 using librelog::ast::RelogVariableType; \
 using librelog::ast::RelogNamedType; \
-using librelog::ast::RelogIdentifier; \
+using librelog::ast::RelogParameterIdentifier; \
+using librelog::ast::RelogGenvarIdentifier; \
+using librelog::ast::RelogEntityIdentifier; \
 using librelog::ast::RelogNumberUnsigned; \
 using librelog::ast::RelogNumberBased; \
 using librelog::ast::RelogNumberReal; \
@@ -162,8 +163,6 @@ struct RelogTernaryConditional;
 
 struct IRelogType;
 
-struct RelogTypeProxy;
-
 struct RelogDirectionalType;
 
 struct RelogRangedType;
@@ -174,7 +173,11 @@ struct RelogVariableType;
 
 struct RelogNamedType;
 
-struct RelogIdentifier;
+struct RelogParameterIdentifier;
+
+struct RelogGenvarIdentifier;
+
+struct RelogEntityIdentifier;
 
 struct RelogNumberUnsigned;
 
@@ -232,13 +235,14 @@ enum RelogNodeType
 	Type_RelogBinaryOperator,
 	Type_RelogTernaryConditional,
 	Type_IRelogType,
-	Type_RelogTypeProxy,
 	Type_RelogDirectionalType,
 	Type_RelogRangedType,
 	Type_RelogNetType,
 	Type_RelogVariableType,
 	Type_RelogNamedType,
-	Type_RelogIdentifier,
+	Type_RelogParameterIdentifier,
+	Type_RelogGenvarIdentifier,
+	Type_RelogEntityIdentifier,
 	Type_RelogNumberUnsigned,
 	Type_RelogNumberBased,
 	Type_RelogNumberReal,
@@ -526,12 +530,6 @@ struct CompileTypeToRelogNodeType_<IRelogType>
 };
 
 template<>
-struct CompileTypeToRelogNodeType_<RelogTypeProxy>
-{
-		static constexpr RelogNodeType value = RelogNodeType::Type_RelogTypeProxy;
-};
-
-template<>
 struct CompileTypeToRelogNodeType_<RelogDirectionalType>
 {
 		static constexpr RelogNodeType value = RelogNodeType::Type_RelogDirectionalType;
@@ -562,9 +560,21 @@ struct CompileTypeToRelogNodeType_<RelogNamedType>
 };
 
 template<>
-struct CompileTypeToRelogNodeType_<RelogIdentifier>
+struct CompileTypeToRelogNodeType_<RelogParameterIdentifier>
 {
-		static constexpr RelogNodeType value = RelogNodeType::Type_RelogIdentifier;
+		static constexpr RelogNodeType value = RelogNodeType::Type_RelogParameterIdentifier;
+};
+
+template<>
+struct CompileTypeToRelogNodeType_<RelogGenvarIdentifier>
+{
+		static constexpr RelogNodeType value = RelogNodeType::Type_RelogGenvarIdentifier;
+};
+
+template<>
+struct CompileTypeToRelogNodeType_<RelogEntityIdentifier>
+{
+		static constexpr RelogNodeType value = RelogNodeType::Type_RelogEntityIdentifier;
 };
 
 template<>

@@ -37,6 +37,8 @@ LIBRELOG_SYMBOL_SYMBOL_GET_TYPE_FUNCTION(RelogModule);
 
 LIBRELOG_SYMBOL_SYMBOL_GET_TYPE_FUNCTION(RelogParameter);
 
+LIBRELOG_SYMBOL_SYMBOL_GET_TYPE_FUNCTION(RelogGenvar);
+
 LIBRELOG_SYMBOL_SYMBOL_GET_TYPE_FUNCTION(RelogEntity);
 
 // clang-format off
@@ -57,8 +59,10 @@ RelogSymbolTable::getTable()
 }
 
 void
-RelogSymbolTable::insert(std::string& name, std::shared_ptr<IRelogSymbol> symbol)
+RelogSymbolTable::insert(std::shared_ptr<IRelogSymbol> symbol)
 {
+	std::string& name = symbol->m_name;
+
 	if(m_table.contains(name))
 	{
 		std::vector<std::shared_ptr<IRelogSymbol>>& vec = m_table[name];
@@ -76,8 +80,10 @@ RelogSymbolTable::insert(std::string& name, std::shared_ptr<IRelogSymbol> symbol
 }
 
 void
-RelogSymbolTable::remove(std::string& name, std::shared_ptr<IRelogSymbol> symbol)
+RelogSymbolTable::remove(std::shared_ptr<IRelogSymbol> symbol)
 {
+	std::string& name = symbol->m_name;
+
 	if(m_table.contains(name))
 	{
 		std::erase(m_table[name], symbol);

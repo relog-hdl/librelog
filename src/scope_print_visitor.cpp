@@ -46,6 +46,9 @@ RelogPrintScopeVisitor::visit(RelogScope& scope)
 		case RelogNodeType::Type_RelogStatementList:
 			m_o << "RelogStatementList";
 			break;
+		case RelogNodeType::Type_RelogGenerate:
+			m_o << "RelogGenerate";
+			break;
 		default:
 			m_o << scope_decl->getType();
 			break;
@@ -95,6 +98,9 @@ RelogPrintScopeVisitor::visit(RelogScope& scope)
 					break;
 				case RelogSymbolType::Type_RelogParameter:
 					m_o << "RelogParameter";
+					break;
+				case RelogSymbolType::Type_RelogGenvar:
+					m_o << "RelogGenvar";
 					break;
 				case RelogSymbolType::Type_RelogEntity:
 					m_o << "RelogEntity";

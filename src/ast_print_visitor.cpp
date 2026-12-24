@@ -444,7 +444,7 @@ RelogPrintNodeVisitor::visit(RelogDeclarationList& node)
 
 	pushTab();
 
-	node.getRelogType()->admit(*this);
+	node.m_type->admit(*this);
 	for(auto&& declaration : node.m_declarations)
 		declaration->admit(*this);
 
@@ -509,15 +509,15 @@ RelogPrintNodeVisitor::visit(RelogDeclarationAssignment& node)
 #pragma GCC diagnostic ignored "-Wswitch-default"
 	switch(node.m_assignment_type)
 	{
-		case RelogAssignment::AssignmentType::CONTINOUS:
+		case RelogDeclarationAssignment::AssignmentType::CONTINOUS:
 			printTabs();
 			m_o << "CONTINOUS" << '\n';
 			break;
-		case RelogAssignment::AssignmentType::BLOCKING:
+		case RelogDeclarationAssignment::AssignmentType::BLOCKING:
 			printTabs();
 			m_o << "BLOCKING" << '\n';
 			break;
-		case RelogAssignment::AssignmentType::NON_BLOCKING:
+		case RelogDeclarationAssignment::AssignmentType::NON_BLOCKING:
 			printTabs();
 			m_o << "NON_BLOCKING" << '\n';
 			break;
@@ -840,19 +840,6 @@ RelogPrintNodeVisitor::visit(RelogTernaryConditional& node)
 }
 
 void
-RelogPrintNodeVisitor::visit(RelogTypeProxy& node)
-{
-	printTabs();
-	m_o << "RelogTypeProxy" << '\n';
-
-	pushTab();
-
-	node.getRelogType()->admit(*this);
-
-	popTab();
-}
-
-void
 RelogPrintNodeVisitor::visit(RelogDirectionalType& node)
 {
 	printTabs();
@@ -994,10 +981,38 @@ RelogPrintNodeVisitor::visit(RelogNamedType& node)
 }
 
 void
-RelogPrintNodeVisitor::visit(RelogIdentifier& node)
+RelogPrintNodeVisitor::visit(RelogParameterIdentifier& node)
 {
 	printTabs();
-	m_o << "RelogIdentifier" << '\n';
+	m_o << "RelogParameterIdentifier" << '\n';
+
+	pushTab();
+
+	printTabs();
+	m_o << node.m_identifier << '\n';
+
+	popTab();
+}
+
+void
+RelogPrintNodeVisitor::visit(RelogGenvarIdentifier& node)
+{
+	printTabs();
+	m_o << "RelogGenvarIdentifier" << '\n';
+
+	pushTab();
+
+	printTabs();
+	m_o << node.m_identifier << '\n';
+
+	popTab();
+}
+
+void
+RelogPrintNodeVisitor::visit(RelogEntityIdentifier& node)
+{
+	printTabs();
+	m_o << "RelogEntityIdentifier" << '\n';
 
 	pushTab();
 

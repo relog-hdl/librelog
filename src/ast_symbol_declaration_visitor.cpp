@@ -42,11 +42,9 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleDeclara
 	// clang-format on
 
 	symbol->setDeclaration(node.m_self_ptr.lock());
-	node.m_symbol = symbol;
-
 	decl_type_node->m_symbol = symbol;
 
-	node.getSymbolTable()->insert(symbol->m_name, symbol);
+	node.getSymbolTable()->insert(symbol);
 
 	node.admitToChildren(*this);
 }
@@ -63,18 +61,16 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleDefinit
 	// clang-format on
 
 	symbol->setDeclaration(node.m_self_ptr.lock());
-	node.m_symbol = symbol;
-
 	defn_type_node->m_symbol = symbol;
 
-	node.getSymbolTable()->insert(symbol->m_name, symbol);
+	node.getSymbolTable()->insert(symbol);
 
 	node.admitToChildren(*this);
 }
 
 LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleParameterDeclaration)
 {
-	std::shared_ptr<RelogIdentifier> identifier_node = node.m_identifier;
+	std::shared_ptr<RelogParameterIdentifier> identifier_node = node.m_identifier;
 
 	// clang-format off
 	std::shared_ptr<RelogParameter> symbol
@@ -84,8 +80,6 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleParamet
 	// clang-format on
 
 	symbol->setDeclaration(node.m_self_ptr.lock());
-	node.m_symbol = symbol;
-
 	identifier_node->m_symbol = symbol;
 
 	std::shared_ptr<IRelogNode> module_node = node.m_parent_ptr.lock();
@@ -94,18 +88,20 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleParamet
 	{
 		auto&& module_decl = as_node<RelogModuleDeclaration>(module_node);
 
-		std::shared_ptr<RelogModule> module_symbol = module_decl->m_symbol;
+		std::shared_ptr<RelogModule> module_symbol
+			= as_symbol<RelogModule>(module_decl->m_decl_type->m_symbol);
 		module_symbol->m_parameters.push_back(symbol);
 	}
 	else if(module_node->getType() == RelogNodeType::Type_RelogModuleDefinition)
 	{
 		auto&& module_defn = as_node<RelogModuleDefinition>(module_node);
 
-		std::shared_ptr<RelogModule> module_symbol = module_defn->m_symbol;
+		std::shared_ptr<RelogModule> module_symbol
+			= as_symbol<RelogModule>(module_defn->m_defn_type->m_symbol);
 		module_symbol->m_parameters.push_back(symbol);
 
 		std::shared_ptr<RelogStatementList> module_body = module_defn->m_body;
-		module_body->getSymbolTable()->insert(symbol->m_name, symbol);
+		module_body->getSymbolTable()->insert(symbol);
 	}
 
 	node.admitToChildren(*this);
@@ -115,7 +111,7 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleConnect
 {
 	std::shared_ptr<RelogEntity> symbol;
 
-	std::shared_ptr<RelogIdentifier> identifier_node = node.m_identifier;
+	std::shared_ptr<RelogEntityIdentifier> identifier_node = node.m_identifier;
 	auto&& identifier = identifier_node->m_identifier;
 
 	auto&& type_node = node.m_type;
@@ -128,8 +124,6 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleConnect
 	// clang-format on
 
 	symbol->setDeclaration(node.m_self_ptr.lock());
-	node.m_symbol = symbol;
-
 	identifier_node->m_symbol = symbol;
 
 	std::shared_ptr<IRelogNode> module_node = node.m_parent_ptr.lock();
@@ -138,18 +132,20 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleConnect
 	{
 		auto&& module_decl = as_node<RelogModuleDeclaration>(module_node);
 
-		std::shared_ptr<RelogModule> module_symbol = module_decl->m_symbol;
+		std::shared_ptr<RelogModule> module_symbol
+			= as_symbol<RelogModule>(module_decl->m_decl_type->m_symbol);
 		module_symbol->m_connections.push_back(symbol);
 	}
 	else if(module_node->getType() == RelogNodeType::Type_RelogModuleDefinition)
 	{
 		auto&& module_defn = as_node<RelogModuleDefinition>(module_node);
 
-		std::shared_ptr<RelogModule> module_symbol = module_defn->m_symbol;
+		std::shared_ptr<RelogModule> module_symbol
+			= as_symbol<RelogModule>(module_defn->m_defn_type->m_symbol);
 		module_symbol->m_connections.push_back(symbol);
 
 		std::shared_ptr<RelogStatementList> module_body = module_defn->m_body;
-		module_body->getSymbolTable()->insert(symbol->m_name, symbol);
+		module_body->getSymbolTable()->insert(symbol);
 	}
 
 	node.admitToChildren(*this);
@@ -194,10 +190,43 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_FORWARDING_CHILD_FREE(Rel
 
 LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_FORWARDING(RelogRepeat);
 
-LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_FORWARDING(RelogGenerate);
+LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogGenerate)
+{
+	std::shared_ptr<RelogGenvarIdentifier> identifier_node = node.m_genvar;
 
-// TODO(Gleb Salmanov): treat module instantiation as named reference declaration
-LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_FORWARDING(RelogModuleInstantiation);
+	// clang-format off
+	std::shared_ptr<RelogGenvar> symbol = make_symbol<RelogGenvar, RelogGenvar>(
+		identifier_node->m_identifier
+	);
+	// clang-format on
+
+	symbol->setDeclaration(node.m_self_ptr.lock());
+	identifier_node->m_symbol = symbol;
+
+	node.m_body->getSymbolTable()->insert(symbol);
+
+	node.admitToChildren(*this);
+}
+
+LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleInstantiation)
+{
+	std::shared_ptr<IRelogType> type_node = node.m_module_identifier;
+	std::shared_ptr<RelogEntityIdentifier> identifier_node = node.m_instance_identifier;
+
+	// clang-format off
+	std::shared_ptr<RelogEntity> symbol = make_symbol<RelogEntity, RelogEntity>(
+		type_node,
+		identifier_node->m_identifier
+	);
+	// clang-format on
+
+	symbol->setDeclaration(node.m_self_ptr.lock());
+	identifier_node->m_symbol = symbol;
+
+	node.getSymbolTable()->insert(symbol);
+
+	node.admitToChildren(*this);
+}
 
 LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_FORWARDING(RelogModuleParameterNamed);
 
@@ -207,7 +236,7 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_FORWARDING(RelogDelayStat
 
 LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogDeclarationList)
 {
-	auto&& type_node = node.getRelogType();
+	auto&& type_node = node.m_type;
 
 	std::shared_ptr<IRelogNode> identifier_node;
 	std::shared_ptr<RelogEntity> symbol;
@@ -218,7 +247,7 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogDeclarationLi
 
 		switch(declaration->getType())
 		{
-			case RelogNodeType::Type_RelogIdentifier:
+			case RelogNodeType::Type_RelogEntityIdentifier:
 				identifier_node = declaration;
 				break;
 			case RelogNodeType::Type_RelogDeclarationAssignment:
@@ -232,9 +261,9 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogDeclarationLi
 		}
 
 		assert(identifier_node);
-		assert(identifier_node->getType() == Type_RelogIdentifier);
+		assert(identifier_node->getType() == Type_RelogEntityIdentifier);
 
-		auto&& identifier = as_node<RelogIdentifier>(identifier_node)->m_identifier;
+		auto&& identifier = as_node<RelogEntityIdentifier>(identifier_node)->m_identifier;
 
 		// clang-format off
 		symbol = make_symbol<RelogEntity, RelogEntity>(
@@ -244,9 +273,9 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogDeclarationLi
 		// clang-format on
 
 		symbol->setDeclaration(declaration);
-		as_node<RelogIdentifier>(identifier_node)->m_symbol = symbol;
+		as_node<RelogEntityIdentifier>(identifier_node)->m_symbol = symbol;
 
-		node.getSymbolTable()->insert(symbol->m_name, symbol);
+		node.getSymbolTable()->insert(symbol);
 	}
 
 	node.admitToChildren(*this);
@@ -280,11 +309,6 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_FORWARDING(RelogBinaryOpe
 
 LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_FORWARDING(RelogTernaryConditional);
 
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wunused-parameter"
-LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_FORWARDING_CHILD_FREE(RelogTypeProxy);
-#pragma GCC diagnostic pop
-
 LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_FORWARDING(RelogDirectionalType);
 
 LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_FORWARDING(RelogRangedType);
@@ -306,7 +330,17 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_FORWARDING_CHILD_FREE(Rel
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wunused-parameter"
-LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_FORWARDING_CHILD_FREE(RelogIdentifier);
+LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_FORWARDING_CHILD_FREE(RelogParameterIdentifier);
+#pragma GCC diagnostic pop
+
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunused-parameter"
+LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_FORWARDING_CHILD_FREE(RelogGenvarIdentifier);
+#pragma GCC diagnostic pop
+
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunused-parameter"
+LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_FORWARDING_CHILD_FREE(RelogEntityIdentifier);
 #pragma GCC diagnostic pop
 
 #pragma GCC diagnostic push

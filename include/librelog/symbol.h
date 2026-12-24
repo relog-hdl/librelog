@@ -5,6 +5,7 @@
 using librelog::symbol::IRelogSymbol; \
 using librelog::symbol::RelogModule; \
 using librelog::symbol::RelogParameter; \
+using librelog::symbol::RelogGenvar; \
 using librelog::symbol::RelogEntity; \
 using librelog::symbol::RelogSymbolType;
 // clang-format on
@@ -18,6 +19,8 @@ struct RelogModule;
 
 struct RelogParameter;
 
+struct RelogGenvar;
+
 struct RelogEntity;
 
 class RelogSymbolTable;
@@ -27,6 +30,7 @@ enum RelogSymbolType
 	Type_IRelogSymbol,
 	Type_RelogModule,
 	Type_RelogParameter,
+	Type_RelogGenvar,
 	Type_RelogEntity
 };
 
@@ -50,6 +54,12 @@ template<>
 struct CompileTypeToRelogSymbolType_<RelogParameter>
 {
 		static constexpr RelogSymbolType value = RelogSymbolType::Type_RelogParameter;
+};
+
+template<>
+struct CompileTypeToRelogSymbolType_<RelogGenvar>
+{
+		static constexpr RelogSymbolType value = RelogSymbolType::Type_RelogGenvar;
 };
 
 template<>

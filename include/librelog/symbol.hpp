@@ -105,10 +105,21 @@ struct RelogParameter final : public IRelogSymbol
 		using IRelogSymbol::IRelogSymbol;
 };
 
+struct RelogGenvar final : public IRelogSymbol
+{
+		LIBRELOG_SYMBOL_SYMBOL_GET_TYPE_BOILERPLATE;
+		LIBRELOG_SYMBOL_MAKE_SYMBOL_FRIEND_BOILERPLATE;
+
+	protected:
+		using IRelogSymbol::IRelogSymbol;
+};
+
 /* In Verilog, types come down to 'nets' (such as `wire`) and 'variables'
    (such as `reg`). The most natural combined term for these is 'signals'.
    Relog, however, allows C++-style named types, 'named references',
    necessitating a new comined term. This term is 'entities'.           */
+
+/* An entity always has a type. */
 
 struct RelogEntity : public IRelogSymbol
 {
@@ -142,9 +153,9 @@ class RelogSymbolTable final
 	public:
 		const std::unordered_map<std::string, std::vector<std::shared_ptr<IRelogSymbol>>>& getTable();
 
-		void insert(std::string& name, std::shared_ptr<IRelogSymbol> symbol);
+		void insert(std::shared_ptr<IRelogSymbol> symbol);
 
-		void remove(std::string& name, std::shared_ptr<IRelogSymbol> symbol);
+		void remove(std::shared_ptr<IRelogSymbol> symbol);
 
 		void reset(std::string& name);
 
