@@ -1,4 +1,4 @@
-#include "librelog/ast_symbol_declaration_visitor.hpp"
+#include "librelog/ast_name_resolution_visitor.hpp"
 
 #include "librelog/symbol.hpp"
 
@@ -7,19 +7,19 @@
 // clang-format off
 #define LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(TYPE) \
 void \
-RelogSymbolDeclarationNodeVisitor::visit(TYPE& node)
+RelogNameResolutionNodeVisitor::visit(TYPE& node)
 
 
 #define LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_FORWARDING(TYPE) \
 void \
-RelogSymbolDeclarationNodeVisitor::visit(TYPE& node) \
+RelogNameResolutionNodeVisitor::visit(TYPE& node) \
 { \
 	node.admitToChildren(*this); \
 }
 
 #define LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_FORWARDING_CHILD_FREE(TYPE) \
 void \
-RelogSymbolDeclarationNodeVisitor::visit(TYPE& node) \
+RelogNameResolutionNodeVisitor::visit(TYPE& node) \
 { \
 }
 // clang-format on

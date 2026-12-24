@@ -3,6 +3,6 @@
 namespace librelog::ast
 {
 
-class RelogSymbolDeclarationNodeVisitor;
+class RelogNameResolutionNodeVisitor;
 
 } // namespace librelog::ast

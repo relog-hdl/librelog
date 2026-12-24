@@ -1,6 +1,6 @@
 #pragma once
 
-#include "ast_symbol_declaration_visitor.hpp"
+#include "ast_name_resolution_visitor.hpp"
 
 namespace librelog::ast
 {

@@ -48,10 +48,10 @@ target_sources(${PROJECT_NAME}
 		src/location_reference.cpp
 		src/ast.cpp
 		src/ast_link_visitor.cpp
+		src/ast_name_resolution_visitor.cpp
 		src/ast_print_visitor.cpp
 		src/ast_scope_identification_visitor.cpp
 		src/ast_scope_propagation_visitor.cpp
-		src/ast_symbol_declaration_visitor.cpp
 		src/scope.cpp
 		src/scope_link_visitor.cpp
 		src/scope_print_visitor.cpp
