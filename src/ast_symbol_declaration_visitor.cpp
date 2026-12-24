@@ -32,19 +32,19 @@ USING_LIBRELOG_SYMBOL_UTILS;
 
 LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleDeclaration)
 {
-	std::shared_ptr<RelogIdentifier> identifier_node = node.m_identifier;
+	std::shared_ptr<RelogNamedType> decl_type_node = node.m_decl_type;
 
 	// clang-format off
 	std::shared_ptr<RelogModule> symbol
 		= symbol::make_symbol<RelogModule, RelogModule>(
-			identifier_node->m_identifier
+			decl_type_node->m_type_name
 		);
 	// clang-format on
 
 	symbol->setDeclaration(node.m_self_ptr.lock());
 	node.m_symbol = symbol;
 
-	identifier_node->m_symbol = symbol;
+	decl_type_node->m_symbol = symbol;
 
 	node.getSymbolTable()->insert(symbol->m_name, symbol);
 
@@ -53,19 +53,19 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleDeclara
 
 LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleDefinition)
 {
-	std::shared_ptr<RelogIdentifier> identifier_node = node.m_identifier;
+	std::shared_ptr<RelogNamedType> defn_type_node = node.m_defn_type;
 
 	// clang-format off
 	std::shared_ptr<RelogModule> symbol
 		= symbol::make_symbol<RelogModule, RelogModule>(
-			identifier_node->m_identifier
+			defn_type_node->m_type_name
 		);
 	// clang-format on
 
 	symbol->setDeclaration(node.m_self_ptr.lock());
 	node.m_symbol = symbol;
 
-	identifier_node->m_symbol = symbol;
+	defn_type_node->m_symbol = symbol;
 
 	node.getSymbolTable()->insert(symbol->m_name, symbol);
 
@@ -207,7 +207,7 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_FORWARDING(RelogDelayStat
 
 LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogDeclarationList)
 {
-	auto&& type_node = node.m_type;
+	auto&& type_node = node.getRelogType();
 
 	std::shared_ptr<IRelogNode> identifier_node;
 	std::shared_ptr<RelogEntity> symbol;
@@ -279,6 +279,11 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_FORWARDING(RelogUnaryOper
 LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_FORWARDING(RelogBinaryOperator);
 
 LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_FORWARDING(RelogTernaryConditional);
+
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunused-parameter"
+LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_FORWARDING_CHILD_FREE(RelogTypeProxy);
+#pragma GCC diagnostic pop
 
 LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_FORWARDING(RelogDirectionalType);
 

@@ -20,7 +20,7 @@ RelogPrintNodeVisitor::visit(RelogModuleDeclaration& node)
 
 	pushTab();
 
-	node.m_identifier->admit(*this);
+	node.m_decl_type->admit(*this);
 	for(auto&& parameter : node.m_parameters)
 		parameter->admit(*this);
 	for(auto&& connection : node.m_connections)
@@ -37,7 +37,7 @@ RelogPrintNodeVisitor::visit(RelogModuleDefinition& node)
 
 	pushTab();
 
-	node.m_identifier->admit(*this);
+	node.m_defn_type->admit(*this);
 	for(auto&& parameter : node.m_parameters)
 		parameter->admit(*this);
 	for(auto&& connection : node.m_connections)
@@ -444,7 +444,7 @@ RelogPrintNodeVisitor::visit(RelogDeclarationList& node)
 
 	pushTab();
 
-	node.m_type->admit(*this);
+	node.getRelogType()->admit(*this);
 	for(auto&& declaration : node.m_declarations)
 		declaration->admit(*this);
 
@@ -835,6 +835,19 @@ RelogPrintNodeVisitor::visit(RelogTernaryConditional& node)
 	node.m_condition->admit(*this);
 	node.m_if_expr->admit(*this);
 	node.m_else_expr->admit(*this);
+
+	popTab();
+}
+
+void
+RelogPrintNodeVisitor::visit(RelogTypeProxy& node)
+{
+	printTabs();
+	m_o << "RelogTypeProxy" << '\n';
+
+	pushTab();
+
+	node.getRelogType()->admit(*this);
 
 	popTab();
 }

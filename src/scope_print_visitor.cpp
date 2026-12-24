@@ -57,20 +57,20 @@ RelogPrintScopeVisitor::visit(RelogScope& scope)
 		m_o << ':';
 		m_o << ' ';
 
-		std::shared_ptr<RelogIdentifier> identifier_node = as_node<RelogModuleDeclaration>(scope_decl)->m_identifier;
-		std::string& identifier = identifier_node->m_identifier;
+		std::shared_ptr<RelogNamedType> decl_type_node = as_node<RelogModuleDeclaration>(scope_decl)->m_decl_type;
+		std::string& type_name = decl_type_node->m_type_name;
 
-		m_o << identifier;
+		m_o << type_name;
 	}
 	else if(scope_decl->getType() == RelogNodeType::Type_RelogModuleDefinition)
 	{
 		m_o << ':';
 		m_o << ' ';
 
-		std::shared_ptr<RelogIdentifier> identifier_node = as_node<RelogModuleDeclaration>(scope_decl)->m_identifier;
-		std::string& identifier = identifier_node->m_identifier;
+		std::shared_ptr<RelogNamedType> defn_type_node = as_node<RelogModuleDefinition>(scope_decl)->m_defn_type;
+		std::string& type_name = defn_type_node->m_type_name;
 
-		m_o << identifier;
+		m_o << type_name;
 	}
 
 	m_o << '\n';

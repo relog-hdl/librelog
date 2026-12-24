@@ -49,6 +49,7 @@ using librelog::ast::RelogUnaryOperator; \
 using librelog::ast::RelogBinaryOperator; \
 using librelog::ast::RelogTernaryConditional; \
 using librelog::ast::IRelogType; \
+using librelog::ast::RelogTypeProxy; \
 using librelog::ast::RelogDirectionalType; \
 using librelog::ast::RelogRangedType; \
 using librelog::ast::RelogNetType; \
@@ -161,6 +162,8 @@ struct RelogTernaryConditional;
 
 struct IRelogType;
 
+struct RelogTypeProxy;
+
 struct RelogDirectionalType;
 
 struct RelogRangedType;
@@ -229,6 +232,7 @@ enum RelogNodeType
 	Type_RelogBinaryOperator,
 	Type_RelogTernaryConditional,
 	Type_IRelogType,
+	Type_RelogTypeProxy,
 	Type_RelogDirectionalType,
 	Type_RelogRangedType,
 	Type_RelogNetType,
@@ -519,6 +523,12 @@ template<>
 struct CompileTypeToRelogNodeType_<IRelogType>
 {
 		static constexpr RelogNodeType value = RelogNodeType::Type_IRelogType;
+};
+
+template<>
+struct CompileTypeToRelogNodeType_<RelogTypeProxy>
+{
+		static constexpr RelogNodeType value = RelogNodeType::Type_RelogTypeProxy;
 };
 
 template<>

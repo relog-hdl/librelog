@@ -11,6 +11,60 @@ std::shared_ptr<IRelogNode> shared_nullptr = nullptr;
 
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(IRelogNode);
 
+void
+RelogTypeOwner::setRelogType(std::shared_ptr<IRelogType> type)
+{
+	m_type = type;
+
+	std::shared_ptr<RelogTypeProxy> proxy;
+	for(auto it = m_proxies.begin(); it != m_proxies.end();)
+	{
+		proxy = (*it).lock();
+		if(!proxy)
+			it = m_proxies.erase(it);
+		else
+		{
+			proxy->m_type = m_type;
+			++it;
+		}
+	}
+}
+
+std::shared_ptr<IRelogType>&
+RelogTypeOwner::getRelogType()
+{
+	return m_type;
+}
+
+std::shared_ptr<RelogTypeProxy>
+RelogTypeOwner::newProxyType()
+{
+	// proxy is explicitly constructed via new beacuse construtor
+	// is protected and is not friends with shared_ptr
+	RelogTypeProxy* proxy_ptr = new RelogTypeProxy(m_type);
+
+	std::shared_ptr<RelogTypeProxy> proxy{proxy_ptr};
+	proxy->m_self_ptr = proxy;
+	proxy->m_loc = m_type->m_loc;
+
+	m_proxies.push_back(proxy);
+
+	return proxy;
+}
+
+void
+RelogTypeOwner::pruneProxies()
+{
+	// clang-format off
+	std::erase_if(
+		m_proxies,
+		[](std::weak_ptr<RelogTypeProxy> proxy) {
+			return proxy.expired();
+		}
+	);
+	// clang-format on
+}
+
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(IRelogStatement);
 
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(IRelogExpression);
@@ -26,7 +80,7 @@ LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogModuleDeclaration);
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogModuleDeclaration)
 {
-	m_identifier->admit(visitor);
+	m_decl_type->admit(visitor);
 	for(auto&& parameter : m_parameters)
 		parameter->admit(visitor);
 	for(auto&& connection : m_connections)
@@ -37,11 +91,11 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogModuleDeclaration);
 
 // clang-format off
 RelogModuleDeclaration::RelogModuleDeclaration(
-	std::shared_ptr<RelogIdentifier> identifier,
+	std::shared_ptr<RelogNamedType> decl_type,
 	std::vector<std::shared_ptr<RelogModuleParameterDeclaration>> parameters,
 	std::vector<std::shared_ptr<RelogModuleConnectionDeclaration>> connections
 ) :
-	m_identifier(identifier),
+	m_decl_type(decl_type),
 	m_parameters(parameters),
 	m_connections(connections)
 // clang-format on
@@ -52,7 +106,7 @@ LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogModuleDefinition);
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogModuleDefinition)
 {
-	m_identifier->admit(visitor);
+	m_defn_type->admit(visitor);
 	for(auto&& parameter : m_parameters)
 		parameter->admit(visitor);
 	for(auto&& connection : m_connections)
@@ -64,12 +118,12 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogModuleDefinition);
 
 // clang-format off
 RelogModuleDefinition::RelogModuleDefinition(
-	std::shared_ptr<RelogIdentifier> identifier,
+	std::shared_ptr<RelogNamedType> defn_type,
 	std::vector<std::shared_ptr<RelogModuleParameterDeclaration>> parameters,
 	std::vector<std::shared_ptr<RelogModuleConnectionDeclaration>> connections,
 	std::shared_ptr<RelogStatementList> body
 ) :
-	m_identifier(identifier),
+	m_defn_type(defn_type),
 	m_parameters(parameters),
 	m_connections(connections),
 	m_body(body)
@@ -512,7 +566,7 @@ LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogDeclarationList);
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogDeclarationList)
 {
-	m_type->admit(visitor);
+	getRelogType()->admit(visitor);
 	for(auto&& declaration : m_declarations)
 		declaration->admit(visitor);
 }
@@ -524,10 +578,46 @@ RelogDeclarationList::RelogDeclarationList(
 	std::shared_ptr<IRelogType> type,
 	std::vector<std::shared_ptr<IRelogNode>> declarations
 ) :
-	m_type(type),
 	m_declarations(declarations)
 // clang-format on
 {
+	setRelogType(type);
+	setDeclarationTypeProxies();
+}
+
+void
+RelogDeclarationList::setDeclarationTypeProxies()
+{
+	std::shared_ptr<IRelogNode> declaration;
+	bool br;
+	for(auto it = m_declarations.begin(); it != m_declarations.end(); ++it)
+	{
+		br = false;
+		declaration = *it;
+
+		while(true)
+		{
+			switch(declaration->getType())
+			{
+				case RelogNodeType::Type_RelogDeclarationAssignment:
+					declaration = as_node<RelogDeclarationAssignment>(declaration)->m_lvalue;
+					break;
+				case RelogNodeType::Type_RelogModifiedValue:
+					declaration = as_node<RelogModifiedValue>(declaration)->m_value;
+					break;
+				case RelogNodeType::Type_RelogIdentifier:
+				default:
+					br = true;
+					break;
+			}
+
+			if(br)
+				break;
+		}
+
+		if(declaration->getType() == RelogNodeType::Type_RelogIdentifier)
+			as_node<RelogIdentifier>(declaration)->m_type = newProxyType();
+	}
 }
 
 // clang-format off
@@ -839,6 +929,33 @@ RelogTernaryConditional::RelogTernaryConditional(
 }
 
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(IRelogType);
+
+LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogTypeProxy);
+
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunused-parameter"
+LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogTypeProxy)
+{
+	// not admitting visitor to m_type as the node does not own it
+}
+#pragma GCC diagnostic pop
+
+LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogTypeProxy);
+
+std::shared_ptr<IRelogType>&
+RelogTypeProxy::getRelogType()
+{
+	return m_type;
+}
+
+// clang-format off
+RelogTypeProxy::RelogTypeProxy(
+	std::shared_ptr<IRelogType> type
+) :
+	m_type(type)
+// clang-format on
+{
+}
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogDirectionalType);
 

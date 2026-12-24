@@ -97,6 +97,8 @@ public: \
 	\
 	void visit(librelog::ast::RelogTernaryConditional& node) override; \
 	\
+	void visit(librelog::ast::RelogTypeProxy& node) override; \
+	\
 	void visit(librelog::ast::RelogDirectionalType& node) override; \
 	\
 	void visit(librelog::ast::RelogRangedType& node) override; \
@@ -277,6 +279,8 @@ struct IRelogNodeVisitor
 
 		virtual void visit(RelogTernaryConditional& node) = 0;
 
+		virtual void visit(RelogTypeProxy& node) = 0;
+
 		virtual void visit(RelogDirectionalType& node) = 0;
 
 		virtual void visit(RelogRangedType& node) = 0;
@@ -296,6 +300,25 @@ struct IRelogNodeVisitor
 		virtual void visit(RelogNumberReal& node) = 0;
 
 		virtual void visit(RelogString& node) = 0;
+};
+
+struct RelogTypeOwner
+{
+	public:
+		virtual ~RelogTypeOwner() = default;
+
+	private:
+		std::shared_ptr<IRelogType> m_type;
+		std::vector<std::weak_ptr<RelogTypeProxy>> m_proxies;
+
+	public:
+		void setRelogType(std::shared_ptr<IRelogType> type);
+
+		std::shared_ptr<IRelogType>& getRelogType();
+
+		std::shared_ptr<RelogTypeProxy> newProxyType();
+
+		void pruneProxies();
 };
 
 struct IRelogStatement : public IRelogNode
@@ -329,7 +352,7 @@ struct RelogModuleDeclaration final : public IRelogStatement
 		LIBRELOG_AST_NODE_MAKE_NODE_FRIEND_BOILERPLATE;
 
 	public:
-		std::shared_ptr<RelogIdentifier> m_identifier;
+		std::shared_ptr<RelogNamedType> m_decl_type;
 		std::vector<std::shared_ptr<RelogModuleParameterDeclaration>> m_parameters;
 		std::vector<std::shared_ptr<RelogModuleConnectionDeclaration>> m_connections;
 
@@ -339,7 +362,7 @@ struct RelogModuleDeclaration final : public IRelogStatement
 	protected:
 		// clang-format off
 		RelogModuleDeclaration(
-			std::shared_ptr<RelogIdentifier> identifier,
+			std::shared_ptr<RelogNamedType> decl_type,
 			std::vector<std::shared_ptr<RelogModuleParameterDeclaration>> parameters,
 			std::vector<std::shared_ptr<RelogModuleConnectionDeclaration>> connections
 		);
@@ -353,7 +376,7 @@ struct RelogModuleDefinition final : public IRelogStatement
 		LIBRELOG_AST_NODE_MAKE_NODE_FRIEND_BOILERPLATE;
 
 	public:
-		std::shared_ptr<RelogIdentifier> m_identifier;
+		std::shared_ptr<RelogNamedType> m_defn_type;
 		std::vector<std::shared_ptr<RelogModuleParameterDeclaration>> m_parameters;
 		std::vector<std::shared_ptr<RelogModuleConnectionDeclaration>> m_connections;
 		std::shared_ptr<RelogStatementList> m_body;
@@ -364,7 +387,7 @@ struct RelogModuleDefinition final : public IRelogStatement
 	protected:
 		// clang-format off
 		RelogModuleDefinition(
-			std::shared_ptr<RelogIdentifier> identifier,
+			std::shared_ptr<RelogNamedType> defn_type,
 			std::vector<std::shared_ptr<RelogModuleParameterDeclaration>> parameters,
 			std::vector<std::shared_ptr<RelogModuleConnectionDeclaration>> connections,
 			std::shared_ptr<RelogStatementList> body
@@ -816,14 +839,13 @@ struct RelogDelayStatement final : public IRelogStatement
 		// clang-format on
 };
 
-struct RelogDeclarationList final : public IRelogStatement
+struct RelogDeclarationList final : public IRelogStatement, RelogTypeOwner
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
 		LIBRELOG_AST_NODE_MAKE_NODE_FRIEND_BOILERPLATE;
 
 	public:
-		std::shared_ptr<IRelogType> m_type;
 		std::vector<std::shared_ptr<IRelogNode>> m_declarations;
 
 	protected:
@@ -833,6 +855,8 @@ struct RelogDeclarationList final : public IRelogStatement
 			std::vector<std::shared_ptr<IRelogNode>> declarations
 		);
 		// clang-format on
+
+		void setDeclarationTypeProxies();
 };
 
 struct RelogAssignmentPrototype
@@ -1201,6 +1225,39 @@ struct IRelogType : public IRelogNode
 		// category node, do not construct
 };
 
+/* With all but the following node, Relog AST expects and guarantees (despite
+   using shared pointers) a strict ownership structure: a child cannot belong
+   to multiple parents.
+
+   With types, however, this is oftentimes inconvenient: for example, with a
+   `RelogDeclarationList`, you would like children to be able to point to
+   their type, preferrably without copying it for every child.
+
+   So, to have your cake and eat it too, the following `struct` can be used.
+   It allows you to reuse existing type branches of the AST, while indicating
+   to any and all potential visitors the fact that it does not own the branch. */
+
+struct RelogTypeProxy final : public IRelogType
+{
+		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
+		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
+
+	protected:
+		std::shared_ptr<IRelogType> m_type;
+
+		friend RelogTypeOwner;
+
+	public:
+		std::shared_ptr<IRelogType>& getRelogType();
+
+	protected:
+		// clang-format off
+		RelogTypeProxy(
+			std::shared_ptr<IRelogType> type
+		);
+		// clang-format on
+};
+
 struct RelogDirectionalType final : public IRelogType
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
@@ -1315,6 +1372,9 @@ struct RelogNamedType final : public IRelogType
 	public:
 		std::string m_type_name;
 
+	public:
+		std::shared_ptr<librelog::symbol::IRelogSymbol> m_symbol;
+
 	protected:
 		// clang-format off
 		RelogNamedType(
@@ -1333,6 +1393,7 @@ struct RelogIdentifier final : public IRelogExpression
 		std::string m_identifier;
 
 	public:
+		std::shared_ptr<IRelogType> m_type;
 		std::shared_ptr<librelog::symbol::IRelogSymbol> m_symbol;
 
 	protected:
