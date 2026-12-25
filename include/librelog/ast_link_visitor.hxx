@@ -2,13 +2,20 @@
 
 #include "ast_link_visitor.hpp"
 
+#include <cassert>
+
 namespace librelog::ast
 {
 
 inline void
 RelogLinkNodeVisitor::pushStack(IRelogNode& node)
 {
-	m_link_stack.push(node.m_self_ptr.lock());
+	std::shared_ptr<IRelogNode> node_ptr = node.m_self_ptr.lock();
+
+	// a valid node will always have a valid self_ptr
+	assert(node_ptr);
+
+	m_link_stack.push(node_ptr);
 }
 
 inline void

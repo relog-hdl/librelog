@@ -157,8 +157,6 @@ librelog::ast::TYPE::getType() const \
 namespace librelog::ast
 {
 
-extern std::shared_ptr<IRelogNode> shared_nullptr;
-
 template<typename NodeType, typename PtrNodeType = IRelogNode, typename... Args>
 std::shared_ptr<PtrNodeType>
 make_node(LocationReference loc, Args&&... args);

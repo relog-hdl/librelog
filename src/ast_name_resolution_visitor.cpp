@@ -41,7 +41,12 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleDeclara
 		);
 	// clang-format on
 
-	symbol->setDeclaration(node.m_self_ptr.lock());
+	std::shared_ptr<IRelogNode> node_ptr = node.m_self_ptr.lock();
+
+	// a valid node will always have a valid self_ptr
+	assert(node_ptr);
+
+	symbol->setDeclaration(node_ptr);
 	decl_type_node->m_symbol = symbol;
 
 	node.getSymbolTable()->insert(symbol);
@@ -60,7 +65,12 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleDefinit
 		);
 	// clang-format on
 
-	symbol->setDeclaration(node.m_self_ptr.lock());
+	std::shared_ptr<IRelogNode> node_ptr = node.m_self_ptr.lock();
+
+	// a valid node will always have a valid self_ptr
+	assert(node_ptr);
+
+	symbol->setDeclaration(node_ptr);
 	defn_type_node->m_symbol = symbol;
 
 	node.getSymbolTable()->insert(symbol);
@@ -79,10 +89,18 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleParamet
 		);
 	// clang-format on
 
-	symbol->setDeclaration(node.m_self_ptr.lock());
+	std::shared_ptr<IRelogNode> node_ptr = node.m_self_ptr.lock();
+
+	// a valid node will always have a valid self_ptr
+	assert(node_ptr);
+
+	symbol->setDeclaration(node_ptr);
 	identifier_node->m_symbol = symbol;
 
 	std::shared_ptr<IRelogNode> module_node = node.m_parent_ptr.lock();
+
+	// in a valid tree, RelogModuleParameterDeclaration always has a parent
+	assert(module_node);
 
 	if(module_node->getType() == RelogNodeType::Type_RelogModuleDeclaration)
 	{
@@ -123,10 +141,18 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleConnect
 	);
 	// clang-format on
 
-	symbol->setDeclaration(node.m_self_ptr.lock());
+	std::shared_ptr<IRelogNode> node_ptr = node.m_self_ptr.lock();
+
+	// a valid node will always have a valid self_ptr
+	assert(node_ptr);
+
+	symbol->setDeclaration(node_ptr);
 	identifier_node->m_symbol = symbol;
 
 	std::shared_ptr<IRelogNode> module_node = node.m_parent_ptr.lock();
+
+	// in a valid tree, RelogModuleParameterDeclaration always has a parent
+	assert(module_node);
 
 	if(module_node->getType() == RelogNodeType::Type_RelogModuleDeclaration)
 	{
@@ -200,7 +226,12 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogGenerate)
 	);
 	// clang-format on
 
-	symbol->setDeclaration(node.m_self_ptr.lock());
+	std::shared_ptr<IRelogNode> node_ptr = node.m_self_ptr.lock();
+
+	// a valid node will always have a valid self_ptr
+	assert(node_ptr);
+
+	symbol->setDeclaration(node_ptr);
 	identifier_node->m_symbol = symbol;
 
 	node.m_body->getSymbolTable()->insert(symbol);
@@ -220,7 +251,12 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleInstant
 	);
 	// clang-format on
 
-	symbol->setDeclaration(node.m_self_ptr.lock());
+	std::shared_ptr<IRelogNode> node_ptr = node.m_self_ptr.lock();
+
+	// a valid node will always have a valid self_ptr
+	assert(node_ptr);
+
+	symbol->setDeclaration(node_ptr);
 	identifier_node->m_symbol = symbol;
 
 	node.getSymbolTable()->insert(symbol);

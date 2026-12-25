@@ -7,8 +7,6 @@
 namespace librelog::ast
 {
 
-std::shared_ptr<IRelogNode> shared_nullptr = nullptr;
-
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(IRelogNode);
 
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(IRelogStatement);

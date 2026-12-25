@@ -25,12 +25,14 @@ RelogLinkNodeVisitor::visit(TYPE& node) \
 namespace librelog::ast
 {
 
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunused-parameter"
 void
 RelogLinkNodeVisitor::linkRoot(IRelogNode& node)
 {
 	assert(m_link_stack.empty());
-	node.m_parent_ptr = shared_nullptr;
 }
+#pragma GCC diagnostic pop
 
 void
 RelogLinkNodeVisitor::link(IRelogNode& node)

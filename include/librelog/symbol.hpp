@@ -35,8 +35,6 @@ librelog::symbol::TYPE::getType() const \
 namespace librelog::symbol
 {
 
-extern std::shared_ptr<RelogSymbolTable> shared_nullptr_table;
-
 template<typename SymbolType, typename PtrSymbolType = IRelogSymbol, typename... Args>
 std::shared_ptr<PtrSymbolType>
 make_symbol(Args&&... args);
@@ -117,7 +115,7 @@ struct RelogGenvar final : public IRelogSymbol
 /* In Verilog, types come down to 'nets' (such as `wire`) and 'variables'
    (such as `reg`). The most natural combined term for these is 'signals'.
    Relog, however, allows C++-style named types, 'named references',
-   necessitating a new comined term. This term is 'entities'.           */
+   necessitating a new combined term. This term is 'entities'.           */
 
 /* An entity always has a type. */
 

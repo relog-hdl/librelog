@@ -4,6 +4,8 @@
 #include "librelog/scope.hpp"
 #include "librelog/symbol.hpp"
 
+#include <cassert>
+
 namespace librelog::scope
 {
 
@@ -29,10 +31,14 @@ RelogPrintScopeVisitor::visit(RelogScope& scope)
 
 	m_o << "scope";
 
-	auto&& scope_decl = scope.m_declaration.lock();
+	std::shared_ptr<IRelogNode> declaration = scope.m_declaration.lock();
+
+	// a valid scope should always have a valid declaration node pointer
+	// (what is even the point of a scope that does not have a declaration node?)
+	assert(declaration);
 
 	m_o << '<';
-	switch(scope_decl->getType())
+	switch(declaration->getType())
 	{
 		case RelogNodeType::Type_RelogModuleDeclaration:
 			m_o << "RelogModuleDeclaration";
@@ -50,27 +56,27 @@ RelogPrintScopeVisitor::visit(RelogScope& scope)
 			m_o << "RelogGenerate";
 			break;
 		default:
-			m_o << scope_decl->getType();
+			m_o << declaration->getType();
 			break;
 	}
 	m_o << '>';
 
-	if(scope_decl->getType() == RelogNodeType::Type_RelogModuleDeclaration)
+	if(declaration->getType() == RelogNodeType::Type_RelogModuleDeclaration)
 	{
 		m_o << ':';
 		m_o << ' ';
 
-		std::shared_ptr<RelogNamedType> decl_type_node = as_node<RelogModuleDeclaration>(scope_decl)->m_decl_type;
+		std::shared_ptr<RelogNamedType> decl_type_node = as_node<RelogModuleDeclaration>(declaration)->m_decl_type;
 		std::string& type_name = decl_type_node->m_type_name;
 
 		m_o << type_name;
 	}
-	else if(scope_decl->getType() == RelogNodeType::Type_RelogModuleDefinition)
+	else if(declaration->getType() == RelogNodeType::Type_RelogModuleDefinition)
 	{
 		m_o << ':';
 		m_o << ' ';
 
-		std::shared_ptr<RelogNamedType> defn_type_node = as_node<RelogModuleDefinition>(scope_decl)->m_defn_type;
+		std::shared_ptr<RelogNamedType> defn_type_node = as_node<RelogModuleDefinition>(declaration)->m_defn_type;
 		std::string& type_name = defn_type_node->m_type_name;
 
 		m_o << type_name;

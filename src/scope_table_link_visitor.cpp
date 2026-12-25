@@ -6,9 +6,7 @@ namespace librelog::scope
 void
 RelogTableLinkScopeVisitor::link(RelogScope& scope)
 {
-	if(m_symbol_table_stack.empty())
-		scope.m_symbol_table->m_superior_ptr = librelog::symbol::shared_nullptr_table;
-	else
+	if(!m_symbol_table_stack.empty())
 		scope.m_symbol_table->m_superior_ptr = m_symbol_table_stack.top();
 }
 

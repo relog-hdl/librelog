@@ -3,11 +3,10 @@
 #include "librelog/ast.hpp"
 
 #include <algorithm>
+#include <cassert>
 
 namespace librelog::symbol
 {
-
-std::shared_ptr<RelogSymbolTable> shared_nullptr_table = nullptr;
 
 LIBRELOG_SYMBOL_SYMBOL_GET_TYPE_FUNCTION(IRelogSymbol);
 
@@ -61,6 +60,11 @@ RelogSymbolTable::getTable()
 void
 RelogSymbolTable::insert(std::shared_ptr<IRelogSymbol> symbol)
 {
+	std::shared_ptr<RelogSymbolTable> symbol_table_ptr = m_self_ptr.lock();
+
+	// a valid symbol table will always have a valid self_ptr
+	assert(symbol_table_ptr);
+
 	std::string& name = symbol->m_name;
 
 	if(m_table.contains(name))
@@ -69,13 +73,13 @@ RelogSymbolTable::insert(std::shared_ptr<IRelogSymbol> symbol)
 		if(std::find(vec.begin(), vec.end(), symbol) == vec.end())
 		{
 			vec.push_back(symbol);
-			symbol->setContainer(m_self_ptr.lock());
+			symbol->setContainer(symbol_table_ptr);
 		}
 	}
 	else
 	{
 		m_table[name] = std::vector<std::shared_ptr<IRelogSymbol>>{symbol};
-		symbol->setContainer(m_self_ptr.lock());
+		symbol->setContainer(symbol_table_ptr);
 	}
 }
 
@@ -87,7 +91,7 @@ RelogSymbolTable::remove(std::shared_ptr<IRelogSymbol> symbol)
 	if(m_table.contains(name))
 	{
 		std::erase(m_table[name], symbol);
-		symbol->setContainer(shared_nullptr_table);
+		symbol->setContainer(std::shared_ptr<RelogSymbolTable>{});
 	}
 }
 
@@ -97,7 +101,7 @@ RelogSymbolTable::reset(std::string& name)
 	if(m_table.contains(name))
 	{
 		for(auto&& symbol : m_table[name])
-			symbol->setContainer(shared_nullptr_table);
+			symbol->setContainer(std::shared_ptr<RelogSymbolTable>{});
 	}
 
 	m_table.erase(name);
@@ -159,7 +163,9 @@ RelogSymbolTable::Iterator::skipInvalid()
 		break;
 
 climb_hierarchy:
-		m_current_table = m_local ? shared_nullptr_table : m_current_table->m_superior_ptr.lock();
+		// allowing a locked m_superior_ptr to live on without a check is fine here
+		// because it will be checked before next loop iteration and later on for iterator validation
+		m_current_table = m_local ? std::shared_ptr<RelogSymbolTable>{} : m_current_table->m_superior_ptr.lock();
 		m_index = 0;
 	}
 }
@@ -167,7 +173,12 @@ climb_hierarchy:
 RelogSymbolTable::Iterator
 RelogSymbolTable::lookup(std::string& name, bool local)
 {
-	return Iterator(m_self_ptr.lock(), name, local);
+	std::shared_ptr<RelogSymbolTable> symbol_table_ptr = m_self_ptr.lock();
+
+	// a valid symbol table will always have a valid self_ptr
+	assert(symbol_table_ptr);
+
+	return Iterator(symbol_table_ptr, name, local);
 }
 
 RelogSymbolTable::Iterator

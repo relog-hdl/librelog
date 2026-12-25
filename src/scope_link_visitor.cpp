@@ -6,9 +6,7 @@ namespace librelog::scope
 void
 RelogLinkScopeVisitor::link(RelogScope& scope)
 {
-	if(m_link_stack.empty())
-		scope.m_parent_ptr = librelog::scope::shared_nullptr;
-	else
+	if(!m_link_stack.empty())
 		scope.m_parent_ptr = m_link_stack.top();
 }
 

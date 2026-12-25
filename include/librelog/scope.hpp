@@ -50,8 +50,6 @@ librelog::scope::TYPE::getType() const \
 namespace librelog::scope
 {
 
-extern std::shared_ptr<RelogScope> shared_nullptr;
-
 template<typename ScopeType, typename PtrScopeType = RelogScope, typename... Args>
 std::shared_ptr<PtrScopeType>
 make_scope(Args&&... args);
