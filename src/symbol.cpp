@@ -122,13 +122,13 @@ RelogSymbolTable::Iterator::Iterator(
 }
 
 RelogSymbolTable::Iterator::reference
-RelogSymbolTable::Iterator::operator*() const
+RelogSymbolTable::Iterator::operator*()
 {
 	return m_current_table->m_table[m_name][m_index];
 }
 
 RelogSymbolTable::Iterator::pointer
-RelogSymbolTable::Iterator::operator->() const
+RelogSymbolTable::Iterator::operator->()
 {
 	return &m_current_table->m_table[m_name][m_index];
 }

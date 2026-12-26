@@ -173,9 +173,9 @@ class RelogSymbolTable final
 
 				explicit Iterator(std::shared_ptr<RelogSymbolTable> table, std::string& name, bool local);
 
-				reference operator*() const;
+				reference operator*();
 
-				pointer operator->() const;
+				pointer operator->();
 
 				Iterator& operator++();
 
