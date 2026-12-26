@@ -330,25 +330,32 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogDeclarationLi
 {
 	auto&& type_node = node.m_type;
 
+	bool br;
 	std::shared_ptr<IRelogNode> identifier_node;
 	std::shared_ptr<RelogEntity> symbol;
 
 	for(auto&& declaration : node.m_declarations)
 	{
-		identifier_node = nullptr;
+		identifier_node = declaration;
 
-		switch(declaration->getType())
+		br = false;
+		while(true)
 		{
-			case RelogNodeType::Type_RelogEntityIdentifier:
-				identifier_node = declaration;
-				break;
-			case RelogNodeType::Type_RelogDeclarationAssignment:
-				identifier_node = as_node<RelogDeclarationAssignment>(declaration)->m_lvalue;
-				break;
-			case RelogNodeType::Type_RelogModifiedValue:
-				identifier_node = as_node<RelogModifiedValue>(declaration)->m_value;
-				break;
-			default:
+			switch(identifier_node->getType())
+			{
+				case RelogNodeType::Type_RelogDeclarationAssignment:
+					identifier_node = as_node<RelogDeclarationAssignment>(identifier_node)->m_lvalue;
+					break;
+				case RelogNodeType::Type_RelogModifiedValue:
+					identifier_node = as_node<RelogModifiedValue>(identifier_node)->m_value;
+					break;
+				case RelogNodeType::Type_RelogEntityIdentifier:
+				default:
+					br = true;
+					break;
+			}
+
+			if(br)
 				break;
 		}
 
