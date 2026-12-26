@@ -30,6 +30,15 @@ namespace librelog::ast
 USING_LIBRELOG_SYMBOL_SYMBOLS;
 USING_LIBRELOG_SYMBOL_UTILS;
 
+// clang-format off
+RelogNameResolutionNodeVisitor::RelogNameResolutionNodeVisitor(
+	ErrorHandler<DetailedError<NameResolutionNodeVisitorError>> err_handler
+) :
+	m_err_handler(std::move(err_handler))
+// clang-format on
+{
+}
+
 LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleDeclaration)
 {
 	std::shared_ptr<RelogNamedType> decl_type_node = node.m_decl_type;

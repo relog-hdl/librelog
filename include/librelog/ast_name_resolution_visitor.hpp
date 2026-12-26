@@ -3,6 +3,7 @@
 #include "ast_name_resolution_visitor.h"
 
 #include "ast.hpp"
+#include "error_handler.hpp"
 
 namespace librelog::ast
 {
@@ -10,6 +11,25 @@ namespace librelog::ast
 class RelogNameResolutionNodeVisitor final : public IRelogNodeVisitor
 {
 		LIBRELOG_AST_VISITOR_VISIT_BOILERPLATE;
+
+	public:
+		enum NameResolutionNodeVisitorError
+		{
+			IDENTIFIER_REDECLARATION
+		};
+
+	protected:
+		ErrorHandler<DetailedError<NameResolutionNodeVisitorError>> m_err_handler;
+
+	public:
+		// clang-format off
+		RelogNameResolutionNodeVisitor(
+			ErrorHandler<DetailedError<NameResolutionNodeVisitorError>> err_handler
+		);
+		// clang-format on
+
+	protected:
+		bool checkIdentifierAvailability(IRelogNode& node, std::string& identifier);
 };
 
 } // namespace librelog::ast
