@@ -8,6 +8,7 @@
 
 #include <memory>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 // clang-format off
@@ -173,6 +174,8 @@ class RelogSymbolTable final
 
 				explicit Iterator(std::shared_ptr<RelogSymbolTable> table, std::string& name, bool local);
 
+				explicit Iterator(std::shared_ptr<RelogSymbolTable> table, std::string& name, std::unordered_set<RelogSymbolType> filters, bool local);
+
 				reference operator*();
 
 				pointer operator->();
@@ -186,12 +189,19 @@ class RelogSymbolTable final
 				{
 					if(!lhs.m_current_table && !rhs.m_current_table)
 						return true;
-					return lhs.m_name == rhs.m_name && lhs.m_current_table == rhs.m_current_table && lhs.m_index == rhs.m_index;
+					return lhs.m_name == rhs.m_name
+						   && lhs.m_current_table == rhs.m_current_table
+						   && lhs.m_index == rhs.m_index
+						   && lhs.m_local == rhs.m_local
+						   && lhs.m_filter == rhs.m_filter
+						   && lhs.m_filters == rhs.m_filters;
 				}
 
 			protected:
 				std::string m_name;
+				std::unordered_set<RelogSymbolType> m_filters;
 				bool m_local;
+				bool m_filter = false;
 
 			protected:
 				std::shared_ptr<RelogSymbolTable> m_current_table = nullptr;
@@ -201,6 +211,8 @@ class RelogSymbolTable final
 		};
 
 		Iterator lookup(std::string& name, bool local = false);
+
+		Iterator lookup(std::string& name, std::unordered_set<RelogSymbolType> filters, bool local = false);
 
 		Iterator end();
 

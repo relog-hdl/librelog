@@ -121,6 +121,23 @@ RelogSymbolTable::Iterator::Iterator(
 	skipInvalid();
 }
 
+// clang-format off
+RelogSymbolTable::Iterator::Iterator(
+	std::shared_ptr<RelogSymbolTable> table,
+	std::string& name,
+	std::unordered_set<RelogSymbolType> filters,
+	bool local
+) :
+	m_name(name),
+	m_filters(std::move(filters)),
+	m_local(local),
+	m_filter(true),
+	m_current_table(std::move(table))
+// clang-format on
+{
+	skipInvalid();
+}
+
 RelogSymbolTable::Iterator::reference
 RelogSymbolTable::Iterator::operator*()
 {
@@ -160,6 +177,15 @@ RelogSymbolTable::Iterator::skipInvalid()
 		if(m_index >= m_current_table->m_table[m_name].size())
 			goto climb_hierarchy;
 
+		if(m_filter)
+		{
+			if(!m_filters.contains(m_current_table->m_table[m_name][m_index]->getType()))
+			{
+				m_index += 1;
+				continue;
+			}
+		}
+
 		break;
 
 climb_hierarchy:
@@ -179,6 +205,17 @@ RelogSymbolTable::lookup(std::string& name, bool local)
 	assert(symbol_table_ptr);
 
 	return Iterator(symbol_table_ptr, name, local);
+}
+
+RelogSymbolTable::Iterator
+RelogSymbolTable::lookup(std::string& name, std::unordered_set<RelogSymbolType> filters, bool local)
+{
+	std::shared_ptr<RelogSymbolTable> symbol_table_ptr = m_self_ptr.lock();
+
+	// a valid symbol table will always have a valid self_ptr
+	assert(symbol_table_ptr);
+
+	return Iterator(symbol_table_ptr, name, std::move(filters), local);
 }
 
 RelogSymbolTable::Iterator
