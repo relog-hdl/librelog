@@ -839,6 +839,16 @@ RelogPrintNodeVisitor::visit(RelogTernaryConditional& node)
 	popTab();
 }
 
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunused-parameter"
+void
+RelogPrintNodeVisitor::visit(RelogMagicType& node)
+{
+	printTabs();
+	m_o << "RelogMagicType" << '\n';
+}
+#pragma GCC diagnostic pop
+
 void
 RelogPrintNodeVisitor::visit(RelogDirectionalType& node)
 {

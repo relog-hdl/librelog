@@ -97,6 +97,8 @@ public: \
 	\
 	void visit(librelog::ast::RelogTernaryConditional& node) override; \
 	\
+	void visit(librelog::ast::RelogMagicType& node) override; \
+	\
 	void visit(librelog::ast::RelogDirectionalType& node) override; \
 	\
 	void visit(librelog::ast::RelogRangedType& node) override; \
@@ -278,6 +280,8 @@ struct IRelogNodeVisitor
 		virtual void visit(RelogBinaryOperator& node) = 0;
 
 		virtual void visit(RelogTernaryConditional& node) = 0;
+
+		virtual void visit(RelogMagicType& node) = 0;
 
 		virtual void visit(RelogDirectionalType& node) = 0;
 
@@ -1207,6 +1211,16 @@ struct IRelogType : public IRelogNode
 	protected:
 		IRelogType() = default;
 		// category node, do not construct
+};
+
+struct RelogMagicType final : public IRelogType
+{
+		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
+		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
+		LIBRELOG_AST_NODE_MAKE_NODE_FRIEND_BOILERPLATE;
+
+	protected:
+		RelogMagicType() = default;
 };
 
 struct RelogDirectionalType final : public IRelogType

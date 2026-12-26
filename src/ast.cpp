@@ -848,6 +848,17 @@ RelogTernaryConditional::RelogTernaryConditional(
 
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(IRelogType);
 
+LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogMagicType);
+
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunused-parameter"
+LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogMagicType)
+{
+}
+#pragma GCC diagnostic pop
+
+LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogMagicType);
+
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogDirectionalType);
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogDirectionalType)
