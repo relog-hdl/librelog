@@ -55,6 +55,7 @@ using librelog::ast::RelogRangedType; \
 using librelog::ast::RelogNetType; \
 using librelog::ast::RelogVariableType; \
 using librelog::ast::RelogNamedType; \
+using librelog::ast::RelogAmbiguousIdentifier; \
 using librelog::ast::RelogParameterIdentifier; \
 using librelog::ast::RelogGenvarIdentifier; \
 using librelog::ast::RelogEntityIdentifier; \
@@ -176,6 +177,8 @@ struct RelogVariableType;
 
 struct RelogNamedType;
 
+struct RelogAmbiguousIdentifier;
+
 struct RelogParameterIdentifier;
 
 struct RelogGenvarIdentifier;
@@ -244,6 +247,7 @@ enum RelogNodeType
 	Type_RelogNetType,
 	Type_RelogVariableType,
 	Type_RelogNamedType,
+	Type_RelogAmbiguousIdentifier,
 	Type_RelogParameterIdentifier,
 	Type_RelogGenvarIdentifier,
 	Type_RelogEntityIdentifier,
@@ -567,6 +571,12 @@ template<>
 struct CompileTypeToRelogNodeType_<RelogNamedType>
 {
 		static constexpr RelogNodeType value = RelogNodeType::Type_RelogNamedType;
+};
+
+template<>
+struct CompileTypeToRelogNodeType_<RelogAmbiguousIdentifier>
+{
+		static constexpr RelogNodeType value = RelogNodeType::Type_RelogAmbiguousIdentifier;
 };
 
 template<>

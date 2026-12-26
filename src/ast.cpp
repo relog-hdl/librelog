@@ -1028,6 +1028,30 @@ RelogNamedType::RelogNamedType(
 {
 }
 
+LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogAmbiguousIdentifier);
+
+LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogAmbiguousIdentifier)
+{
+	m_type->admit(visitor);
+}
+
+LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogAmbiguousIdentifier);
+
+LIBRELOG_AST_EXPRESSION_GET_EXPR_TYPE_FUNCTION_HEADER(RelogAmbiguousIdentifier)
+{
+	return m_type;
+}
+
+// clang-format off
+RelogAmbiguousIdentifier::RelogAmbiguousIdentifier(
+	std::string identifier
+) :
+	m_identifier(identifier)
+// clang-format on
+{
+	m_type = make_node<RelogMagicType, IRelogType>(m_loc);
+}
+
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogParameterIdentifier);
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogParameterIdentifier)

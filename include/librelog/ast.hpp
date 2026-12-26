@@ -109,6 +109,8 @@ public: \
 	\
 	void visit(librelog::ast::RelogNamedType& node) override; \
 	\
+	void visit(librelog::ast::RelogAmbiguousIdentifier& node) override; \
+	\
 	void visit(librelog::ast::RelogParameterIdentifier& node) override; \
 	\
 	void visit(librelog::ast::RelogGenvarIdentifier& node) override; \
@@ -300,6 +302,8 @@ struct IRelogNodeVisitor
 		virtual void visit(RelogVariableType& node) = 0;
 
 		virtual void visit(RelogNamedType& node) = 0;
+
+		virtual void visit(RelogAmbiguousIdentifier& node) = 0;
 
 		virtual void visit(RelogParameterIdentifier& node) = 0;
 
@@ -1376,6 +1380,26 @@ struct RelogNamedType final : public IRelogType
 		// clang-format off
 		RelogNamedType(
 			std::string type_name
+		);
+		// clang-format on
+};
+
+struct RelogAmbiguousIdentifier final : public IRelogExpression
+{
+		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
+		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
+		LIBRELOG_AST_NODE_MAKE_NODE_FRIEND_BOILERPLATE;
+		LIBRELOG_AST_EXPRESSION_GET_EXPR_TYPE_BOILERPLATE;
+
+	public:
+		std::string m_identifier;
+
+		std::shared_ptr<IRelogType> m_type;
+
+	protected:
+		// clang-format off
+		RelogAmbiguousIdentifier(
+			std::string identifier
 		);
 		// clang-format on
 };

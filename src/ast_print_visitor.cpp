@@ -991,6 +991,20 @@ RelogPrintNodeVisitor::visit(RelogNamedType& node)
 }
 
 void
+RelogPrintNodeVisitor::visit(RelogAmbiguousIdentifier& node)
+{
+	printTabs();
+	m_o << "RelogAmbiguousIdentifier" << '\n';
+
+	pushTab();
+
+	printTabs();
+	m_o << node.m_identifier << '\n';
+
+	popTab();
+}
+
+void
 RelogPrintNodeVisitor::visit(RelogParameterIdentifier& node)
 {
 	printTabs();
