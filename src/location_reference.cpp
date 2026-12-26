@@ -9,9 +9,11 @@
 namespace librelog
 {
 
+Interner<std::string> fnmgr{};
+
 // clang-format off
 PositionReference::PositionReference(
-	std::string filename_,
+	const std::string* filename_,
 	int line_,
 	int column_
 ) :
@@ -23,9 +25,22 @@ PositionReference::PositionReference(
 }
 
 // clang-format off
+PositionReference::PositionReference(
+	std::string filename_,
+	int line_,
+	int column_
+) :
+	filename(fnmgr.enpool(filename_)),
+	line(line_),
+	column(column_)
+// clang-format on
+{
+}
+
+// clang-format off
 void
 PositionReference::initialize(
-	std::string filename_,
+	const std::string* filename_,
 	int line_,
 	int column_
 )
@@ -55,7 +70,7 @@ PositionReference::columns(int count)
 std::string
 PositionReference::string() const
 {
-	return std::format("{}:{}.{}", filename, line, column);
+	return std::format("{}:{}.{}", *filename, line, column);
 }
 
 // clang-format off
@@ -81,12 +96,24 @@ LocationReference::LocationReference(
 
 // clang-format off
 LocationReference::LocationReference(
-	std::string filename,
+	const std::string* filename,
 	int line,
 	int column
 ) :
 	begin(filename, line, column),
 	end(filename, line, column)
+// clang-format on
+{
+}
+
+// clang-format off
+LocationReference::LocationReference(
+	std::string filename,
+	int line,
+	int column
+) :
+	begin(fnmgr.enpool(filename), line, column),
+	end(fnmgr.enpool(filename), line, column)
 // clang-format on
 {
 }
@@ -104,7 +131,7 @@ LocationReference::LocationReference(
 // clang-format off
 void
 LocationReference::initialize(
-	std::string filename,
+	const std::string* filename,
 	int line,
 	int column
 )
@@ -194,7 +221,7 @@ LocationReference::string() const
 
 	str = begin.string();
 	if(begin.filename != end.filename)
-		str.append(std::format("-{}:{}.{}", end.filename, end.line, end.column));
+		str.append(std::format("-{}:{}.{}", *end.filename, end.line, end.column));
 	else if(begin.line < end.line)
 		str.append(std::format("-{}.{}", end.line, end.column));
 	else if(begin.column < end_col)

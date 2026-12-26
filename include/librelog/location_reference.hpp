@@ -6,6 +6,8 @@
 
 #pragma once
 
+#include <librelog/interner.hpp>
+
 #include <iostream>
 #include <memory>
 #include <string>
@@ -13,14 +15,24 @@
 namespace librelog
 {
 
+extern Interner<std::string> fnmgr;
+
 class PositionReference final
 {
 	public:
-		std::string filename;
+		const std::string* filename;
 		int line;
 		int column;
 
 	public:
+		// clang-format off
+		explicit PositionReference(
+			const std::string* filename_,
+			int line_ = 1,
+			int column_ = 1
+		);
+		// clang-format on
+
 		// clang-format off
 		explicit PositionReference(
 			std::string filename_,
@@ -31,7 +43,7 @@ class PositionReference final
 
 		// clang-format off
 		void initialize(
-			std::string filename_,
+			const std::string* filename_,
 			int line_ = 1,
 			int column_ = 1
 		);
@@ -87,6 +99,14 @@ class LocationReference final
 
 		// clang-format off
 		explicit LocationReference(
+			const std::string* filename,
+			int line = 1,
+			int column = 1
+		);
+		// clang-format on
+
+		// clang-format off
+		explicit LocationReference(
 			std::string filename = "",
 			int line = 1,
 			int column = 1
@@ -101,7 +121,7 @@ class LocationReference final
 
 		// clang-format off
 		void initialize(
-			std::string filename,
+			const std::string* filename,
 			int line = 1,
 			int column = 1
 		);
