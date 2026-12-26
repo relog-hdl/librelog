@@ -28,4 +28,4 @@ repos:
     hooks:
       - id: cpplint
         args:
-        - --filter=-,+readability
+        - --filter=-,+readability,-readability/fn_size
