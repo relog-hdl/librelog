@@ -434,17 +434,77 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_FORWARDING_CHILD_FREE(Rel
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wunused-parameter"
-LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_FORWARDING_CHILD_FREE(RelogParameterIdentifier);
+LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogParameterIdentifier)
+{
+	if(!node.m_symbol)
+	{
+		std::shared_ptr<RelogSymbolTable> table = node.getSymbolTable();
+
+		// clang-format off
+		RelogSymbolTable::Iterator it = table->lookup(
+			node.m_identifier,
+			std::unordered_set<RelogSymbolType>{
+				RelogSymbolType::Type_RelogParameter
+			}
+		);
+		// clang-format on
+
+		if(it == table->end())
+			return;
+
+		node.m_symbol = as_symbol<RelogParameter>(*it);
+	}
+}
 #pragma GCC diagnostic pop
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wunused-parameter"
-LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_FORWARDING_CHILD_FREE(RelogGenvarIdentifier);
+LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogGenvarIdentifier)
+{
+	if(!node.m_symbol)
+	{
+		std::shared_ptr<RelogSymbolTable> table = node.getSymbolTable();
+
+		// clang-format off
+		RelogSymbolTable::Iterator it = table->lookup(
+			node.m_identifier,
+			std::unordered_set<RelogSymbolType>{
+				RelogSymbolType::Type_RelogGenvar
+			}
+		);
+		// clang-format on
+
+		if(it == table->end())
+			return;
+
+		node.m_symbol = as_symbol<RelogGenvar>(*it);
+	}
+}
 #pragma GCC diagnostic pop
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wunused-parameter"
-LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_FORWARDING_CHILD_FREE(RelogEntityIdentifier);
+LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogEntityIdentifier)
+{
+	if(!node.m_symbol)
+	{
+		std::shared_ptr<RelogSymbolTable> table = node.getSymbolTable();
+
+		// clang-format off
+		RelogSymbolTable::Iterator it = table->lookup(
+			node.m_identifier,
+			std::unordered_set<RelogSymbolType>{
+				RelogSymbolType::Type_RelogEntity
+			}
+		);
+		// clang-format on
+
+		if(it == table->end())
+			return;
+
+		node.m_symbol = as_symbol<RelogEntity>(*it);
+	}
+}
 #pragma GCC diagnostic pop
 
 #pragma GCC diagnostic push
