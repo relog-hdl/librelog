@@ -553,7 +553,7 @@ RelogPrintNodeVisitor::visit(RelogPartSelect& node)
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wswitch-default"
-	switch(node.m_type)
+	switch(node.m_part_select_type)
 	{
 		case RelogPartSelect::PartSelectType::BASE_ASCENDING:
 			printTabs();

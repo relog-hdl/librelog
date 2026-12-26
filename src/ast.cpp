@@ -1,6 +1,7 @@
 #include "librelog/ast.hpp"
 
 #include "librelog/scope.hpp"
+#include "librelog/symbol.hpp"
 
 #include <cassert>
 
@@ -612,9 +613,17 @@ LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogBitSelect)
 {
 	m_target->admit(visitor);
 	m_expr->admit(visitor);
+
+	if(m_type)
+		m_type->admit(visitor);
 }
 
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogBitSelect);
+
+LIBRELOG_AST_EXPRESSION_GET_EXPR_TYPE_FUNCTION_HEADER(RelogBitSelect)
+{
+	return m_type;
+}
 
 // clang-format off
 RelogBitSelect::RelogBitSelect(
@@ -636,21 +645,29 @@ LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogPartSelect)
 	m_target->admit(visitor);
 	m_start->admit(visitor);
 	m_end->admit(visitor);
+
+	if(m_type)
+		m_type->admit(visitor);
 }
 
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogPartSelect);
 
+LIBRELOG_AST_EXPRESSION_GET_EXPR_TYPE_FUNCTION_HEADER(RelogPartSelect)
+{
+	return m_type;
+}
+
 // clang-format off
 RelogPartSelect::RelogPartSelect(
 	std::shared_ptr<IRelogExpression> target,
-	PartSelectType type,
+	PartSelectType part_select_type,
 	std::shared_ptr<IRelogExpression> start,
 	std::shared_ptr<IRelogExpression> end
 ) :
 	IRelogSelect(
 		target
 	),
-	m_type(type),
+	m_part_select_type(part_select_type),
 	m_start(start),
 	m_end(end)
 // clang-format on
@@ -663,9 +680,17 @@ LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogConcatenation)
 {
 	for(auto&& target : m_targets)
 		target->admit(visitor);
+
+	if(m_type)
+		m_type->admit(visitor);
 }
 
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogConcatenation);
+
+LIBRELOG_AST_EXPRESSION_GET_EXPR_TYPE_FUNCTION_HEADER(RelogConcatenation)
+{
+	return m_type;
+}
 
 // clang-format off
 RelogConcatenation::RelogConcatenation(
@@ -683,9 +708,17 @@ LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogReplication)
 	m_replication_expr->admit(visitor);
 	for(auto&& target : m_targets)
 		target->admit(visitor);
+
+	if(m_type)
+		m_type->admit(visitor);
 }
 
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogReplication);
+
+LIBRELOG_AST_EXPRESSION_GET_EXPR_TYPE_FUNCTION_HEADER(RelogReplication)
+{
+	return m_type;
+}
 
 // clang-format off
 RelogReplication::RelogReplication(
@@ -704,9 +737,17 @@ LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogModifiedValue)
 {
 	m_modifier->admit(visitor);
 	m_value->admit(visitor);
+
+	if(m_type)
+		m_type->admit(visitor);
 }
 
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogModifiedValue);
+
+LIBRELOG_AST_EXPRESSION_GET_EXPR_TYPE_FUNCTION_HEADER(RelogModifiedValue)
+{
+	return m_type;
+}
 
 // clang-format off
 RelogModifiedValue::RelogModifiedValue(
@@ -784,9 +825,17 @@ LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogUnaryOperator);
 LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogUnaryOperator)
 {
 	m_operand->admit(visitor);
+
+	if(m_type)
+		m_type->admit(visitor);
 }
 
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogUnaryOperator);
+
+LIBRELOG_AST_EXPRESSION_GET_EXPR_TYPE_FUNCTION_HEADER(RelogUnaryOperator)
+{
+	return m_type;
+}
 
 // clang-format off
 RelogUnaryOperator::RelogUnaryOperator(
@@ -805,9 +854,17 @@ LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogBinaryOperator)
 {
 	m_operand1->admit(visitor);
 	m_operand2->admit(visitor);
+
+	if(m_type)
+		m_type->admit(visitor);
 }
 
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogBinaryOperator);
+
+LIBRELOG_AST_EXPRESSION_GET_EXPR_TYPE_FUNCTION_HEADER(RelogBinaryOperator)
+{
+	return m_type;
+}
 
 // clang-format off
 RelogBinaryOperator::RelogBinaryOperator(
@@ -829,9 +886,17 @@ LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogTernaryConditio
 	m_condition->admit(visitor);
 	m_if_expr->admit(visitor);
 	m_else_expr->admit(visitor);
+
+	if(m_type)
+		m_type->admit(visitor);
 }
 
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogTernaryConditional);
+
+LIBRELOG_AST_EXPRESSION_GET_EXPR_TYPE_FUNCTION_HEADER(RelogTernaryConditional)
+{
+	return m_type;
+}
 
 // clang-format off
 RelogTernaryConditional::RelogTernaryConditional(
@@ -965,14 +1030,17 @@ RelogNamedType::RelogNamedType(
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogParameterIdentifier);
 
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wunused-parameter"
 LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogParameterIdentifier)
 {
+	m_type->admit(visitor);
 }
-#pragma GCC diagnostic pop
 
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogParameterIdentifier);
+
+LIBRELOG_AST_EXPRESSION_GET_EXPR_TYPE_FUNCTION_HEADER(RelogParameterIdentifier)
+{
+	return m_type;
+}
 
 // clang-format off
 RelogParameterIdentifier::RelogParameterIdentifier(
@@ -981,18 +1049,23 @@ RelogParameterIdentifier::RelogParameterIdentifier(
 	m_identifier(identifier)
 // clang-format on
 {
+	// TODO(Gleb Salmanov): instance-dependent parameter type elaboration
+	m_type = make_node<RelogMagicType, IRelogType>(m_loc);
 }
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogGenvarIdentifier);
 
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wunused-parameter"
 LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogGenvarIdentifier)
 {
+	m_type->admit(visitor);
 }
-#pragma GCC diagnostic pop
 
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogGenvarIdentifier);
+
+LIBRELOG_AST_EXPRESSION_GET_EXPR_TYPE_FUNCTION_HEADER(RelogGenvarIdentifier)
+{
+	return m_type;
+}
 
 // clang-format off
 RelogGenvarIdentifier::RelogGenvarIdentifier(
@@ -1001,6 +1074,8 @@ RelogGenvarIdentifier::RelogGenvarIdentifier(
 	m_identifier(identifier)
 // clang-format on
 {
+	// TODO(Gleb Salmanov): genvar types??
+	m_type = make_node<RelogMagicType, IRelogType>(m_loc);
 }
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogEntityIdentifier);
@@ -1014,6 +1089,19 @@ LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogEntityIdentifie
 
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogEntityIdentifier);
 
+LIBRELOG_AST_EXPRESSION_GET_EXPR_TYPE_FUNCTION_HEADER(RelogEntityIdentifier)
+{
+	if(!m_symbol)
+		throw std::runtime_error{"Attempted to get type of entity identifier with an unresolved symbol"};
+
+	std::shared_ptr<IRelogType> type = m_symbol->m_type.lock();
+
+	// type will always be valid when symbol is valid
+	assert(type);
+
+	return type;
+}
+
 // clang-format off
 RelogEntityIdentifier::RelogEntityIdentifier(
 	std::string identifier
@@ -1025,14 +1113,17 @@ RelogEntityIdentifier::RelogEntityIdentifier(
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogNumberUnsigned);
 
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wunused-parameter"
 LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogNumberUnsigned)
 {
+	m_type->admit(visitor);
 }
-#pragma GCC diagnostic pop
 
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogNumberUnsigned);
+
+LIBRELOG_AST_EXPRESSION_GET_EXPR_TYPE_FUNCTION_HEADER(RelogNumberUnsigned)
+{
+	return m_type;
+}
 
 // clang-format off
 RelogNumberUnsigned::RelogNumberUnsigned(
@@ -1041,18 +1132,23 @@ RelogNumberUnsigned::RelogNumberUnsigned(
 	m_number(number)
 // clang-format on
 {
+	// TODO(Gleb Salmanov): init type properly
+	m_type = make_node<RelogMagicType, IRelogType>(m_loc);
 }
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogNumberBased);
 
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wunused-parameter"
 LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogNumberBased)
 {
+	m_type->admit(visitor);
 }
-#pragma GCC diagnostic pop
 
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogNumberBased);
+
+LIBRELOG_AST_EXPRESSION_GET_EXPR_TYPE_FUNCTION_HEADER(RelogNumberBased)
+{
+	return m_type;
+}
 
 // clang-format off
 RelogNumberBased::RelogNumberBased(
@@ -1065,18 +1161,23 @@ RelogNumberBased::RelogNumberBased(
 	m_number(number)
 // clang-format on
 {
+	// TODO(Gleb Salmanov): init type properly
+	m_type = make_node<RelogMagicType, IRelogType>(m_loc);
 }
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogNumberReal);
 
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wunused-parameter"
 LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogNumberReal)
 {
+	m_type->admit(visitor);
 }
-#pragma GCC diagnostic pop
 
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogNumberReal);
+
+LIBRELOG_AST_EXPRESSION_GET_EXPR_TYPE_FUNCTION_HEADER(RelogNumberReal)
+{
+	return m_type;
+}
 
 // clang-format off
 RelogNumberReal::RelogNumberReal(
@@ -1085,18 +1186,23 @@ RelogNumberReal::RelogNumberReal(
 	m_number(number)
 // clang-format on
 {
+	// TODO(Gleb Salmanov): init type properly
+	m_type = make_node<RelogMagicType, IRelogType>(m_loc);
 }
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogString);
 
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wunused-parameter"
 LIBRELOG_AST_NODE_ADMIT_VISITOR_TO_CHILDREN_FUNCTION_HEADER(RelogString)
 {
+	m_type->admit(visitor);
 }
-#pragma GCC diagnostic pop
 
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogString);
+
+LIBRELOG_AST_EXPRESSION_GET_EXPR_TYPE_FUNCTION_HEADER(RelogString)
+{
+	return m_type;
+}
 
 // clang-format off
 RelogString::RelogString(
@@ -1105,6 +1211,8 @@ RelogString::RelogString(
 	m_string(string)
 // clang-format on
 {
+	// TODO(Gleb Salmanov): init type properly
+	m_type = make_node<RelogMagicType, IRelogType>(m_loc);
 }
 
 } // namespace librelog::ast
