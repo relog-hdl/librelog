@@ -8,6 +8,9 @@ using librelog::symbol::RelogParameter; \
 using librelog::symbol::RelogGenvar; \
 using librelog::symbol::RelogEntity; \
 using librelog::symbol::RelogSymbolType;
+
+#define USING_LIBRELOG_SYMBOL_SYMBOL_TABLE \
+using librelog::symbol::RelogSymbolTable;
 // clang-format on
 
 namespace librelog::symbol
