@@ -28,6 +28,7 @@ namespace librelog::ast
 {
 
 USING_LIBRELOG_SYMBOL_SYMBOLS;
+USING_LIBRELOG_SYMBOL_SYMBOL_TABLE;
 USING_LIBRELOG_SYMBOL_UTILS;
 
 // clang-format off
@@ -39,9 +40,40 @@ RelogNameResolutionNodeVisitor::RelogNameResolutionNodeVisitor(
 {
 }
 
+bool
+RelogNameResolutionNodeVisitor::checkIdentifierAvailability(IRelogNode& node, std::string& identifier)
+{
+	std::shared_ptr<RelogSymbolTable> table = node.getSymbolTable();
+
+	RelogSymbolTable::Iterator it = table->lookup(identifier, true);
+
+	if(it == table->end())
+		return true;
+
+	std::shared_ptr<IRelogNode> prev_decl = (*it)->getDeclaration().lock();
+
+	// a valid symbol always has a valid declaration
+	assert(prev_decl);
+
+	// clang-format off
+	m_err_handler(
+		node,
+		DetailedError(
+			RelogNameResolutionNodeVisitor::IDENTIFIER_REDECLARATION,
+			"previously declared at: " + prev_decl->m_loc.string()
+		)
+	);
+	// clang-format on
+
+	return false;
+}
+
 LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleDeclaration)
 {
 	std::shared_ptr<RelogNamedType> decl_type_node = node.m_decl_type;
+
+	if(!checkIdentifierAvailability(node, decl_type_node->m_type_name))
+		return;
 
 	// clang-format off
 	std::shared_ptr<RelogModule> symbol
@@ -67,6 +99,9 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleDefinit
 {
 	std::shared_ptr<RelogNamedType> defn_type_node = node.m_defn_type;
 
+	if(!checkIdentifierAvailability(node, defn_type_node->m_type_name))
+		return;
+
 	// clang-format off
 	std::shared_ptr<RelogModule> symbol
 		= symbol::make_symbol<RelogModule, RelogModule>(
@@ -90,6 +125,9 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleDefinit
 LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleParameterDeclaration)
 {
 	std::shared_ptr<RelogParameterIdentifier> identifier_node = node.m_identifier;
+
+	if(!checkIdentifierAvailability(node, identifier_node->m_identifier))
+		return;
 
 	// clang-format off
 	std::shared_ptr<RelogParameter> symbol
@@ -140,6 +178,9 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleConnect
 
 	std::shared_ptr<RelogEntityIdentifier> identifier_node = node.m_identifier;
 	auto&& identifier = identifier_node->m_identifier;
+
+	if(!checkIdentifierAvailability(node, identifier))
+		return;
 
 	auto&& type_node = node.m_type;
 
@@ -229,6 +270,9 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogGenerate)
 {
 	std::shared_ptr<RelogGenvarIdentifier> identifier_node = node.m_genvar;
 
+	if(!checkIdentifierAvailability(node, identifier_node->m_identifier))
+		return;
+
 	// clang-format off
 	std::shared_ptr<RelogGenvar> symbol = make_symbol<RelogGenvar, RelogGenvar>(
 		identifier_node->m_identifier
@@ -252,6 +296,9 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleInstant
 {
 	std::shared_ptr<IRelogType> type_node = node.m_module_identifier;
 	std::shared_ptr<RelogEntityIdentifier> identifier_node = node.m_instance_identifier;
+
+	if(!checkIdentifierAvailability(node, identifier_node->m_identifier))
+		return;
 
 	// clang-format off
 	std::shared_ptr<RelogEntity> symbol = make_symbol<RelogEntity, RelogEntity>(
@@ -309,6 +356,9 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogDeclarationLi
 		assert(identifier_node->getType() == Type_RelogEntityIdentifier);
 
 		auto&& identifier = as_node<RelogEntityIdentifier>(identifier_node)->m_identifier;
+
+		if(!checkIdentifierAvailability(node, identifier))
+			continue;
 
 		// clang-format off
 		symbol = make_symbol<RelogEntity, RelogEntity>(
