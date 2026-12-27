@@ -15,7 +15,7 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(IRelogStatement);
 LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(IRelogExpression);
 
 void
-IRelogNode::setScope(std::shared_ptr<librelog::scope::RelogScope> scope)
+IRelogNode::setScope(librelogstd::synced_ptr<librelog::scope::RelogScope> scope)
 {
 	m_scope = scope;
 	m_symbol_table = scope->m_symbol_table;
@@ -36,9 +36,9 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogModuleDeclaration);
 
 // clang-format off
 RelogModuleDeclaration::RelogModuleDeclaration(
-	std::shared_ptr<RelogNamedType> decl_type,
-	std::vector<std::shared_ptr<RelogModuleParameterDeclaration>> parameters,
-	std::vector<std::shared_ptr<RelogModuleConnectionDeclaration>> connections
+	librelogstd::synced_ptr<RelogNamedType> decl_type,
+	std::vector<librelogstd::synced_ptr<RelogModuleParameterDeclaration>> parameters,
+	std::vector<librelogstd::synced_ptr<RelogModuleConnectionDeclaration>> connections
 ) :
 	m_decl_type(decl_type),
 	m_parameters(parameters),
@@ -63,10 +63,10 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogModuleDefinition);
 
 // clang-format off
 RelogModuleDefinition::RelogModuleDefinition(
-	std::shared_ptr<RelogNamedType> defn_type,
-	std::vector<std::shared_ptr<RelogModuleParameterDeclaration>> parameters,
-	std::vector<std::shared_ptr<RelogModuleConnectionDeclaration>> connections,
-	std::shared_ptr<RelogStatementList> body
+	librelogstd::synced_ptr<RelogNamedType> defn_type,
+	std::vector<librelogstd::synced_ptr<RelogModuleParameterDeclaration>> parameters,
+	std::vector<librelogstd::synced_ptr<RelogModuleConnectionDeclaration>> connections,
+	librelogstd::synced_ptr<RelogStatementList> body
 ) :
 	m_defn_type(defn_type),
 	m_parameters(parameters),
@@ -88,8 +88,8 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogModuleParameterDeclaration);
 
 // clang-format off
 RelogModuleParameterDeclaration::RelogModuleParameterDeclaration(
-	std::shared_ptr<RelogParameterIdentifier> identifier,
-	std::shared_ptr<IRelogExpression> default_expr
+	librelogstd::synced_ptr<RelogParameterIdentifier> identifier,
+	librelogstd::synced_ptr<IRelogExpression> default_expr
 ) :
 	m_identifier(identifier),
 	m_default_expr(default_expr)
@@ -109,8 +109,8 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogModuleConnectionDeclaration);
 
 // clang-format off
 RelogModuleConnectionDeclaration::RelogModuleConnectionDeclaration(
-	std::shared_ptr<IRelogType> type,
-	std::shared_ptr<RelogEntityIdentifier> identifier
+	librelogstd::synced_ptr<IRelogType> type,
+	librelogstd::synced_ptr<RelogEntityIdentifier> identifier
 ) :
 	m_type(type),
 	m_identifier(identifier)
@@ -131,10 +131,10 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogModuleConnectionDeclarationAssignment);
 
 // clang-format off
 RelogModuleConnectionDeclarationAssignment::RelogModuleConnectionDeclarationAssignment(
-	std::shared_ptr<IRelogType> type,
-	std::shared_ptr<RelogEntityIdentifier> identifier,
+	librelogstd::synced_ptr<IRelogType> type,
+	librelogstd::synced_ptr<RelogEntityIdentifier> identifier,
 	AssignmentType assignment_type,
-	std::shared_ptr<IRelogExpression> expr
+	librelogstd::synced_ptr<IRelogExpression> expr
 ) :
 	RelogModuleConnectionDeclaration(
 		type,
@@ -179,7 +179,7 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogIfConditional);
 
 // clang-format off
 RelogIfConditional::RelogIfConditional(
-	std::shared_ptr<IRelogExpression> condition
+	librelogstd::synced_ptr<IRelogExpression> condition
 ) :
 	m_condition(condition)
 // clang-format on
@@ -200,7 +200,7 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogSwitchConditional);
 // clang-format off
 RelogSwitchConditional::RelogSwitchConditional(
 	SwitchType switch_type,
-	std::shared_ptr<IRelogExpression> switch_expr
+	librelogstd::synced_ptr<IRelogExpression> switch_expr
 ) :
 	m_switch_type(switch_type),
 	m_switch_expr(switch_expr)
@@ -221,7 +221,7 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogSwitchCase);
 
 // clang-format off
 RelogSwitchCase::RelogSwitchCase(
-	std::vector<std::shared_ptr<IRelogExpression>> conditions
+	std::vector<librelogstd::synced_ptr<IRelogExpression>> conditions
 ) :
 	m_conditions(conditions)
 // clang-format on
@@ -242,7 +242,7 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogWhileLoop);
 
 // clang-format off
 RelogWhileLoop::RelogWhileLoop(
-	std::shared_ptr<IRelogExpression> condition
+	librelogstd::synced_ptr<IRelogExpression> condition
 ) :
 	m_condition(condition)
 // clang-format on
@@ -263,9 +263,9 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogForLoop);
 
 // clang-format off
 RelogForLoop::RelogForLoop(
-	std::shared_ptr<RelogLoopAssignment> intial_assingment,
-	std::shared_ptr<IRelogExpression> condition,
-	std::shared_ptr<RelogLoopAssignment> repeating_assignment
+	librelogstd::synced_ptr<RelogLoopAssignment> intial_assingment,
+	librelogstd::synced_ptr<IRelogExpression> condition,
+	librelogstd::synced_ptr<RelogLoopAssignment> repeating_assignment
 ) :
 	m_intial_assingment(intial_assingment),
 	m_condition(condition),
@@ -286,7 +286,7 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogAtEvent);
 
 // clang-format off
 RelogAtEvent::RelogAtEvent(
-	std::vector<std::shared_ptr<IRelogAtEventSpecifier>> events
+	std::vector<librelogstd::synced_ptr<IRelogAtEventSpecifier>> events
 ) :
 	m_events(events)
 // clang-format on
@@ -306,8 +306,8 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogAtEvery);
 
 // clang-format off
 RelogAtEvery::RelogAtEvery(
-	std::vector<std::shared_ptr<IRelogAtEventSpecifier>> events,
-	std::shared_ptr<RelogStatementList> body
+	std::vector<librelogstd::synced_ptr<IRelogAtEventSpecifier>> events,
+	librelogstd::synced_ptr<RelogStatementList> body
 ) :
 	m_events(events),
 	m_body(body)
@@ -328,7 +328,7 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogAtEventSpecifierSignal);
 
 // clang-format off
 RelogAtEventSpecifierSignal::RelogAtEventSpecifierSignal(
-	std::shared_ptr<IRelogExpression> signal
+	librelogstd::synced_ptr<IRelogExpression> signal
 ) :
 	m_signal(signal)
 // clang-format on
@@ -347,7 +347,7 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogAtEventSpecifierSignalEdge);
 // clang-format off
 RelogAtEventSpecifierSignalEdge::RelogAtEventSpecifierSignalEdge(
 	EdgeType edge_type,
-	std::shared_ptr<IRelogExpression> signal
+	librelogstd::synced_ptr<IRelogExpression> signal
 ) :
 	RelogAtEventSpecifierSignal(signal),
 	m_edge_type(edge_type)
@@ -389,7 +389,7 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogRepeat);
 
 // clang-format off
 RelogRepeat::RelogRepeat(
-	std::shared_ptr<IRelogExpression> repeat_expr
+	librelogstd::synced_ptr<IRelogExpression> repeat_expr
 ) :
 	m_repeat_expr(repeat_expr)
 // clang-format on
@@ -408,7 +408,7 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogGenerate);
 
 // clang-format off
 RelogGenerate::RelogGenerate(
-	std::shared_ptr<RelogGenvarIdentifier> genvar
+	librelogstd::synced_ptr<RelogGenvarIdentifier> genvar
 ) :
 	m_genvar(genvar)
 // clang-format on
@@ -431,10 +431,10 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogModuleInstantiation);
 
 // clang-format off
 RelogModuleInstantiation::RelogModuleInstantiation(
-	std::shared_ptr<IRelogType> module_identifier,
-	std::shared_ptr<RelogEntityIdentifier> instance_identifier,
-	std::vector<std::shared_ptr<IRelogNode>> parameters,
-	std::vector<std::shared_ptr<IRelogNode>> connections
+	librelogstd::synced_ptr<IRelogType> module_identifier,
+	librelogstd::synced_ptr<RelogEntityIdentifier> instance_identifier,
+	std::vector<librelogstd::synced_ptr<IRelogNode>> parameters,
+	std::vector<librelogstd::synced_ptr<IRelogNode>> connections
 ) :
 	m_module_identifier(module_identifier),
 	m_instance_identifier(instance_identifier),
@@ -456,8 +456,8 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogModuleParameterNamed);
 
 // clang-format off
 RelogModuleParameterNamed::RelogModuleParameterNamed(
-	std::shared_ptr<RelogParameterIdentifier> identifier,
-	std::shared_ptr<IRelogExpression> expr
+	librelogstd::synced_ptr<RelogParameterIdentifier> identifier,
+	librelogstd::synced_ptr<IRelogExpression> expr
 ) :
 	m_identifier(identifier),
 	m_expr(expr)
@@ -477,8 +477,8 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogModuleConnectionNamed);
 
 // clang-format off
 RelogModuleConnectionNamed::RelogModuleConnectionNamed(
-	std::shared_ptr<RelogEntityIdentifier> identifier,
-	std::shared_ptr<IRelogExpression> expr
+	librelogstd::synced_ptr<RelogEntityIdentifier> identifier,
+	librelogstd::synced_ptr<IRelogExpression> expr
 ) :
 	m_identifier(identifier),
 	m_expr(expr)
@@ -498,8 +498,8 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogDelayStatement);
 
 // clang-format off
 RelogDelayStatement::RelogDelayStatement(
-	std::shared_ptr<IRelogExpression> delay,
-	std::shared_ptr<RelogStatementList> body
+	librelogstd::synced_ptr<IRelogExpression> delay,
+	librelogstd::synced_ptr<RelogStatementList> body
 ) :
 	m_delay(delay),
 	m_body(body)
@@ -520,8 +520,8 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogDeclarationList);
 
 // clang-format off
 RelogDeclarationList::RelogDeclarationList(
-	std::shared_ptr<IRelogType> type,
-	std::vector<std::shared_ptr<IRelogNode>> declarations
+	librelogstd::synced_ptr<IRelogType> type,
+	std::vector<librelogstd::synced_ptr<IRelogNode>> declarations
 ) :
 	m_type(type),
 	m_declarations(declarations)
@@ -542,8 +542,8 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogAssignment);
 // clang-format off
 RelogAssignment::RelogAssignment(
 	AssignmentType assignment_type,
-	std::shared_ptr<IRelogExpression> lvalue,
-	std::shared_ptr<IRelogExpression> expr
+	librelogstd::synced_ptr<IRelogExpression> lvalue,
+	librelogstd::synced_ptr<IRelogExpression> expr
 ) :
 	m_assignment_type(assignment_type),
 	m_lvalue(lvalue),
@@ -564,8 +564,8 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogLoopAssignment);
 
 // clang-format off
 RelogLoopAssignment::RelogLoopAssignment(
-	std::shared_ptr<IRelogExpression> lvalue,
-	std::shared_ptr<IRelogExpression> expr
+	librelogstd::synced_ptr<IRelogExpression> lvalue,
+	librelogstd::synced_ptr<IRelogExpression> expr
 ) :
 	m_lvalue(lvalue),
 	m_expr(expr)
@@ -586,8 +586,8 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogDeclarationAssignment);
 // clang-format off
 RelogDeclarationAssignment::RelogDeclarationAssignment(
 	AssignmentType assignment_type,
-	std::shared_ptr<IRelogExpression> lvalue,
-	std::shared_ptr<IRelogExpression> expr
+	librelogstd::synced_ptr<IRelogExpression> lvalue,
+	librelogstd::synced_ptr<IRelogExpression> expr
 ) :
 	m_assignment_type(assignment_type),
 	m_lvalue(lvalue),
@@ -600,7 +600,7 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(IRelogSelect);
 
 // clang-format off
 IRelogSelect::IRelogSelect(
-	std::shared_ptr<IRelogExpression> target
+	librelogstd::synced_ptr<IRelogExpression> target
 ) :
 	m_target(target)
 // clang-format on
@@ -627,8 +627,8 @@ LIBRELOG_AST_EXPRESSION_GET_EXPR_TYPE_FUNCTION_HEADER(RelogBitSelect)
 
 // clang-format off
 RelogBitSelect::RelogBitSelect(
-	std::shared_ptr<IRelogExpression> target,
-	std::shared_ptr<IRelogExpression> expr
+	librelogstd::synced_ptr<IRelogExpression> target,
+	librelogstd::synced_ptr<IRelogExpression> expr
 ) :
 	IRelogSelect(
 		target
@@ -659,10 +659,10 @@ LIBRELOG_AST_EXPRESSION_GET_EXPR_TYPE_FUNCTION_HEADER(RelogPartSelect)
 
 // clang-format off
 RelogPartSelect::RelogPartSelect(
-	std::shared_ptr<IRelogExpression> target,
+	librelogstd::synced_ptr<IRelogExpression> target,
 	PartSelectType part_select_type,
-	std::shared_ptr<IRelogExpression> start,
-	std::shared_ptr<IRelogExpression> end
+	librelogstd::synced_ptr<IRelogExpression> start,
+	librelogstd::synced_ptr<IRelogExpression> end
 ) :
 	IRelogSelect(
 		target
@@ -694,7 +694,7 @@ LIBRELOG_AST_EXPRESSION_GET_EXPR_TYPE_FUNCTION_HEADER(RelogConcatenation)
 
 // clang-format off
 RelogConcatenation::RelogConcatenation(
-	std::vector<std::shared_ptr<IRelogExpression>> targets
+	std::vector<librelogstd::synced_ptr<IRelogExpression>> targets
 ) :
 	m_targets(targets)
 // clang-format on
@@ -722,8 +722,8 @@ LIBRELOG_AST_EXPRESSION_GET_EXPR_TYPE_FUNCTION_HEADER(RelogReplication)
 
 // clang-format off
 RelogReplication::RelogReplication(
-	std::shared_ptr<IRelogExpression> replication_expr,
-	std::vector<std::shared_ptr<IRelogExpression>> targets
+	librelogstd::synced_ptr<IRelogExpression> replication_expr,
+	std::vector<librelogstd::synced_ptr<IRelogExpression>> targets
 ) :
 	RelogConcatenation(targets),
 	m_replication_expr(replication_expr)
@@ -751,8 +751,8 @@ LIBRELOG_AST_EXPRESSION_GET_EXPR_TYPE_FUNCTION_HEADER(RelogModifiedValue)
 
 // clang-format off
 RelogModifiedValue::RelogModifiedValue(
-	std::shared_ptr<IRelogValueModifier> modifier,
-	std::shared_ptr<IRelogExpression> value
+	librelogstd::synced_ptr<IRelogValueModifier> modifier,
+	librelogstd::synced_ptr<IRelogExpression> value
 ) :
 	m_modifier(modifier),
 	m_value(value)
@@ -773,7 +773,7 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogValueModifierDelay);
 
 // clang-format off
 RelogValueModifierDelay::RelogValueModifierDelay(
-	std::shared_ptr<IRelogExpression> delay
+	librelogstd::synced_ptr<IRelogExpression> delay
 ) :
 	m_delay(delay)
 // clang-format on
@@ -792,8 +792,8 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogValueModifierRepeated);
 
 // clang-format off
 RelogValueModifierRepeated::RelogValueModifierRepeated(
-	std::shared_ptr<IRelogExpression> repeat_expr,
-	std::shared_ptr<IRelogValueModifier> modifier
+	librelogstd::synced_ptr<IRelogExpression> repeat_expr,
+	librelogstd::synced_ptr<IRelogValueModifier> modifier
 ) :
 	m_repeat_expr(repeat_expr),
 	m_modifier(modifier)
@@ -813,7 +813,7 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogValueModifierAtEventSpecifierList);
 
 // clang-format off
 RelogValueModifierAtEventSpecifierList::RelogValueModifierAtEventSpecifierList(
-	std::vector<std::shared_ptr<IRelogAtEventSpecifier>> events
+	std::vector<librelogstd::synced_ptr<IRelogAtEventSpecifier>> events
 ) :
 	m_events(events)
 // clang-format on
@@ -840,7 +840,7 @@ LIBRELOG_AST_EXPRESSION_GET_EXPR_TYPE_FUNCTION_HEADER(RelogUnaryOperator)
 // clang-format off
 RelogUnaryOperator::RelogUnaryOperator(
 	OperatorType op_type,
-	std::shared_ptr<IRelogExpression> operand
+	librelogstd::synced_ptr<IRelogExpression> operand
 ) :
 	m_op_type(op_type),
 	m_operand(operand)
@@ -869,8 +869,8 @@ LIBRELOG_AST_EXPRESSION_GET_EXPR_TYPE_FUNCTION_HEADER(RelogBinaryOperator)
 // clang-format off
 RelogBinaryOperator::RelogBinaryOperator(
 	OperatorType op_type,
-	std::shared_ptr<IRelogExpression> operand1,
-	std::shared_ptr<IRelogExpression> operand2
+	librelogstd::synced_ptr<IRelogExpression> operand1,
+	librelogstd::synced_ptr<IRelogExpression> operand2
 ) :
 	m_op_type(op_type),
 	m_operand1(operand1),
@@ -900,9 +900,9 @@ LIBRELOG_AST_EXPRESSION_GET_EXPR_TYPE_FUNCTION_HEADER(RelogTernaryConditional)
 
 // clang-format off
 RelogTernaryConditional::RelogTernaryConditional(
-	std::shared_ptr<IRelogExpression> condition,
-	std::shared_ptr<IRelogExpression> if_expr,
-	std::shared_ptr<IRelogExpression> else_expr
+	librelogstd::synced_ptr<IRelogExpression> condition,
+	librelogstd::synced_ptr<IRelogExpression> if_expr,
+	librelogstd::synced_ptr<IRelogExpression> else_expr
 ) :
 	m_condition(condition),
 	m_if_expr(if_expr),
@@ -936,7 +936,7 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogDirectionalType);
 // clang-format off
 RelogDirectionalType::RelogDirectionalType(
 	Direction direction,
-	std::shared_ptr<IRelogType> type
+	librelogstd::synced_ptr<IRelogType> type
 ) :
 	m_direction(direction),
 	m_type(type)
@@ -957,9 +957,9 @@ LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogRangedType);
 
 // clang-format off
 RelogRangedType::RelogRangedType(
-	std::shared_ptr<IRelogExpression> start,
-	std::shared_ptr<IRelogExpression> end,
-	std::shared_ptr<IRelogType> type
+	librelogstd::synced_ptr<IRelogExpression> start,
+	librelogstd::synced_ptr<IRelogExpression> end,
+	librelogstd::synced_ptr<IRelogType> type
 ) :
 	m_start(start),
 	m_end(end),
@@ -1118,7 +1118,7 @@ LIBRELOG_AST_EXPRESSION_GET_EXPR_TYPE_FUNCTION_HEADER(RelogEntityIdentifier)
 	if(!m_symbol)
 		throw std::runtime_error{"Attempted to get type of entity identifier with an unresolved symbol"};
 
-	std::shared_ptr<IRelogType> type = m_symbol->m_type.lock();
+	librelogstd::synced_ptr<IRelogType> type = m_symbol->m_type.lock();
 
 	// type will always be valid when symbol is valid
 	assert(type);

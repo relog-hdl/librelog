@@ -10,7 +10,7 @@ namespace librelog::ast
 inline void
 RelogLinkNodeVisitor::pushStack(IRelogNode& node)
 {
-	std::shared_ptr<IRelogNode> node_ptr = node.m_self_ptr.lock();
+	librelogstd::synced_ptr<IRelogNode> node_ptr = node.m_self_ptr.lock();
 
 	// a valid node will always have a valid self_ptr
 	assert(node_ptr);

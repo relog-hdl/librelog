@@ -38,7 +38,7 @@ RelogScopeIdentificationNodeVisitor::enscopeRoot(IRelogNode& inciting_node)
 {
 	assert(m_scope_stack.empty());
 
-	std::shared_ptr<RelogScope> new_scope = make_scope<RelogScope>();
+	librelogstd::synced_ptr<RelogScope> new_scope = make_scope<RelogScope>();
 
 	new_scope->m_declaration = inciting_node.m_self_ptr;
 	inciting_node.setScope(new_scope);
@@ -51,7 +51,7 @@ RelogScopeIdentificationNodeVisitor::enscope(IRelogNode& inciting_node)
 {
 	assert(m_scope_stack.size() >= 1);
 
-	std::shared_ptr<RelogScope> new_scope = make_scope<RelogScope>();
+	librelogstd::synced_ptr<RelogScope> new_scope = make_scope<RelogScope>();
 	m_scope_stack.top()->m_children.push_back(new_scope);
 	new_scope->m_parent_ptr = m_scope_stack.top();
 

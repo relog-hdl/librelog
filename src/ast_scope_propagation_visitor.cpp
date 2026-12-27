@@ -38,7 +38,7 @@ RelogScopePropagationNodeVisitor::enscope(IRelogNode& inciting_node)
 {
 	assert(inciting_node.getScope() != nullptr);
 
-	std::shared_ptr<RelogScope> scope = inciting_node.getScope();
+	librelogstd::synced_ptr<RelogScope> scope = inciting_node.getScope();
 
 	m_scope_stack.push(std::move(scope));
 }

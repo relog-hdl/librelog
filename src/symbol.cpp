@@ -20,14 +20,14 @@ IRelogSymbol::IRelogSymbol(
 }
 
 void
-IRelogSymbol::setDeclaration(std::shared_ptr<librelog::ast::IRelogNode> declaration)
+IRelogSymbol::setDeclaration(librelogstd::synced_ptr<librelog::ast::IRelogNode> declaration)
 {
 	m_declaration = declaration;
 	m_scope = declaration->getScope();
 }
 
 void
-IRelogSymbol::setContainer(std::shared_ptr<RelogSymbolTable> container)
+IRelogSymbol::setContainer(librelogstd::synced_ptr<RelogSymbolTable> container)
 {
 	m_container = container;
 }
@@ -42,7 +42,7 @@ LIBRELOG_SYMBOL_SYMBOL_GET_TYPE_FUNCTION(RelogEntity);
 
 // clang-format off
 RelogEntity::RelogEntity(
-	std::shared_ptr<librelog::ast::IRelogType> type,
+	librelogstd::synced_ptr<librelog::ast::IRelogType> type,
 	std::string name
 ) :
 	IRelogSymbol(name),
@@ -51,16 +51,16 @@ RelogEntity::RelogEntity(
 {
 }
 
-const std::unordered_map<std::string, std::vector<std::shared_ptr<IRelogSymbol>>>&
+const std::unordered_map<std::string, std::vector<librelogstd::synced_ptr<IRelogSymbol>>>&
 RelogSymbolTable::getTable()
 {
 	return m_table;
 }
 
 void
-RelogSymbolTable::insert(std::shared_ptr<IRelogSymbol> symbol)
+RelogSymbolTable::insert(librelogstd::synced_ptr<IRelogSymbol> symbol)
 {
-	std::shared_ptr<RelogSymbolTable> symbol_table_ptr = m_self_ptr.lock();
+	librelogstd::synced_ptr<RelogSymbolTable> symbol_table_ptr = m_self_ptr.lock();
 
 	// a valid symbol table will always have a valid self_ptr
 	assert(symbol_table_ptr);
@@ -69,7 +69,7 @@ RelogSymbolTable::insert(std::shared_ptr<IRelogSymbol> symbol)
 
 	if(m_table.contains(name))
 	{
-		std::vector<std::shared_ptr<IRelogSymbol>>& vec = m_table[name];
+		std::vector<librelogstd::synced_ptr<IRelogSymbol>>& vec = m_table[name];
 		if(std::find(vec.begin(), vec.end(), symbol) == vec.end())
 		{
 			vec.push_back(symbol);
@@ -78,20 +78,20 @@ RelogSymbolTable::insert(std::shared_ptr<IRelogSymbol> symbol)
 	}
 	else
 	{
-		m_table[name] = std::vector<std::shared_ptr<IRelogSymbol>>{symbol};
+		m_table[name] = std::vector<librelogstd::synced_ptr<IRelogSymbol>>{symbol};
 		symbol->setContainer(symbol_table_ptr);
 	}
 }
 
 void
-RelogSymbolTable::remove(std::shared_ptr<IRelogSymbol> symbol)
+RelogSymbolTable::remove(librelogstd::synced_ptr<IRelogSymbol> symbol)
 {
 	std::string& name = symbol->m_name;
 
 	if(m_table.contains(name))
 	{
 		std::erase(m_table[name], symbol);
-		symbol->setContainer(std::shared_ptr<RelogSymbolTable>{});
+		symbol->setContainer(librelogstd::synced_ptr<RelogSymbolTable>{});
 	}
 }
 
@@ -101,7 +101,7 @@ RelogSymbolTable::reset(std::string& name)
 	if(m_table.contains(name))
 	{
 		for(auto&& symbol : m_table[name])
-			symbol->setContainer(std::shared_ptr<RelogSymbolTable>{});
+			symbol->setContainer(librelogstd::synced_ptr<RelogSymbolTable>{});
 	}
 
 	m_table.erase(name);
@@ -109,7 +109,7 @@ RelogSymbolTable::reset(std::string& name)
 
 // clang-format off
 RelogSymbolTable::Iterator::Iterator(
-	std::shared_ptr<RelogSymbolTable> table,
+	librelogstd::synced_ptr<RelogSymbolTable> table,
 	std::string& name,
 	bool local
 ) :
@@ -123,7 +123,7 @@ RelogSymbolTable::Iterator::Iterator(
 
 // clang-format off
 RelogSymbolTable::Iterator::Iterator(
-	std::shared_ptr<RelogSymbolTable> table,
+	librelogstd::synced_ptr<RelogSymbolTable> table,
 	std::string& name,
 	std::unordered_set<RelogSymbolType> filters,
 	bool local
@@ -191,7 +191,7 @@ RelogSymbolTable::Iterator::skipInvalid()
 climb_hierarchy:
 		// allowing a locked m_superior_ptr to live on without a check is fine here
 		// because it will be checked before next loop iteration and later on for iterator validation
-		m_current_table = m_local ? std::shared_ptr<RelogSymbolTable>{} : m_current_table->m_superior_ptr.lock();
+		m_current_table = m_local ? librelogstd::synced_ptr<RelogSymbolTable>{} : m_current_table->m_superior_ptr.lock();
 		m_index = 0;
 	}
 }
@@ -199,7 +199,7 @@ climb_hierarchy:
 RelogSymbolTable::Iterator
 RelogSymbolTable::lookup(std::string& name, bool local)
 {
-	std::shared_ptr<RelogSymbolTable> symbol_table_ptr = m_self_ptr.lock();
+	librelogstd::synced_ptr<RelogSymbolTable> symbol_table_ptr = m_self_ptr.lock();
 
 	// a valid symbol table will always have a valid self_ptr
 	assert(symbol_table_ptr);
@@ -210,7 +210,7 @@ RelogSymbolTable::lookup(std::string& name, bool local)
 RelogSymbolTable::Iterator
 RelogSymbolTable::lookup(std::string& name, std::unordered_set<RelogSymbolType> filters, bool local)
 {
-	std::shared_ptr<RelogSymbolTable> symbol_table_ptr = m_self_ptr.lock();
+	librelogstd::synced_ptr<RelogSymbolTable> symbol_table_ptr = m_self_ptr.lock();
 
 	// a valid symbol table will always have a valid self_ptr
 	assert(symbol_table_ptr);

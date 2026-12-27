@@ -31,7 +31,7 @@ RelogPrintScopeVisitor::visit(RelogScope& scope)
 
 	m_o << "scope";
 
-	std::shared_ptr<IRelogNode> declaration = scope.m_declaration.lock();
+	librelogstd::synced_ptr<IRelogNode> declaration = scope.m_declaration.lock();
 
 	// a valid scope should always have a valid declaration node pointer
 	// (what is even the point of a scope that does not have a declaration node?)
@@ -66,7 +66,7 @@ RelogPrintScopeVisitor::visit(RelogScope& scope)
 		m_o << ':';
 		m_o << ' ';
 
-		std::shared_ptr<RelogNamedType> decl_type_node = as_node<RelogModuleDeclaration>(declaration)->m_decl_type;
+		librelogstd::synced_ptr<RelogNamedType> decl_type_node = as_node<RelogModuleDeclaration>(declaration)->m_decl_type;
 		std::string& type_name = decl_type_node->m_type_name;
 
 		m_o << type_name;
@@ -76,7 +76,7 @@ RelogPrintScopeVisitor::visit(RelogScope& scope)
 		m_o << ':';
 		m_o << ' ';
 
-		std::shared_ptr<RelogNamedType> defn_type_node = as_node<RelogModuleDefinition>(declaration)->m_defn_type;
+		librelogstd::synced_ptr<RelogNamedType> defn_type_node = as_node<RelogModuleDefinition>(declaration)->m_defn_type;
 		std::string& type_name = defn_type_node->m_type_name;
 
 		m_o << type_name;

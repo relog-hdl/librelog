@@ -6,6 +6,8 @@
 #include "constants.h"
 #include "scope.h"
 
+#include "synced_ptr.hpp"
+
 #include <memory>
 #include <unordered_map>
 #include <unordered_set>
@@ -19,7 +21,7 @@
 #define LIBRELOG_SYMBOL_MAKE_SYMBOL_FRIEND_BOILERPLATE \
 protected: \
 	template<typename SymbolType, typename PtrSymbolType, typename... Args> \
-	friend std::shared_ptr<PtrSymbolType> make_symbol(Args&&... args);
+	friend librelogstd::synced_ptr<PtrSymbolType> make_symbol(Args&&... args);
 
 #define LIBRELOG_SYMBOL_SYMBOL_GET_TYPE_BOILERPLATE \
 public: \
@@ -37,20 +39,20 @@ namespace librelog::symbol
 {
 
 template<typename SymbolType, typename PtrSymbolType = IRelogSymbol, typename... Args>
-std::shared_ptr<PtrSymbolType>
+librelogstd::synced_ptr<PtrSymbolType>
 make_symbol(Args&&... args);
 
 struct IRelogSymbol
 {
 	public:
-		std::weak_ptr<IRelogSymbol> m_self_ptr;
+		librelogstd::weak_synced_ptr<IRelogSymbol> m_self_ptr;
 
 	protected:
-		std::weak_ptr<RelogSymbolTable> m_container;
+		librelogstd::weak_synced_ptr<RelogSymbolTable> m_container;
 
 	protected:
-		std::weak_ptr<librelog::scope::RelogScope> m_scope;
-		std::weak_ptr<librelog::ast::IRelogNode> m_declaration;
+		librelogstd::weak_synced_ptr<librelog::scope::RelogScope> m_scope;
+		librelogstd::weak_synced_ptr<librelog::ast::IRelogNode> m_declaration;
 		// invariant: scope must match declaration scope
 
 	public:
@@ -66,17 +68,17 @@ struct IRelogSymbol
 		// root symbol type, do not construct
 
 	public:
-		inline std::weak_ptr<librelog::scope::RelogScope> getScope();
+		inline librelogstd::weak_synced_ptr<librelog::scope::RelogScope> getScope();
 
-		inline std::weak_ptr<librelog::ast::IRelogNode> getDeclaration();
+		inline librelogstd::weak_synced_ptr<librelog::ast::IRelogNode> getDeclaration();
 
-		void setDeclaration(std::shared_ptr<librelog::ast::IRelogNode> declaraion);
+		void setDeclaration(librelogstd::synced_ptr<librelog::ast::IRelogNode> declaraion);
 
 	public:
-		inline std::weak_ptr<RelogSymbolTable> getContainer();
+		inline librelogstd::weak_synced_ptr<RelogSymbolTable> getContainer();
 
 	protected:
-		void setContainer(std::shared_ptr<RelogSymbolTable> container);
+		void setContainer(librelogstd::synced_ptr<RelogSymbolTable> container);
 		// setContainer is maintained by RelogSymbolTable
 
 		friend RelogSymbolTable;
@@ -88,8 +90,8 @@ struct RelogModule final : public IRelogSymbol
 		LIBRELOG_SYMBOL_MAKE_SYMBOL_FRIEND_BOILERPLATE;
 
 	public:
-		std::vector<std::shared_ptr<RelogParameter>> m_parameters;
-		std::vector<std::shared_ptr<RelogEntity>> m_connections;
+		std::vector<librelogstd::synced_ptr<RelogParameter>> m_parameters;
+		std::vector<librelogstd::synced_ptr<RelogEntity>> m_connections;
 
 	protected:
 		using IRelogSymbol::IRelogSymbol;
@@ -126,13 +128,13 @@ struct RelogEntity : public IRelogSymbol
 		LIBRELOG_SYMBOL_MAKE_SYMBOL_FRIEND_BOILERPLATE;
 
 	public:
-		std::weak_ptr<librelog::ast::IRelogType> m_type;
+		librelogstd::weak_synced_ptr<librelog::ast::IRelogType> m_type;
 
 	public:
 		virtual ~RelogEntity() = default;
 
 	protected:
-		RelogEntity(std::shared_ptr<librelog::ast::IRelogType> type, std::string name);
+		RelogEntity(librelogstd::synced_ptr<librelog::ast::IRelogType> type, std::string name);
 };
 
 class RelogSymbolTable final
@@ -143,18 +145,18 @@ class RelogSymbolTable final
 		   to describe relationships between tables. The word 'superior'
 		   (as in antonym of 'subordinate') is therefore used here.          */
 
-		std::weak_ptr<RelogSymbolTable> m_superior_ptr;
-		std::weak_ptr<RelogSymbolTable> m_self_ptr;
+		librelogstd::weak_synced_ptr<RelogSymbolTable> m_superior_ptr;
+		librelogstd::weak_synced_ptr<RelogSymbolTable> m_self_ptr;
 
 	protected:
-		std::unordered_map<std::string, std::vector<std::shared_ptr<IRelogSymbol>>> m_table;
+		std::unordered_map<std::string, std::vector<librelogstd::synced_ptr<IRelogSymbol>>> m_table;
 
 	public:
-		const std::unordered_map<std::string, std::vector<std::shared_ptr<IRelogSymbol>>>& getTable();
+		const std::unordered_map<std::string, std::vector<librelogstd::synced_ptr<IRelogSymbol>>>& getTable();
 
-		void insert(std::shared_ptr<IRelogSymbol> symbol);
+		void insert(librelogstd::synced_ptr<IRelogSymbol> symbol);
 
-		void remove(std::shared_ptr<IRelogSymbol> symbol);
+		void remove(librelogstd::synced_ptr<IRelogSymbol> symbol);
 
 		void reset(std::string& name);
 
@@ -164,17 +166,17 @@ class RelogSymbolTable final
 			public:
 				// clang-format off
 				using iterator_category = std::forward_iterator_tag;
-				using value_type        = std::shared_ptr<IRelogSymbol>;
+				using value_type        = librelogstd::synced_ptr<IRelogSymbol>;
 				using difference_type   = std::ptrdiff_t;
-				using pointer           = std::shared_ptr<IRelogSymbol>*;
-				using reference         = std::shared_ptr<IRelogSymbol>&;
+				using pointer           = librelogstd::synced_ptr<IRelogSymbol>*;
+				using reference         = librelogstd::synced_ptr<IRelogSymbol>&;
 				// clang-format on
 
 				Iterator() = default;
 
-				explicit Iterator(std::shared_ptr<RelogSymbolTable> table, std::string& name, bool local);
+				explicit Iterator(librelogstd::synced_ptr<RelogSymbolTable> table, std::string& name, bool local);
 
-				explicit Iterator(std::shared_ptr<RelogSymbolTable> table, std::string& name, std::unordered_set<RelogSymbolType> filters, bool local);
+				explicit Iterator(librelogstd::synced_ptr<RelogSymbolTable> table, std::string& name, std::unordered_set<RelogSymbolType> filters, bool local);
 
 				reference operator*();
 
@@ -204,7 +206,7 @@ class RelogSymbolTable final
 				bool m_filter = false;
 
 			protected:
-				std::shared_ptr<RelogSymbolTable> m_current_table = nullptr;
+				librelogstd::synced_ptr<RelogSymbolTable> m_current_table = nullptr;
 				std::size_t m_index = 0;
 
 				void skipInvalid();
@@ -220,7 +222,7 @@ class RelogSymbolTable final
 		RelogSymbolTable() = default;
 
 		template<typename... Args>
-		friend std::shared_ptr<RelogSymbolTable> make_symbol_table(Args&&... args);
+		friend librelogstd::synced_ptr<RelogSymbolTable> make_symbol_table(Args&&... args);
 };
 
 } // namespace librelog::symbol

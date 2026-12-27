@@ -16,7 +16,7 @@ class RelogTableLinkScopeVisitor final : public IRelogScopeVisitor
 		LIBRELOG_SCOPE_VISITOR_VISIT_BOILERPLATE;
 
 	protected:
-		std::stack<std::shared_ptr<librelog::symbol::RelogSymbolTable>> m_symbol_table_stack;
+		std::stack<librelogstd::synced_ptr<librelog::symbol::RelogSymbolTable>> m_symbol_table_stack;
 
 	protected:
 		void link(RelogScope& scope);

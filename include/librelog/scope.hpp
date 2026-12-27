@@ -5,6 +5,8 @@
 #include "ast.h"
 #include "symbol.h"
 
+#include "synced_ptr.hpp"
+
 #include <memory>
 #include <vector>
 
@@ -12,7 +14,7 @@
 #define LIBRELOG_SCOPE_MAKE_SCOPE_FRIEND_BOILERPLATE \
 protected: \
 	template<typename ScopeType, typename PtrScopeType, typename... Args> \
-	friend std::shared_ptr<PtrScopeType> make_scope(Args&&... args);
+	friend librelogstd::synced_ptr<PtrScopeType> make_scope(Args&&... args);
 
 #define LIBRELOG_SCOPE_VISITOR_VISIT_BOILERPLATE \
 public: \
@@ -51,7 +53,7 @@ namespace librelog::scope
 {
 
 template<typename ScopeType, typename PtrScopeType = RelogScope, typename... Args>
-std::shared_ptr<PtrScopeType>
+librelogstd::synced_ptr<PtrScopeType>
 make_scope(Args&&... args);
 
 struct RelogScope
@@ -59,15 +61,15 @@ struct RelogScope
 		LIBRELOG_SCOPE_MAKE_SCOPE_FRIEND_BOILERPLATE;
 
 	public:
-		std::weak_ptr<RelogScope> m_parent_ptr;
-		std::weak_ptr<RelogScope> m_self_ptr;
-		std::vector<std::shared_ptr<RelogScope>> m_children;
+		librelogstd::weak_synced_ptr<RelogScope> m_parent_ptr;
+		librelogstd::weak_synced_ptr<RelogScope> m_self_ptr;
+		std::vector<librelogstd::synced_ptr<RelogScope>> m_children;
 
 	public:
-		std::weak_ptr<librelog::ast::IRelogNode> m_declaration;
+		librelogstd::weak_synced_ptr<librelog::ast::IRelogNode> m_declaration;
 
 	public:
-		std::shared_ptr<librelog::symbol::RelogSymbolTable> m_symbol_table;
+		librelogstd::synced_ptr<librelog::symbol::RelogSymbolTable> m_symbol_table;
 
 	public:
 		virtual ~RelogScope() = default;

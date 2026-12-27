@@ -14,7 +14,7 @@ class RelogLinkScopeVisitor final : public IRelogScopeVisitor
 		LIBRELOG_SCOPE_VISITOR_VISIT_BOILERPLATE;
 
 	protected:
-		std::stack<std::shared_ptr<RelogScope>> m_link_stack;
+		std::stack<librelogstd::synced_ptr<RelogScope>> m_link_stack;
 
 	protected:
 		void link(RelogScope& scope);

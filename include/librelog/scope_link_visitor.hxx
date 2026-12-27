@@ -10,7 +10,7 @@ namespace librelog::scope
 inline void
 RelogLinkScopeVisitor::pushStack(RelogScope& scope)
 {
-	std::shared_ptr<RelogScope> scope_ptr = scope.m_self_ptr.lock();
+	librelogstd::synced_ptr<RelogScope> scope_ptr = scope.m_self_ptr.lock();
 
 	// a valid scope will always have a valid self_ptr
 	assert(scope_ptr);

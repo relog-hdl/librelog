@@ -43,14 +43,14 @@ RelogNameResolutionNodeVisitor::RelogNameResolutionNodeVisitor(
 bool
 RelogNameResolutionNodeVisitor::checkIdentifierAvailability(IRelogNode& node, std::string& identifier)
 {
-	std::shared_ptr<RelogSymbolTable> table = node.getSymbolTable();
+	librelogstd::synced_ptr<RelogSymbolTable> table = node.getSymbolTable();
 
 	RelogSymbolTable::Iterator it = table->lookup(identifier, true);
 
 	if(it == table->end())
 		return true;
 
-	std::shared_ptr<IRelogNode> prev_decl = (*it)->getDeclaration().lock();
+	librelogstd::synced_ptr<IRelogNode> prev_decl = (*it)->getDeclaration().lock();
 
 	// a valid symbol always has a valid declaration
 	assert(prev_decl);
@@ -70,19 +70,19 @@ RelogNameResolutionNodeVisitor::checkIdentifierAvailability(IRelogNode& node, st
 
 LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleDeclaration)
 {
-	std::shared_ptr<RelogNamedType> decl_type_node = node.m_decl_type;
+	librelogstd::synced_ptr<RelogNamedType> decl_type_node = node.m_decl_type;
 
 	if(!checkIdentifierAvailability(node, decl_type_node->m_type_name))
 		return;
 
 	// clang-format off
-	std::shared_ptr<RelogModule> symbol
+	librelogstd::synced_ptr<RelogModule> symbol
 		= symbol::make_symbol<RelogModule, RelogModule>(
 			decl_type_node->m_type_name
 		);
 	// clang-format on
 
-	std::shared_ptr<IRelogNode> node_ptr = node.m_self_ptr.lock();
+	librelogstd::synced_ptr<IRelogNode> node_ptr = node.m_self_ptr.lock();
 
 	// a valid node will always have a valid self_ptr
 	assert(node_ptr);
@@ -97,19 +97,19 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleDeclara
 
 LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleDefinition)
 {
-	std::shared_ptr<RelogNamedType> defn_type_node = node.m_defn_type;
+	librelogstd::synced_ptr<RelogNamedType> defn_type_node = node.m_defn_type;
 
 	if(!checkIdentifierAvailability(node, defn_type_node->m_type_name))
 		return;
 
 	// clang-format off
-	std::shared_ptr<RelogModule> symbol
+	librelogstd::synced_ptr<RelogModule> symbol
 		= symbol::make_symbol<RelogModule, RelogModule>(
 			defn_type_node->m_type_name
 		);
 	// clang-format on
 
-	std::shared_ptr<IRelogNode> node_ptr = node.m_self_ptr.lock();
+	librelogstd::synced_ptr<IRelogNode> node_ptr = node.m_self_ptr.lock();
 
 	// a valid node will always have a valid self_ptr
 	assert(node_ptr);
@@ -124,19 +124,19 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleDefinit
 
 LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleParameterDeclaration)
 {
-	std::shared_ptr<RelogParameterIdentifier> identifier_node = node.m_identifier;
+	librelogstd::synced_ptr<RelogParameterIdentifier> identifier_node = node.m_identifier;
 
 	if(!checkIdentifierAvailability(node, identifier_node->m_identifier))
 		return;
 
 	// clang-format off
-	std::shared_ptr<RelogParameter> symbol
+	librelogstd::synced_ptr<RelogParameter> symbol
 		= symbol::make_symbol<RelogParameter, RelogParameter>(
 			identifier_node->m_identifier
 		);
 	// clang-format on
 
-	std::shared_ptr<IRelogNode> node_ptr = node.m_self_ptr.lock();
+	librelogstd::synced_ptr<IRelogNode> node_ptr = node.m_self_ptr.lock();
 
 	// a valid node will always have a valid self_ptr
 	assert(node_ptr);
@@ -144,7 +144,7 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleParamet
 	symbol->setDeclaration(node_ptr);
 	identifier_node->m_symbol = symbol;
 
-	std::shared_ptr<IRelogNode> module_node = node.m_parent_ptr.lock();
+	librelogstd::synced_ptr<IRelogNode> module_node = node.m_parent_ptr.lock();
 
 	// in a valid tree, RelogModuleParameterDeclaration always has a parent
 	assert(module_node);
@@ -153,7 +153,7 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleParamet
 	{
 		auto&& module_decl = as_node<RelogModuleDeclaration>(module_node);
 
-		std::shared_ptr<RelogModule> module_symbol
+		librelogstd::synced_ptr<RelogModule> module_symbol
 			= as_symbol<RelogModule>(module_decl->m_decl_type->m_symbol);
 		module_symbol->m_parameters.push_back(symbol);
 	}
@@ -161,11 +161,11 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleParamet
 	{
 		auto&& module_defn = as_node<RelogModuleDefinition>(module_node);
 
-		std::shared_ptr<RelogModule> module_symbol
+		librelogstd::synced_ptr<RelogModule> module_symbol
 			= as_symbol<RelogModule>(module_defn->m_defn_type->m_symbol);
 		module_symbol->m_parameters.push_back(symbol);
 
-		std::shared_ptr<RelogStatementList> module_body = module_defn->m_body;
+		librelogstd::synced_ptr<RelogStatementList> module_body = module_defn->m_body;
 		module_body->getSymbolTable()->insert(symbol);
 	}
 
@@ -174,9 +174,9 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleParamet
 
 LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleConnectionDeclaration)
 {
-	std::shared_ptr<RelogEntity> symbol;
+	librelogstd::synced_ptr<RelogEntity> symbol;
 
-	std::shared_ptr<RelogEntityIdentifier> identifier_node = node.m_identifier;
+	librelogstd::synced_ptr<RelogEntityIdentifier> identifier_node = node.m_identifier;
 	auto&& identifier = identifier_node->m_identifier;
 
 	if(!checkIdentifierAvailability(node, identifier))
@@ -191,7 +191,7 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleConnect
 	);
 	// clang-format on
 
-	std::shared_ptr<IRelogNode> node_ptr = node.m_self_ptr.lock();
+	librelogstd::synced_ptr<IRelogNode> node_ptr = node.m_self_ptr.lock();
 
 	// a valid node will always have a valid self_ptr
 	assert(node_ptr);
@@ -199,7 +199,7 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleConnect
 	symbol->setDeclaration(node_ptr);
 	identifier_node->m_symbol = symbol;
 
-	std::shared_ptr<IRelogNode> module_node = node.m_parent_ptr.lock();
+	librelogstd::synced_ptr<IRelogNode> module_node = node.m_parent_ptr.lock();
 
 	// in a valid tree, RelogModuleParameterDeclaration always has a parent
 	assert(module_node);
@@ -208,7 +208,7 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleConnect
 	{
 		auto&& module_decl = as_node<RelogModuleDeclaration>(module_node);
 
-		std::shared_ptr<RelogModule> module_symbol
+		librelogstd::synced_ptr<RelogModule> module_symbol
 			= as_symbol<RelogModule>(module_decl->m_decl_type->m_symbol);
 		module_symbol->m_connections.push_back(symbol);
 	}
@@ -216,11 +216,11 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleConnect
 	{
 		auto&& module_defn = as_node<RelogModuleDefinition>(module_node);
 
-		std::shared_ptr<RelogModule> module_symbol
+		librelogstd::synced_ptr<RelogModule> module_symbol
 			= as_symbol<RelogModule>(module_defn->m_defn_type->m_symbol);
 		module_symbol->m_connections.push_back(symbol);
 
-		std::shared_ptr<RelogStatementList> module_body = module_defn->m_body;
+		librelogstd::synced_ptr<RelogStatementList> module_body = module_defn->m_body;
 		module_body->getSymbolTable()->insert(symbol);
 	}
 
@@ -268,18 +268,18 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_FORWARDING(RelogRepeat);
 
 LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogGenerate)
 {
-	std::shared_ptr<RelogGenvarIdentifier> identifier_node = node.m_genvar;
+	librelogstd::synced_ptr<RelogGenvarIdentifier> identifier_node = node.m_genvar;
 
 	if(!checkIdentifierAvailability(node, identifier_node->m_identifier))
 		return;
 
 	// clang-format off
-	std::shared_ptr<RelogGenvar> symbol = make_symbol<RelogGenvar, RelogGenvar>(
+	librelogstd::synced_ptr<RelogGenvar> symbol = make_symbol<RelogGenvar, RelogGenvar>(
 		identifier_node->m_identifier
 	);
 	// clang-format on
 
-	std::shared_ptr<IRelogNode> node_ptr = node.m_self_ptr.lock();
+	librelogstd::synced_ptr<IRelogNode> node_ptr = node.m_self_ptr.lock();
 
 	// a valid node will always have a valid self_ptr
 	assert(node_ptr);
@@ -294,20 +294,20 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogGenerate)
 
 LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleInstantiation)
 {
-	std::shared_ptr<IRelogType> type_node = node.m_module_identifier;
-	std::shared_ptr<RelogEntityIdentifier> identifier_node = node.m_instance_identifier;
+	librelogstd::synced_ptr<IRelogType> type_node = node.m_module_identifier;
+	librelogstd::synced_ptr<RelogEntityIdentifier> identifier_node = node.m_instance_identifier;
 
 	if(!checkIdentifierAvailability(node, identifier_node->m_identifier))
 		return;
 
 	// clang-format off
-	std::shared_ptr<RelogEntity> symbol = make_symbol<RelogEntity, RelogEntity>(
+	librelogstd::synced_ptr<RelogEntity> symbol = make_symbol<RelogEntity, RelogEntity>(
 		type_node,
 		identifier_node->m_identifier
 	);
 	// clang-format on
 
-	std::shared_ptr<IRelogNode> node_ptr = node.m_self_ptr.lock();
+	librelogstd::synced_ptr<IRelogNode> node_ptr = node.m_self_ptr.lock();
 
 	// a valid node will always have a valid self_ptr
 	assert(node_ptr);
@@ -331,8 +331,8 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogDeclarationLi
 	auto&& type_node = node.m_type;
 
 	bool br;
-	std::shared_ptr<IRelogNode> identifier_node;
-	std::shared_ptr<RelogEntity> symbol;
+	librelogstd::synced_ptr<IRelogNode> identifier_node;
+	librelogstd::synced_ptr<RelogEntity> symbol;
 
 	for(auto&& declaration : node.m_declarations)
 	{
@@ -445,7 +445,7 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogParameterIden
 {
 	if(!node.m_symbol)
 	{
-		std::shared_ptr<RelogSymbolTable> table = node.getSymbolTable();
+		librelogstd::synced_ptr<RelogSymbolTable> table = node.getSymbolTable();
 
 		// clang-format off
 		RelogSymbolTable::Iterator it = table->lookup(
@@ -470,7 +470,7 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogGenvarIdentif
 {
 	if(!node.m_symbol)
 	{
-		std::shared_ptr<RelogSymbolTable> table = node.getSymbolTable();
+		librelogstd::synced_ptr<RelogSymbolTable> table = node.getSymbolTable();
 
 		// clang-format off
 		RelogSymbolTable::Iterator it = table->lookup(
@@ -495,7 +495,7 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogEntityIdentif
 {
 	if(!node.m_symbol)
 	{
-		std::shared_ptr<RelogSymbolTable> table = node.getSymbolTable();
+		librelogstd::synced_ptr<RelogSymbolTable> table = node.getSymbolTable();
 
 		// clang-format off
 		RelogSymbolTable::Iterator it = table->lookup(

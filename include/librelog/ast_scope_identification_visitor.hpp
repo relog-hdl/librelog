@@ -16,7 +16,7 @@ class RelogScopeIdentificationNodeVisitor final : public IRelogNodeVisitor
 		LIBRELOG_AST_VISITOR_VISIT_BOILERPLATE;
 
 	protected:
-		std::stack<std::shared_ptr<librelog::scope::RelogScope>> m_scope_stack;
+		std::stack<librelogstd::synced_ptr<librelog::scope::RelogScope>> m_scope_stack;
 
 	protected:
 		void enscopeRoot(IRelogNode& inciting_node);
