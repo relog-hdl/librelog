@@ -99,25 +99,85 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleDefinit
 {
 	librelogstd::synced_ptr<RelogNamedType> defn_type_node = node.m_defn_type;
 
-	if(!checkIdentifierAvailability(node, defn_type_node->m_type_name))
-		return;
+	librelogstd::synced_ptr<RelogSymbolTable> table = node.getSymbolTable();
 
-	// clang-format off
-	librelogstd::synced_ptr<RelogModule> symbol
-		= symbol::make_symbol<RelogModule, RelogModule>(
-			defn_type_node->m_type_name
-		);
-	// clang-format on
+	RelogSymbolTable::Iterator it = table->lookup(defn_type_node->m_type_name, true);
+
+	librelogstd::synced_ptr<RelogModule> decl_symbol;
+
+	if(it != table->end())
+	{
+		if((*it)->getType() != RelogSymbolType::Type_RelogModule)
+		{
+			librelogstd::synced_ptr<IRelogNode> prev_decl = (*it)->getDeclaration().lock();
+
+			// a valid symbol always has a valid declaration
+			assert(prev_decl);
+
+			// clang-format off
+			m_err_handler(
+				node,
+				DetailedError(
+					RelogNameResolutionNodeVisitor::IDENTIFIER_REDECLARATION,
+					"previously declared at: " + prev_decl->m_loc.string()
+				)
+			);
+			// clang-format on
+
+			return;
+		}
+
+		decl_symbol = as_symbol<RelogModule>(*it);
+
+		if(!decl_symbol->m_definition.expired())
+		{
+			librelogstd::synced_ptr<IRelogNode> prev_defn = decl_symbol->m_definition.lock();
+
+			// clang-format off
+			m_err_handler(
+				node,
+				DetailedError(
+					RelogNameResolutionNodeVisitor::MODULE_REDEFINITION,
+					"previously defined at: " + prev_defn->m_loc.string()
+				)
+			);
+			// clang-format on
+
+			return;
+		}
+	}
 
 	librelogstd::synced_ptr<IRelogNode> node_ptr = node.m_self_ptr.lock();
 
 	// a valid node will always have a valid self_ptr
 	assert(node_ptr);
 
-	symbol->setDeclaration(node_ptr);
-	defn_type_node->m_symbol = symbol;
+	if(decl_symbol)
+	{
+		// TODO(Gleb Salmanov): Check arguments
 
-	node.getSymbolTable()->insert(symbol);
+		// Reset parameters & connections for child nodes to refill
+		decl_symbol->m_parameters = std::vector<librelogstd::synced_ptr<RelogParameter>>{};
+		decl_symbol->m_connections = std::vector<librelogstd::synced_ptr<RelogEntity>>{};
+
+		decl_symbol->m_definition = node_ptr;
+		defn_type_node->m_symbol = decl_symbol;
+	}
+	else
+	{
+		// clang-format off
+		librelogstd::synced_ptr<RelogModule> symbol
+			= symbol::make_symbol<RelogModule, RelogModule>(
+				defn_type_node->m_type_name
+			);
+		// clang-format on
+
+		symbol->setDeclaration(node_ptr);
+		symbol->m_definition = node_ptr;
+		defn_type_node->m_symbol = symbol;
+
+		node.getSymbolTable()->insert(symbol);
+	}
 
 	node.admitToChildren(*this);
 }
@@ -294,11 +354,42 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogGenerate)
 
 LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleInstantiation)
 {
-	librelogstd::synced_ptr<IRelogType> type_node = node.m_module_identifier;
+	librelogstd::synced_ptr<RelogNamedType> type_node = as_node<RelogNamedType>(node.m_module_identifier);
 	librelogstd::synced_ptr<RelogEntityIdentifier> identifier_node = node.m_instance_identifier;
 
 	if(!checkIdentifierAvailability(node, identifier_node->m_identifier))
 		return;
+
+	librelogstd::synced_ptr<RelogSymbolTable> table = node.getSymbolTable();
+
+	// clang-format off
+	RelogSymbolTable::Iterator it = table->lookup(
+		type_node->m_type_name,
+		std::unordered_set<RelogSymbolType>{
+			RelogSymbolType::Type_RelogModule
+		}
+	);
+	// clang-format on
+
+	if(it == table->end())
+	{
+		// clang-format off
+		m_err_handler(
+			node,
+			DetailedError(
+				NameResolutionNodeVisitorError::IDENTIFIER_NOT_FOUND,
+				"instantiation of undeclared module: " + type_node->m_type_name
+			)
+		);
+		// clang-format on
+		return;
+	}
+
+	// TODO(Gleb Salmanov): Check arguments
+
+	librelogstd::synced_ptr<RelogModule> module_symbol = as_symbol<RelogModule>(*it);
+
+	type_node->m_symbol = module_symbol;
 
 	// clang-format off
 	librelogstd::synced_ptr<RelogEntity> symbol = make_symbol<RelogEntity, RelogEntity>(
@@ -436,6 +527,59 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_FORWARDING_CHILD_FREE(Rel
 #pragma GCC diagnostic ignored "-Wunused-parameter"
 LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogAmbiguousIdentifier)
 {
+	librelogstd::synced_ptr<RelogSymbolTable> table = node.getSymbolTable();
+
+	// clang-format off
+	RelogSymbolTable::Iterator it = table->lookup(
+		node.m_identifier,
+		std::unordered_set<RelogSymbolType>{
+			RelogSymbolType::Type_RelogParameter,
+			RelogSymbolType::Type_RelogGenvar,
+			RelogSymbolType::Type_RelogEntity,
+		}
+	);
+	// clang-format on
+
+	if(it == table->end())
+	{
+		// clang-format off
+		m_err_handler(
+			node,
+			DetailedError(
+				NameResolutionNodeVisitorError::IDENTIFIER_NOT_FOUND,
+				"usage of undeclared symbol: " + node.m_identifier
+			)
+		);
+		// clang-format on
+		return;
+	}
+
+	librelogstd::synced_ptr<IRelogNode> node_ptr = node.m_self_ptr.lock();
+
+	if((*it)->getType() == RelogSymbolType::Type_RelogParameter)
+	{
+		librelogstd::synced_ptr<RelogParameter> s = as_symbol<RelogParameter>(*it);
+
+		replace_node<RelogParameterIdentifier>(node_ptr, as_node<RelogAmbiguousIdentifier>(node_ptr)->m_identifier);
+
+		as_node<RelogParameterIdentifier>(node_ptr)->m_symbol = s;
+	}
+	else if((*it)->getType() == RelogSymbolType::Type_RelogGenvar)
+	{
+		librelogstd::synced_ptr<RelogGenvar> s = as_symbol<RelogGenvar>(*it);
+
+		replace_node<RelogGenvarIdentifier>(node_ptr, as_node<RelogAmbiguousIdentifier>(node_ptr)->m_identifier);
+
+		as_node<RelogGenvarIdentifier>(node_ptr)->m_symbol = s;
+	}
+	else if((*it)->getType() == RelogSymbolType::Type_RelogEntity)
+	{
+		librelogstd::synced_ptr<RelogEntity> s = as_symbol<RelogEntity>(*it);
+
+		replace_node<RelogEntityIdentifier>(node_ptr, as_node<RelogAmbiguousIdentifier>(node_ptr)->m_identifier);
+
+		as_node<RelogEntityIdentifier>(node_ptr)->m_symbol = s;
+	}
 }
 #pragma GCC diagnostic pop
 
@@ -457,7 +601,18 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogParameterIden
 		// clang-format on
 
 		if(it == table->end())
+		{
+			// clang-format off
+			m_err_handler(
+				node,
+				DetailedError(
+					NameResolutionNodeVisitorError::IDENTIFIER_NOT_FOUND,
+					"usage of undeclared symbol: " + node.m_identifier
+				)
+			);
+			// clang-format on
 			return;
+		}
 
 		node.m_symbol = as_symbol<RelogParameter>(*it);
 	}
@@ -482,7 +637,18 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogGenvarIdentif
 		// clang-format on
 
 		if(it == table->end())
+		{
+			// clang-format off
+			m_err_handler(
+				node,
+				DetailedError(
+					NameResolutionNodeVisitorError::IDENTIFIER_NOT_FOUND,
+					"usage of undeclared symbol: " + node.m_identifier
+				)
+			);
+			// clang-format on
 			return;
+		}
 
 		node.m_symbol = as_symbol<RelogGenvar>(*it);
 	}
@@ -507,7 +673,18 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogEntityIdentif
 		// clang-format on
 
 		if(it == table->end())
+		{
+			// clang-format off
+			m_err_handler(
+				node,
+				DetailedError(
+					NameResolutionNodeVisitorError::IDENTIFIER_NOT_FOUND,
+					"usage of undeclared symbol: " + node.m_identifier
+				)
+			);
+			// clang-format on
 			return;
+		}
 
 		node.m_symbol = as_symbol<RelogEntity>(*it);
 	}

@@ -93,6 +93,9 @@ struct RelogModule final : public IRelogSymbol
 		std::vector<librelogstd::synced_ptr<RelogParameter>> m_parameters;
 		std::vector<librelogstd::synced_ptr<RelogEntity>> m_connections;
 
+	public:
+		librelogstd::weak_synced_ptr<librelog::ast::IRelogNode> m_definition;
+
 	protected:
 		using IRelogSymbol::IRelogSymbol;
 };

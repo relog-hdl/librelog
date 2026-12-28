@@ -15,7 +15,9 @@ class RelogNameResolutionNodeVisitor final : public IRelogNodeVisitor
 	public:
 		enum NameResolutionNodeVisitorError
 		{
-			IDENTIFIER_REDECLARATION
+			IDENTIFIER_REDECLARATION,
+			IDENTIFIER_NOT_FOUND,
+			MODULE_REDEFINITION
 		};
 
 	protected:
