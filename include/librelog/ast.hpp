@@ -128,7 +128,10 @@ public: \
 
 #define LIBRELOG_AST_NODE_MAKE_NODE_FRIEND_BOILERPLATE \
 	template<typename NodeType, typename PtrNodeType, typename... Args> \
-	friend librelogstd::synced_ptr<PtrNodeType> make_node(LocationReference loc, Args&&... args);
+	friend librelogstd::synced_ptr<PtrNodeType> make_node(LocationReference loc, Args&&... args); \
+	\
+	template<typename NodeType, typename PtrNodeType, typename... Args> \
+	friend librelogstd::synced_ptr<PtrNodeType> replace_node(librelogstd::synced_ptr<PtrNodeType> node_ptr, Args&&... args);
 
 #define LIBRELOG_AST_NODE_ADMIT_BOILERPLATE \
 public: \

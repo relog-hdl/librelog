@@ -27,6 +27,28 @@ make_node(LocationReference loc, Args&&... args)
 	return node;
 }
 
+template<typename NodeType, typename PtrNodeType, typename... Args>
+librelogstd::synced_ptr<PtrNodeType>
+replace_node(librelogstd::synced_ptr<PtrNodeType> node_ptr, Args&&... args)
+{
+	static_assert(std::derived_from<PtrNodeType, IRelogNode>, "PtrNodeType must be an IRelogNode");
+	static_assert(std::derived_from<NodeType, PtrNodeType>, "NodeType must be a PtrNodeType");
+
+	librelogstd::synced_ptr<PtrNodeType> node_ptr_extracted = node_ptr.extract();
+
+	// node is explicitly constructed via new beacuse construtors
+	// are protected and are not friends with shared_ptr
+	NodeType* node_ptr_new = new NodeType(std::forward<Args>(args)...);
+	node_ptr_new->m_loc = node_ptr_extracted->m_loc;
+
+	node_ptr.reset(node_ptr_new);
+	node_ptr_new->m_self_ptr = static_pointer_cast<IRelogNode>(node_ptr);
+
+	node_ptr_extracted->m_self_ptr = static_pointer_cast<IRelogNode>(node_ptr_extracted);
+
+	return node_ptr_extracted;
+}
+
 template<typename NodeType, typename FromNodeType>
 librelogstd::synced_ptr<NodeType>
 as_node(librelogstd::synced_ptr<FromNodeType> node)
