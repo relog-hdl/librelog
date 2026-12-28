@@ -36,6 +36,9 @@ class synced_ptr final
 		synced_ptr(const synced_ptr<U>& other);
 
 		template<typename U = T>
+		synced_ptr<T> extract(U* new_ptr = nullptr);
+
+		template<typename U = T>
 		void reset(U* new_ptr = nullptr);
 
 		T* get() const;

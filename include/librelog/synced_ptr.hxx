@@ -2,6 +2,8 @@
 
 #include "synced_ptr.hpp"
 
+#include <utility>
+
 namespace librelogstd
 {
 
@@ -59,6 +61,35 @@ synced_ptr<T>::synced_ptr(
 		m_projector = [prev_proj](void* raw) -> T* { return static_cast<T*>(prev_proj(raw)); };
 		// clang-format on
 	}
+}
+
+template<typename T>
+template<typename U>
+synced_ptr<T>
+synced_ptr<T>::extract(U* new_ptr)
+{
+	if(!m_handle)
+	{
+		m_handle = std::make_shared<std::shared_ptr<void>>(std::shared_ptr<T>{new_ptr});
+		// clang-format off
+		m_projector = [](void* raw) -> T* { return static_cast<U*>(raw); };
+		// clang-format on
+		return synced_ptr{};
+	}
+
+	std::shared_ptr<T> replacement{new_ptr};
+	std::shared_ptr<void> old_inner_ptr = std::exchange(*m_handle, std::move(replacement));
+
+	std::shared_ptr<std::shared_ptr<void>> old_handle
+		= std::make_shared<std::shared_ptr<void>>(std::move(old_inner_ptr));
+
+	synced_ptr<T> extracted_synced_ptr{std::move(old_handle), m_projector};
+
+	// clang-format off
+	m_projector = [](void* raw) -> T* { return static_cast<U*>(raw); };
+	// clang-format on
+
+	return extracted_synced_ptr;
 }
 
 template<typename T>
