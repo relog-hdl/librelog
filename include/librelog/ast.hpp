@@ -361,6 +361,9 @@ struct RelogModuleDeclaration final : public IRelogStatement
 		std::vector<librelogstd::synced_ptr<RelogModuleParameterDeclaration>> m_parameters;
 		std::vector<librelogstd::synced_ptr<RelogModuleConnectionDeclaration>> m_connections;
 
+	public:
+		librelogstd::synced_ptr<librelog::scope::RelogScope> m_argument_scope;
+
 	protected:
 		// clang-format off
 		RelogModuleDeclaration(
@@ -382,6 +385,9 @@ struct RelogModuleDefinition final : public IRelogStatement
 		std::vector<librelogstd::synced_ptr<RelogModuleParameterDeclaration>> m_parameters;
 		std::vector<librelogstd::synced_ptr<RelogModuleConnectionDeclaration>> m_connections;
 		librelogstd::synced_ptr<RelogStatementList> m_body;
+
+	public:
+		librelogstd::synced_ptr<librelog::scope::RelogScope> m_argument_scope;
 
 	protected:
 		// clang-format off

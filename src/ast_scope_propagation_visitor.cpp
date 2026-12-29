@@ -3,6 +3,10 @@
 #include <cassert>
 
 // clang-format off
+#define LIBRELOG_AST_SCOPE_PROPAGATION_VISITOR_VISIT_FUNCTION_HEADER(TYPE) \
+void \
+RelogScopePropagationNodeVisitor::visit(TYPE& node)
+
 #define LIBRELOG_AST_SCOPE_PROPAGATION_VISITOR_VISIT_FUNCTION_SCOPE_OPENING(TYPE) \
 void \
 RelogScopePropagationNodeVisitor::visit(TYPE& node) \
@@ -51,9 +55,29 @@ RelogScopePropagationNodeVisitor::link(IRelogNode& node)
 	node.setScope(m_scope_stack.top());
 }
 
-LIBRELOG_AST_SCOPE_PROPAGATION_VISITOR_VISIT_FUNCTION_PROPAGATING(RelogModuleDeclaration);
+LIBRELOG_AST_SCOPE_PROPAGATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleDeclaration)
+{
+	link(node);
 
-LIBRELOG_AST_SCOPE_PROPAGATION_VISITOR_VISIT_FUNCTION_PROPAGATING(RelogModuleDefinition);
+	librelogstd::synced_ptr<RelogScope> scope = node.m_argument_scope;
+	m_scope_stack.push(scope);
+
+	node.admitToChildren(*this);
+
+	descope();
+}
+
+LIBRELOG_AST_SCOPE_PROPAGATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleDefinition)
+{
+	link(node);
+
+	librelogstd::synced_ptr<RelogScope> scope = node.m_argument_scope;
+	m_scope_stack.push(scope);
+
+	node.admitToChildren(*this);
+
+	descope();
+}
 
 LIBRELOG_AST_SCOPE_PROPAGATION_VISITOR_VISIT_FUNCTION_PROPAGATING(RelogModuleParameterDeclaration);
 

@@ -258,10 +258,9 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleParamet
 				return;
 			}
 		}
-
-		librelogstd::synced_ptr<RelogStatementList> module_body = module_defn->m_body;
-		module_body->getSymbolTable()->insert(symbol);
 	}
+
+	node.getSymbolTable()->insert(symbol);
 
 	node.admitToChildren(*this);
 }
@@ -349,10 +348,9 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleConnect
 				return;
 			}
 		}
-
-		librelogstd::synced_ptr<RelogStatementList> module_body = module_defn->m_body;
-		module_body->getSymbolTable()->insert(symbol);
 	}
+
+	node.getSymbolTable()->insert(symbol);
 
 	node.admitToChildren(*this);
 }

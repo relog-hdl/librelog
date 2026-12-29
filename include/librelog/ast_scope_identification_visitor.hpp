@@ -23,6 +23,8 @@ class RelogScopeIdentificationNodeVisitor final : public IRelogNodeVisitor
 
 		void enscope(IRelogNode& inciting_node);
 
+		void enscopeNoSelf(IRelogNode& inciting_node);
+
 		inline void descope();
 };
 

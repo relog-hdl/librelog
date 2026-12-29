@@ -3,6 +3,10 @@
 #include <cassert>
 
 // clang-format off
+#define LIBRELOG_AST_SCOPE_IDENTIFICATION_VISITOR_VISIT_FUNCTION_HEADER(TYPE) \
+void \
+RelogScopeIdentificationNodeVisitor::visit(TYPE& node)
+
 #define LIBRELOG_AST_SCOPE_IDENTIFICATION_VISITOR_VISIT_FUNCTION_SCOPE_OPENING(TYPE) \
 void \
 RelogScopeIdentificationNodeVisitor::visit(TYPE& node) \
@@ -49,6 +53,13 @@ RelogScopeIdentificationNodeVisitor::enscopeRoot(IRelogNode& inciting_node)
 void
 RelogScopeIdentificationNodeVisitor::enscope(IRelogNode& inciting_node)
 {
+	enscopeNoSelf(inciting_node);
+	inciting_node.setScope(m_scope_stack.top());
+}
+
+void
+RelogScopeIdentificationNodeVisitor::enscopeNoSelf(IRelogNode& inciting_node)
+{
 	assert(m_scope_stack.size() >= 1);
 
 	librelogstd::synced_ptr<RelogScope> new_scope = make_scope<RelogScope>();
@@ -56,14 +67,29 @@ RelogScopeIdentificationNodeVisitor::enscope(IRelogNode& inciting_node)
 	new_scope->m_parent_ptr = m_scope_stack.top();
 
 	new_scope->m_declaration = inciting_node.m_self_ptr;
-	inciting_node.setScope(new_scope);
 
 	m_scope_stack.push(std::move(new_scope));
 }
 
-LIBRELOG_AST_SCOPE_IDENTIFICATION_VISITOR_VISIT_FUNCTION_FORWARDING(RelogModuleDeclaration);
+LIBRELOG_AST_SCOPE_IDENTIFICATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleDeclaration)
+{
+	enscopeNoSelf(node);
+	node.m_argument_scope = m_scope_stack.top();
 
-LIBRELOG_AST_SCOPE_IDENTIFICATION_VISITOR_VISIT_FUNCTION_FORWARDING(RelogModuleDefinition);
+	node.admitToChildren(*this);
+
+	descope();
+}
+
+LIBRELOG_AST_SCOPE_IDENTIFICATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleDefinition)
+{
+	enscopeNoSelf(node);
+	node.m_argument_scope = m_scope_stack.top();
+
+	node.admitToChildren(*this);
+
+	descope();
+}
 
 LIBRELOG_AST_SCOPE_IDENTIFICATION_VISITOR_VISIT_FUNCTION_FORWARDING(RelogModuleParameterDeclaration);
 
@@ -73,8 +99,7 @@ LIBRELOG_AST_SCOPE_IDENTIFICATION_VISITOR_VISIT_FUNCTION_FORWARDING(RelogModuleC
 
 LIBRELOG_AST_SCOPE_IDENTIFICATION_VISITOR_VISIT_FUNCTION_SCOPE_OPENING(RelogStatementList);
 
-void
-RelogScopeIdentificationNodeVisitor::visit(RelogTopLevelStatementList& node)
+LIBRELOG_AST_SCOPE_IDENTIFICATION_VISITOR_VISIT_FUNCTION_HEADER(RelogTopLevelStatementList)
 {
 	enscopeRoot(node);
 
