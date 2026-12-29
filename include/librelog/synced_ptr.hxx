@@ -108,6 +108,23 @@ synced_ptr<T>::reset(U* new_ptr)
 }
 
 template<typename T>
+void
+synced_ptr<T>::swap(synced_ptr<T>& other) noexcept
+{
+	if(this == &other)
+		return;
+
+	if(m_handle && other.m_handle)
+		m_handle->swap(*other.m_handle);
+	else if(m_handle && *m_handle)
+		other.m_handle = std::make_shared<std::shared_ptr<void>>(std::move(*m_handle));
+	else if(other.m_handle && *other.m_handle)
+		m_handle = std::make_shared<std::shared_ptr<void>>(std::move(*other.m_handle));
+
+	m_projector.swap(other.m_projector);
+}
+
+template<typename T>
 T*
 synced_ptr<T>::get() const
 {
@@ -210,6 +227,13 @@ weak_synced_ptr<T>::reset()
 {
 	m_handle.reset();
 	m_projector = nullptr;
+}
+
+template<typename T>
+void
+swap(synced_ptr<T>& a, synced_ptr<T>& b)
+{
+	a.swap(b);
 }
 
 template<typename To, typename From>

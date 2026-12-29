@@ -41,6 +41,8 @@ class synced_ptr final
 		template<typename U = T>
 		void reset(U* new_ptr = nullptr);
 
+		void swap(synced_ptr<T>& other) noexcept;
+
 		T* get() const;
 
 		T& operator*() const;
@@ -48,6 +50,9 @@ class synced_ptr final
 		T* operator->() const;
 
 		explicit operator bool() const;
+
+		template<typename U>
+		friend void swap(synced_ptr<U>& a, synced_ptr<U>& b);
 
 		template<typename To, typename From>
 		friend synced_ptr<To> static_pointer_cast(const synced_ptr<From>& ptr);
