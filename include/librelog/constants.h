@@ -6,3 +6,5 @@
 #define RELOG_OP_TYPE_TERNARY 512
 
 #define RELOG_ASSIGNMENT_TYPE_START 0
+
+#define RELOG_INVALID_SYMBOL_NAME "__librelog__invalid__"

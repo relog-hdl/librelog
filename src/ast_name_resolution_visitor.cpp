@@ -9,7 +9,6 @@
 void \
 RelogNameResolutionNodeVisitor::visit(TYPE& node)
 
-
 #define LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_FORWARDING(TYPE) \
 void \
 RelogNameResolutionNodeVisitor::visit(TYPE& node) \
@@ -154,11 +153,8 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleDefinit
 
 	if(decl_symbol)
 	{
-		// TODO(Gleb Salmanov): Check arguments
-
-		// Reset parameters & connections for child nodes to refill
-		decl_symbol->m_parameters = std::vector<librelogstd::synced_ptr<RelogParameter>>{};
-		decl_symbol->m_connections = std::vector<librelogstd::synced_ptr<RelogEntity>>{};
+		// TODO(Gleb Salmanov): Check argument sets identical between declaration
+		//                      and definition, including names and types
 
 		decl_symbol->m_definition = node_ptr;
 		defn_type_node->m_symbol = decl_symbol;
@@ -223,7 +219,45 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleParamet
 
 		librelogstd::synced_ptr<RelogModule> module_symbol
 			= as_symbol<RelogModule>(module_defn->m_defn_type->m_symbol);
-		module_symbol->m_parameters.push_back(symbol);
+
+		if(module_symbol->m_definition.lock() == module_symbol->getDeclaration().lock())
+			module_symbol->m_parameters.push_back(symbol);
+		else
+		{
+			bool found = false;
+			for(auto&& mod_par_symbol : module_symbol->m_parameters)
+			{
+				if(mod_par_symbol->m_name == node.m_identifier->m_identifier)
+				{
+					// replace declaration parameter symbols with definition symbols
+					// if module had a forward-declaration before definition
+
+					mod_par_symbol.swap(symbol);
+
+					mod_par_symbol->m_self_ptr = mod_par_symbol;
+					identifier_node->m_symbol = mod_par_symbol;
+
+					symbol = mod_par_symbol;
+
+					found = true;
+					break;
+				}
+			}
+
+			if(!found)
+			{
+				// clang-format off
+				m_err_handler(
+					node,
+					DetailedError(
+						NameResolutionNodeVisitorError::PARAMETER_MISMATCH,
+						"parameter used in definition, but not found in declaration: " + node.m_identifier->m_identifier
+					)
+				);
+				// clang-format on
+				return;
+			}
+		}
 
 		librelogstd::synced_ptr<RelogStatementList> module_body = module_defn->m_body;
 		module_body->getSymbolTable()->insert(symbol);
@@ -234,18 +268,16 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleParamet
 
 LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleConnectionDeclaration)
 {
-	librelogstd::synced_ptr<RelogEntity> symbol;
-
 	librelogstd::synced_ptr<RelogEntityIdentifier> identifier_node = node.m_identifier;
-	auto&& identifier = identifier_node->m_identifier;
+	std::string& identifier = identifier_node->m_identifier;
 
 	if(!checkIdentifierAvailability(node, identifier))
 		return;
 
-	auto&& type_node = node.m_type;
+	librelogstd::synced_ptr<IRelogType> type_node = node.m_type;
 
 	// clang-format off
-	symbol = make_symbol<RelogEntity, RelogEntity>(
+	librelogstd::synced_ptr<RelogEntity> symbol = make_symbol<RelogEntity, RelogEntity>(
 		type_node,
 		identifier
 	);
@@ -278,7 +310,45 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleConnect
 
 		librelogstd::synced_ptr<RelogModule> module_symbol
 			= as_symbol<RelogModule>(module_defn->m_defn_type->m_symbol);
-		module_symbol->m_connections.push_back(symbol);
+
+		if(module_symbol->m_definition.lock() == module_symbol->getDeclaration().lock())
+			module_symbol->m_connections.push_back(symbol);
+		else
+		{
+			bool found = false;
+			for(auto&& mod_con_symbol : module_symbol->m_connections)
+			{
+				if(mod_con_symbol->m_name == node.m_identifier->m_identifier)
+				{
+					// replace declaration connection symbols with definition symbols
+					// if module had a forward-declaration before definition
+
+					mod_con_symbol.swap(symbol);
+
+					mod_con_symbol->m_self_ptr = mod_con_symbol;
+					identifier_node->m_symbol = mod_con_symbol;
+
+					symbol = mod_con_symbol;
+
+					found = true;
+					break;
+				}
+			}
+
+			if(!found)
+			{
+				// clang-format off
+				m_err_handler(
+					node,
+					DetailedError(
+						NameResolutionNodeVisitorError::CONNECTION_MISMATCH,
+						"connection used in definition, but not found in declaration: " + node.m_identifier->m_identifier
+					)
+				);
+				// clang-format on
+				return;
+			}
+		}
 
 		librelogstd::synced_ptr<RelogStatementList> module_body = module_defn->m_body;
 		module_body->getSymbolTable()->insert(symbol);
@@ -385,7 +455,7 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleInstant
 		return;
 	}
 
-	// TODO(Gleb Salmanov): Check arguments
+	// TODO(Gleb Salmanov): Check argument types
 
 	librelogstd::synced_ptr<RelogModule> module_symbol = as_symbol<RelogModule>(*it);
 
@@ -407,6 +477,89 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_HEADER(RelogModuleInstant
 	identifier_node->m_symbol = symbol;
 
 	node.getSymbolTable()->insert(symbol);
+
+	bool found;
+
+	for(auto&& parameter : node.m_parameters)
+	{
+		if(parameter->getType() == RelogNodeType::Type_RelogModuleParameterNamed)
+		{
+			librelogstd::synced_ptr<RelogParameterIdentifier> p_identifier_node
+				= as_node<RelogModuleParameterNamed>(parameter)->m_identifier;
+
+			found = false;
+			for(auto&& mod_par_symbol : module_symbol->m_parameters)
+			{
+				if(mod_par_symbol->m_name == p_identifier_node->m_identifier)
+				{
+					p_identifier_node->m_symbol = mod_par_symbol;
+					found = true;
+					break;
+				}
+			}
+
+			if(!found)
+			{
+				// clang-format off
+				m_err_handler(
+					node,
+					DetailedError(
+						NameResolutionNodeVisitorError::NAMED_PARAMETER_NOT_FOUND,
+						"named parameter not found during instantiation: " + p_identifier_node->m_identifier
+					)
+				);
+
+				// bodge a symbol so that symbol resolution is not reattempted
+				// but instantiation can proceed
+				p_identifier_node->m_symbol
+					= make_symbol<RelogParameter, RelogParameter>(
+						RELOG_INVALID_SYMBOL_NAME
+					);
+				// clang-format on
+			}
+		}
+	}
+
+	for(auto&& connection : node.m_connections)
+	{
+		if(connection->getType() == RelogNodeType::Type_RelogModuleConnectionNamed)
+		{
+			librelogstd::synced_ptr<RelogEntityIdentifier> c_identifier_node
+				= as_node<RelogModuleConnectionNamed>(connection)->m_identifier;
+
+			found = false;
+			for(auto&& mod_con_symbol : module_symbol->m_connections)
+			{
+				if(mod_con_symbol->m_name == c_identifier_node->m_identifier)
+				{
+					c_identifier_node->m_symbol = mod_con_symbol;
+					found = true;
+					break;
+				}
+			}
+
+			if(!found)
+			{
+				// clang-format off
+				m_err_handler(
+					node,
+					DetailedError(
+						NameResolutionNodeVisitorError::NAMED_CONNECTION_NOT_FOUND,
+						"named connection not found during instantiation: " + c_identifier_node->m_identifier
+					)
+				);
+
+				// bodge a symbol so that symbol resolution is not reattempted
+				// but instantiation can proceed
+				c_identifier_node->m_symbol
+					= make_symbol<RelogEntity, RelogEntity>(
+						make_node<RelogMagicType, IRelogType>(node.m_loc),
+						RELOG_INVALID_SYMBOL_NAME
+					);
+				// clang-format on
+			}
+		}
+	}
 
 	node.admitToChildren(*this);
 }
