@@ -1,4 +1,4 @@
-#include <librelog/ast/visitor/ast_print_visitor.hpp>
+#include <librelog/ast/visitor/print.hpp>
 
 namespace librelog::ast
 {

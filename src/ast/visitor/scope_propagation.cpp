@@ -1,4 +1,4 @@
-#include <librelog/ast/visitor/ast_scope_propagation_visitor.hpp>
+#include <librelog/ast/visitor/scope_propagation.hpp>
 
 #include <cassert>
 

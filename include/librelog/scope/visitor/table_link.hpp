@@ -1,20 +1,21 @@
 #pragma once
 
-#include "scope_link_visitor.h"
+#include "table_link.h"
 
 #include <librelog/scope/scope.hpp>
+#include <librelog/symbol/symbol.hpp>
 
 #include <stack>
 
 namespace librelog::scope
 {
 
-class RelogLinkScopeVisitor final : public IRelogScopeVisitor
+class RelogTableLinkScopeVisitor final : public IRelogScopeVisitor
 {
 		LIBRELOG_SCOPE_VISITOR_VISIT_BOILERPLATE;
 
 	protected:
-		std::stack<librelogstd::synced_ptr<RelogScope>> m_link_stack;
+		std::stack<librelogstd::synced_ptr<librelog::symbol::RelogSymbolTable>> m_symbol_table_stack;
 
 	protected:
 		void link(RelogScope& scope);
@@ -26,4 +27,4 @@ class RelogLinkScopeVisitor final : public IRelogScopeVisitor
 
 } // namespace librelog::scope
 
-#include "scope_link_visitor.hxx"
+#include "table_link.hxx"

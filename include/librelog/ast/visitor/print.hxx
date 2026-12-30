@@ -1,6 +1,6 @@
 #pragma once
 
-#include "ast_print_visitor.hpp"
+#include "print.hpp"
 
 namespace librelog::ast
 {

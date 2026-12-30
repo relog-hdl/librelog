@@ -1,6 +1,6 @@
 #pragma once
 
-#include "ast_link_visitor.hpp"
+#include "link.hpp"
 
 #include <cassert>
 

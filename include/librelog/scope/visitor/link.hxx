@@ -1,6 +1,6 @@
 #pragma once
 
-#include "scope_link_visitor.hpp"
+#include "link.hpp"
 
 #include <cassert>
 

@@ -46,15 +46,15 @@ target_compile_options(${PROJECT_NAME}
 target_sources(${PROJECT_NAME}
 	PRIVATE
 		src/ast/ast.cpp
-		src/ast/visitor/ast_link_visitor.cpp
-		src/ast/visitor/ast_name_resolution_visitor.cpp
-		src/ast/visitor/ast_print_visitor.cpp
-		src/ast/visitor/ast_scope_identification_visitor.cpp
-		src/ast/visitor/ast_scope_propagation_visitor.cpp
+		src/ast/visitor/link.cpp
+		src/ast/visitor/name_resolution.cpp
+		src/ast/visitor/print.cpp
+		src/ast/visitor/scope_identification.cpp
+		src/ast/visitor/scope_propagation.cpp
 		src/scope/scope.cpp
-		src/scope/visitor/scope_link_visitor.cpp
-		src/scope/visitor/scope_print_visitor.cpp
-		src/scope/visitor/scope_table_link_visitor.cpp
+		src/scope/visitor/link.cpp
+		src/scope/visitor/print.cpp
+		src/scope/visitor/table_link.cpp
 		src/symbol/symbol.cpp
 		src/location_reference.cpp
 )

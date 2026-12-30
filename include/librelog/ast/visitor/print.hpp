@@ -1,6 +1,6 @@
 #pragma once
 
-#include "ast_print_visitor.h"
+#include "print.h"
 
 #include <librelog/ast/ast.hpp>
 
@@ -28,4 +28,4 @@ class RelogPrintNodeVisitor final : public IRelogNodeVisitor
 
 } // namespace librelog::ast
 
-#include "ast_print_visitor.hxx"
+#include "print.hxx"

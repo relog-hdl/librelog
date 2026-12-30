@@ -1,6 +1,6 @@
 #pragma once
 
-#include "ast_scope_identification_visitor.h"
+#include "scope_identification.h"
 
 #include <librelog/ast/ast.hpp>
 #include <librelog/scope/scope.hpp>
@@ -29,4 +29,4 @@ class RelogScopeIdentificationNodeVisitor final : public IRelogNodeVisitor
 
 } // namespace librelog::ast
 
-#include "ast_scope_identification_visitor.hxx"
+#include "scope_identification.hxx"

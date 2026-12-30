@@ -1,6 +1,6 @@
 #pragma once
 
-#include "scope_print_visitor.h"
+#include "print.h"
 
 #include <librelog/scope/scope.hpp>
 
@@ -28,4 +28,4 @@ class RelogPrintScopeVisitor final : public IRelogScopeVisitor
 
 } // namespace librelog::scope
 
-#include "scope_print_visitor.hxx"
+#include "print.hxx"

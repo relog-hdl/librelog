@@ -1,6 +1,6 @@
 #pragma once
 
-#include "ast_scope_propagation_visitor.hpp"
+#include "scope_propagation.hpp"
 
 #include <librelog/ast/ast.hpp>
 #include <librelog/scope/scope.hpp>
@@ -27,4 +27,4 @@ class RelogScopePropagationNodeVisitor final : public IRelogNodeVisitor
 
 } // namespace librelog::ast
 
-#include "ast_scope_propagation_visitor.hxx"
+#include "scope_propagation.hxx"

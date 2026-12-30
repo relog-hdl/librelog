@@ -1,4 +1,4 @@
-#include <librelog/scope/visitor/scope_print_visitor.hpp>
+#include <librelog/scope/visitor/print.hpp>
 
 #include <librelog/ast/ast.hpp>
 #include <librelog/scope/scope.hpp>

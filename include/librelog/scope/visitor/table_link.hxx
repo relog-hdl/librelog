@@ -1,6 +1,6 @@
 #pragma once
 
-#include "scope_table_link_visitor.hpp"
+#include "table_link.hpp"
 
 namespace librelog::scope
 {

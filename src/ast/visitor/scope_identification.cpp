@@ -1,4 +1,4 @@
-#include <librelog/ast/visitor/ast_scope_identification_visitor.hpp>
+#include <librelog/ast/visitor/scope_identification.hpp>
 
 #include <cassert>
 

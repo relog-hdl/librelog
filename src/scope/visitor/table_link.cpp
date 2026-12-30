@@ -1,4 +1,4 @@
-#include <librelog/scope/visitor/scope_table_link_visitor.hpp>
+#include <librelog/scope/visitor/table_link.hpp>
 
 namespace librelog::scope
 {

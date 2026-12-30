@@ -1,6 +1,6 @@
 #pragma once
 
-#include "scope_print_visitor.hpp"
+#include "print.hpp"
 
 namespace librelog::scope
 {

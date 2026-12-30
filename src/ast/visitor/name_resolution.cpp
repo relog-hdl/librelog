@@ -1,4 +1,4 @@
-#include <librelog/ast/visitor/ast_name_resolution_visitor.hpp>
+#include <librelog/ast/visitor/name_resolution.hpp>
 
 #include <librelog/symbol/symbol.hpp>
 

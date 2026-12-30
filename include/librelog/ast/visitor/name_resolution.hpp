@@ -1,6 +1,6 @@
 #pragma once
 
-#include "ast_name_resolution_visitor.h"
+#include "name_resolution.h"
 
 #include <librelog/ast/ast.hpp>
 
@@ -41,4 +41,4 @@ class RelogNameResolutionNodeVisitor final : public IRelogNodeVisitor
 
 } // namespace librelog::ast
 
-#include "ast_name_resolution_visitor.hxx"
+#include "name_resolution.hxx"

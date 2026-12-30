@@ -1,12 +1,12 @@
 #pragma once
 
-#include "ast_scope_propagation_visitor.hpp"
+#include "scope_identification.hpp"
 
 namespace librelog::ast
 {
 
 inline void
-RelogScopePropagationNodeVisitor::descope()
+RelogScopeIdentificationNodeVisitor::descope()
 {
 	m_scope_stack.pop();
 }
