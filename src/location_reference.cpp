@@ -4,7 +4,7 @@
  * that project structure makes sense.
  */
 
-#include "librelog/location_reference.hpp"
+#include <librelog/location_reference.hpp>
 
 namespace librelog
 {

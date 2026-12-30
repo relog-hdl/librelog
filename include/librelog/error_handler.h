@@ -1,6 +1,6 @@
 #pragma once
 
-#include "ast.h"
+#include <librelog/ast/ast.h>
 
 #include <functional>
 

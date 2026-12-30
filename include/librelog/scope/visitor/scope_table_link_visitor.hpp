@@ -2,9 +2,8 @@
 
 #include "scope_table_link_visitor.h"
 
-#include "scope.hpp"
-
-#include "symbol.hpp"
+#include <librelog/scope/scope.hpp>
+#include <librelog/symbol/symbol.hpp>
 
 #include <stack>
 

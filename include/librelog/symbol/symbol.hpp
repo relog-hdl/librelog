@@ -2,11 +2,12 @@
 
 #include "symbol.h"
 
-#include "ast.h"
-#include "constants.h"
-#include "scope.h"
+#include <librelog/ast/ast.h>
+#include <librelog/scope/scope.h>
 
-#include "synced_ptr.hpp"
+#include <librelog/constants.h>
+
+#include <librelogstd/synced_ptr.hpp>
 
 #include <memory>
 #include <unordered_map>

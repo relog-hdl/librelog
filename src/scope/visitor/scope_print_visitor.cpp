@@ -1,8 +1,8 @@
-#include "librelog/scope_print_visitor.hpp"
+#include <librelog/scope/visitor/scope_print_visitor.hpp>
 
-#include "librelog/ast.hpp"
-#include "librelog/scope.hpp"
-#include "librelog/symbol.hpp"
+#include <librelog/ast/ast.hpp>
+#include <librelog/scope/scope.hpp>
+#include <librelog/symbol/symbol.hpp>
 
 #include <cassert>
 

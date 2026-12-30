@@ -45,18 +45,18 @@ target_compile_options(${PROJECT_NAME}
 
 target_sources(${PROJECT_NAME}
 	PRIVATE
+		src/ast/ast.cpp
+		src/ast/visitor/ast_link_visitor.cpp
+		src/ast/visitor/ast_name_resolution_visitor.cpp
+		src/ast/visitor/ast_print_visitor.cpp
+		src/ast/visitor/ast_scope_identification_visitor.cpp
+		src/ast/visitor/ast_scope_propagation_visitor.cpp
+		src/scope/scope.cpp
+		src/scope/visitor/scope_link_visitor.cpp
+		src/scope/visitor/scope_print_visitor.cpp
+		src/scope/visitor/scope_table_link_visitor.cpp
+		src/symbol/symbol.cpp
 		src/location_reference.cpp
-		src/ast.cpp
-		src/ast_link_visitor.cpp
-		src/ast_name_resolution_visitor.cpp
-		src/ast_print_visitor.cpp
-		src/ast_scope_identification_visitor.cpp
-		src/ast_scope_propagation_visitor.cpp
-		src/scope.cpp
-		src/scope_link_visitor.cpp
-		src/scope_print_visitor.cpp
-		src/scope_table_link_visitor.cpp
-		src/symbol.cpp
 )
 
 target_link_libraries(${PROJECT_NAME}

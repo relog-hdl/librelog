@@ -2,7 +2,7 @@
 
 #include "ast.hpp"
 
-#include "location_reference.h"
+#include <librelog/location_reference.h>
 
 #include <cassert>
 

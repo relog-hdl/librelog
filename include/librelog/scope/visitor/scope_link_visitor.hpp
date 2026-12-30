@@ -2,7 +2,7 @@
 
 #include "scope_link_visitor.h"
 
-#include "scope.hpp"
+#include <librelog/scope/scope.hpp>
 
 #include <stack>
 

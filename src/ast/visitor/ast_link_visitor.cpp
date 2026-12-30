@@ -1,4 +1,4 @@
-#include "librelog/ast_link_visitor.hpp"
+#include <librelog/ast/visitor/ast_link_visitor.hpp>
 
 // clang-format off
 

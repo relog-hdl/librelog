@@ -1,6 +1,6 @@
-#include "librelog/symbol.hpp"
+#include <librelog/symbol/symbol.hpp>
 
-#include "librelog/ast.hpp"
+#include <librelog/ast/ast.hpp>
 
 #include <algorithm>
 #include <cassert>

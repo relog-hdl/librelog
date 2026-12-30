@@ -2,9 +2,11 @@
 
 #include "ast_link_visitor.h"
 
-#include "ast.hpp"
-#include "error_handler.hpp"
-#include "synced_ptr.hpp"
+#include <librelog/ast/ast.hpp>
+
+#include <librelog/error_handler.hpp>
+
+#include <librelogstd/synced_ptr.hpp>
 
 #include <stack>
 

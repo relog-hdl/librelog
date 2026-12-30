@@ -1,6 +1,6 @@
-#include "librelog/ast_name_resolution_visitor.hpp"
+#include <librelog/ast/visitor/ast_name_resolution_visitor.hpp>
 
-#include "librelog/symbol.hpp"
+#include <librelog/symbol/symbol.hpp>
 
 #include <cassert>
 

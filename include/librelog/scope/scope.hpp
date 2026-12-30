@@ -2,10 +2,10 @@
 
 #include "scope.h"
 
-#include "ast.h"
-#include "symbol.h"
+#include <librelog/ast/ast.h>
+#include <librelog/symbol/symbol.h>
 
-#include "synced_ptr.hpp"
+#include <librelogstd/synced_ptr.hpp>
 
 #include <memory>
 #include <vector>

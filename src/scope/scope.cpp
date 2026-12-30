@@ -1,6 +1,6 @@
-#include "librelog/scope.hpp"
+#include <librelog/scope/scope.hpp>
 
-#include "librelog/symbol.hpp"
+#include <librelog/symbol/symbol.hpp>
 
 namespace librelog::scope
 {

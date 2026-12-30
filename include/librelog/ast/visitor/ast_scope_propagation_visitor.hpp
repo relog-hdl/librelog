@@ -2,9 +2,8 @@
 
 #include "ast_scope_propagation_visitor.hpp"
 
-#include "ast.hpp"
-
-#include "scope.hpp"
+#include <librelog/ast/ast.hpp>
+#include <librelog/scope/scope.hpp>
 
 #include <stack>
 

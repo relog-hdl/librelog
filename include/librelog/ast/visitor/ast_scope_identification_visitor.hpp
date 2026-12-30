@@ -2,9 +2,8 @@
 
 #include "ast_scope_identification_visitor.h"
 
-#include "ast.hpp"
-
-#include "scope.hpp"
+#include <librelog/ast/ast.hpp>
+#include <librelog/scope/scope.hpp>
 
 #include <stack>
 

@@ -2,7 +2,7 @@
 
 #include "ast_print_visitor.h"
 
-#include "ast.hpp"
+#include <librelog/ast/ast.hpp>
 
 namespace librelog::ast
 {

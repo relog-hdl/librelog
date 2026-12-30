@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include <librelog/interner.hpp>
+#include <librelog/utility/interner.hpp>
 
 #include <iostream>
 #include <memory>

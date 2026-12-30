@@ -1,6 +1,7 @@
 #pragma once
 
 #include "error_handler.h"
+
 #include <string>
 
 namespace librelog

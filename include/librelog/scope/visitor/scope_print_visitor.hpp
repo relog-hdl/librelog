@@ -2,7 +2,7 @@
 
 #include "scope_print_visitor.h"
 
-#include "scope.hpp"
+#include <librelog/scope/scope.hpp>
 
 namespace librelog::scope
 {

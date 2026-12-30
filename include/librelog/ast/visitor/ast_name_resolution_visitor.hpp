@@ -2,8 +2,9 @@
 
 #include "ast_name_resolution_visitor.h"
 
-#include "ast.hpp"
-#include "error_handler.hpp"
+#include <librelog/ast/ast.hpp>
+
+#include <librelog/error_handler.hpp>
 
 namespace librelog::ast
 {
