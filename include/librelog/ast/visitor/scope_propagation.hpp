@@ -1,7 +1,5 @@
 #pragma once
 
-#include "scope_propagation.hpp"
-
 #include <librelog/ast/ast.hpp>
 #include <librelog/scope/scope.hpp>
 

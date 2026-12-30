@@ -1,7 +1,5 @@
 #pragma once
 
-#include "table_link.h"
-
 #include <librelog/scope/scope.hpp>
 #include <librelog/symbol/symbol.hpp>
 

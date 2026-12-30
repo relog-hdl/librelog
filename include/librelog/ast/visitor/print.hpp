@@ -1,7 +1,5 @@
 #pragma once
 
-#include "print.h"
-
 #include <librelog/ast/ast.hpp>
 
 namespace librelog::ast::visitor

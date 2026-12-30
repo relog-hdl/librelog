@@ -1,7 +1,5 @@
 #pragma once
 
-#include "interner.h"
-
 #include <unordered_set>
 
 namespace librelog

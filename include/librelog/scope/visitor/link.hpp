@@ -1,7 +1,5 @@
 #pragma once
 
-#include "link.h"
-
 #include <librelog/scope/scope.hpp>
 
 #include <stack>

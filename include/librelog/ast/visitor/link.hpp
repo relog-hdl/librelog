@@ -1,7 +1,5 @@
 #pragma once
 
-#include "link.h"
-
 #include <librelog/ast/ast.hpp>
 
 #include <librelog/error_handler.hpp>

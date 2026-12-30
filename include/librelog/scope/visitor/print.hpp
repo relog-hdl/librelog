@@ -1,7 +1,5 @@
 #pragma once
 
-#include "print.h"
-
 #include <librelog/scope/scope.hpp>
 
 namespace librelog::scope::visitor
