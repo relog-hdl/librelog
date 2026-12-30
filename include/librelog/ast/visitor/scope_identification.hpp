@@ -7,7 +7,7 @@
 
 #include <stack>
 
-namespace librelog::ast
+namespace librelog::ast::visitor
 {
 
 class RelogScopeIdentificationNodeVisitor final : public IRelogNodeVisitor
@@ -27,6 +27,6 @@ class RelogScopeIdentificationNodeVisitor final : public IRelogNodeVisitor
 		inline void descope();
 };
 
-} // namespace librelog::ast
+} // namespace librelog::ast::visitor
 
 #include "scope_identification.hxx"

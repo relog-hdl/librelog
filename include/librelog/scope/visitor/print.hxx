@@ -2,7 +2,7 @@
 
 #include "print.hpp"
 
-namespace librelog::scope
+namespace librelog::scope::visitor
 {
 
 inline void
@@ -23,4 +23,4 @@ RelogPrintScopeVisitor::printTabs()
 	m_o << m_tabs;
 }
 
-} // namespace librelog::scope
+} // namespace librelog::scope::visitor

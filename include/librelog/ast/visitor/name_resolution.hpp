@@ -6,7 +6,7 @@
 
 #include <librelog/error_handler.hpp>
 
-namespace librelog::ast
+namespace librelog::ast::visitor
 {
 
 class RelogNameResolutionNodeVisitor final : public IRelogNodeVisitor
@@ -39,6 +39,6 @@ class RelogNameResolutionNodeVisitor final : public IRelogNodeVisitor
 		bool checkIdentifierAvailability(IRelogNode& node, std::string& identifier);
 };
 
-} // namespace librelog::ast
+} // namespace librelog::ast::visitor
 
 #include "name_resolution.hxx"

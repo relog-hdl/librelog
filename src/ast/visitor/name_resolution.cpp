@@ -23,7 +23,7 @@ RelogNameResolutionNodeVisitor::visit(TYPE& node) \
 }
 // clang-format on
 
-namespace librelog::ast
+namespace librelog::ast::visitor
 {
 
 USING_LIBRELOG_SYMBOL_SYMBOLS;
@@ -862,4 +862,4 @@ LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_FORWARDING_CHILD_FREE(Rel
 LIBRELOG_AST_SYMBOL_DECLARATION_VISITOR_VISIT_FUNCTION_FORWARDING_CHILD_FREE(RelogString);
 #pragma GCC diagnostic pop
 
-} // namespace librelog::ast
+} // namespace librelog::ast::visitor

@@ -32,7 +32,7 @@ RelogScopePropagationNodeVisitor::visit(TYPE& node) \
 }
 // clang-format on
 
-namespace librelog::ast
+namespace librelog::ast::visitor
 {
 
 using librelog::scope::RelogScope;
@@ -181,4 +181,4 @@ LIBRELOG_AST_SCOPE_PROPAGATION_VISITOR_VISIT_FUNCTION_PROPAGATING_CHILD_FREE(Rel
 
 LIBRELOG_AST_SCOPE_PROPAGATION_VISITOR_VISIT_FUNCTION_PROPAGATING_CHILD_FREE(RelogString);
 
-} // namespace librelog::ast
+} // namespace librelog::ast::visitor

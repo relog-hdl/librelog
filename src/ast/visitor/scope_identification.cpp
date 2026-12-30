@@ -30,7 +30,7 @@ RelogScopeIdentificationNodeVisitor::visit(TYPE& node) \
 }
 // clang-format on
 
-namespace librelog::ast
+namespace librelog::ast::visitor
 {
 
 using librelog::scope::RelogScope;
@@ -242,4 +242,4 @@ LIBRELOG_AST_SCOPE_IDENTIFICATION_VISITOR_VISIT_FUNCTION_FORWARDING_CHILD_FREE(R
 LIBRELOG_AST_SCOPE_IDENTIFICATION_VISITOR_VISIT_FUNCTION_FORWARDING_CHILD_FREE(RelogString);
 #pragma GCC diagnostic pop
 
-} // namespace librelog::ast
+} // namespace librelog::ast::visitor

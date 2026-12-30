@@ -4,7 +4,7 @@
 
 #include <cassert>
 
-namespace librelog::scope
+namespace librelog::scope::visitor
 {
 
 inline void
@@ -24,4 +24,4 @@ RelogLinkScopeVisitor::popStack()
 	m_link_stack.pop();
 }
 
-} // namespace librelog::scope
+} // namespace librelog::scope::visitor

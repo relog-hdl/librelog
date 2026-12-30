@@ -1,8 +1,8 @@
 #pragma once
 
-namespace librelog::scope
+namespace librelog::scope::visitor
 {
 
 class RelogPrintScopeVisitor;
 
-} // namespace librelog::scope
+} // namespace librelog::scope::visitor

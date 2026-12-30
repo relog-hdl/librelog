@@ -1,8 +1,8 @@
 #pragma once
 
-namespace librelog::ast
+namespace librelog::ast::visitor
 {
 
 class RelogNameResolutionNodeVisitor;
 
-} // namespace librelog::ast
+} // namespace librelog::ast::visitor

@@ -4,7 +4,7 @@
 
 #include <librelog/scope/scope.hpp>
 
-namespace librelog::scope
+namespace librelog::scope::visitor
 {
 
 class RelogPrintScopeVisitor final : public IRelogScopeVisitor
@@ -26,6 +26,6 @@ class RelogPrintScopeVisitor final : public IRelogScopeVisitor
 		inline void printTabs();
 };
 
-} // namespace librelog::scope
+} // namespace librelog::scope::visitor
 
 #include "print.hxx"

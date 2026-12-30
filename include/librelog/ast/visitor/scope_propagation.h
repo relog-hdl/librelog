@@ -1,8 +1,8 @@
 #pragma once
 
-namespace librelog::ast
+namespace librelog::ast::visitor
 {
 
 class RelogScopePropagationNodeVisitor;
 
-} // namespace librelog::ast
+} // namespace librelog::ast::visitor

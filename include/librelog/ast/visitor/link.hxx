@@ -4,7 +4,7 @@
 
 #include <cassert>
 
-namespace librelog::ast
+namespace librelog::ast::visitor
 {
 
 inline void
@@ -24,4 +24,4 @@ RelogLinkNodeVisitor::popStack()
 	m_link_stack.pop();
 }
 
-} // namespace librelog::ast
+} // namespace librelog::ast::visitor

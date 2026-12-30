@@ -1,6 +1,6 @@
 #include <librelog/scope/visitor/link.hpp>
 
-namespace librelog::scope
+namespace librelog::scope::visitor
 {
 
 void
@@ -20,4 +20,4 @@ RelogLinkScopeVisitor::visit(RelogScope& scope)
 	popStack();
 }
 
-} // namespace librelog::scope
+} // namespace librelog::scope::visitor

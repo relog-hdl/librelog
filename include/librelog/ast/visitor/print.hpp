@@ -4,7 +4,7 @@
 
 #include <librelog/ast/ast.hpp>
 
-namespace librelog::ast
+namespace librelog::ast::visitor
 {
 
 class RelogPrintNodeVisitor final : public IRelogNodeVisitor
@@ -26,6 +26,6 @@ class RelogPrintNodeVisitor final : public IRelogNodeVisitor
 		inline void printTabs();
 };
 
-} // namespace librelog::ast
+} // namespace librelog::ast::visitor
 
 #include "print.hxx"

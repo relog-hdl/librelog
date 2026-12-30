@@ -1,6 +1,6 @@
 #pragma once
 
-namespace librelog::scope
+namespace librelog::scope::visitor
 {
 
-} // namespace librelog::scope
+} // namespace librelog::scope::visitor

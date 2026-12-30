@@ -7,7 +7,7 @@
 
 #include <stack>
 
-namespace librelog::scope
+namespace librelog::scope::visitor
 {
 
 class RelogTableLinkScopeVisitor final : public IRelogScopeVisitor
@@ -25,6 +25,6 @@ class RelogTableLinkScopeVisitor final : public IRelogScopeVisitor
 		inline void popStack();
 };
 
-} // namespace librelog::scope
+} // namespace librelog::scope::visitor
 
 #include "table_link.hxx"

@@ -1,6 +1,6 @@
 #include <librelog/ast/visitor/print.hpp>
 
-namespace librelog::ast
+namespace librelog::ast::visitor
 {
 
 // clang-format off
@@ -1102,4 +1102,4 @@ RelogPrintNodeVisitor::visit(RelogString& node)
 	popTab();
 }
 
-} // namespace librelog::ast
+} // namespace librelog::ast::visitor

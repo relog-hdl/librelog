@@ -10,7 +10,7 @@
 
 #include <stack>
 
-namespace librelog::ast
+namespace librelog::ast::visitor
 {
 
 class RelogLinkNodeVisitor final : public IRelogNodeVisitor
@@ -30,6 +30,6 @@ class RelogLinkNodeVisitor final : public IRelogNodeVisitor
 		inline void popStack();
 };
 
-} // namespace librelog::ast
+} // namespace librelog::ast::visitor
 
 #include "link.hxx"

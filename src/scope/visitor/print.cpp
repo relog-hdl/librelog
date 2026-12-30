@@ -6,7 +6,7 @@
 
 #include <cassert>
 
-namespace librelog::scope
+namespace librelog::scope::visitor
 {
 
 USING_LIBRELOG_AST_AST;
@@ -126,4 +126,4 @@ RelogPrintScopeVisitor::visit(RelogScope& scope)
 	popTab();
 }
 
-} // namespace librelog::scope
+} // namespace librelog::scope::visitor

@@ -2,7 +2,7 @@
 
 #include "name_resolution.hpp"
 
-namespace librelog::ast
+namespace librelog::ast::visitor
 {
 
-} // namespace librelog::ast
+} // namespace librelog::ast::visitor

@@ -2,7 +2,7 @@
 
 #include "table_link.hpp"
 
-namespace librelog::scope
+namespace librelog::scope::visitor
 {
 
 inline void
@@ -17,4 +17,4 @@ RelogTableLinkScopeVisitor::popStack()
 	m_symbol_table_stack.pop();
 }
 
-} // namespace librelog::scope
+} // namespace librelog::scope::visitor

@@ -22,7 +22,7 @@ RelogLinkNodeVisitor::visit(TYPE& node) \
 }
 // clang-format on
 
-namespace librelog::ast
+namespace librelog::ast::visitor
 {
 
 #pragma GCC diagnostic push
@@ -155,4 +155,4 @@ LIBRELOG_AST_LINK_VISITOR_VISIT_FUNCTION_CHILD_FREE(RelogNumberReal);
 
 LIBRELOG_AST_LINK_VISITOR_VISIT_FUNCTION_CHILD_FREE(RelogString);
 
-} // namespace librelog::ast
+} // namespace librelog::ast::visitor
